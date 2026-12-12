@@ -4,6 +4,8 @@ Run the [demo](../README.md) and open [Hardware 3D](http://127.0.0.1:3000/boiler
 
 For a boiler bridge with **Inside** selected, use **All wires** to trace a single named connection, filter by signal, power or ground, or hide the wiring. **Exploded** lifts the jumpers with the boards and hides the conductors from the cable jacket. Onyx has a separate USB-C power cable.
 
+Select **Controller plug** to inspect the latch and contacts. DEFRO and Onyx use 6P6C plugs. PelTec uses an 8P8C (RJ45) plug. The double slash represents a longer cable run. It gives no distance rating. See the wiring diagram for the controller pinout.
+
 The 3D wire paths, colours and pad locations are illustrative. Use the wiring diagrams below for signal names and check the markings on your own boards. Unused conductors are omitted.
 
 The tray and lid meshes come from the original designs. The coloured circuit boards are illustrative. Connector placement, electronic parts and exploded spacing are for orientation only. Use the actual boards to check fit.
@@ -13,6 +15,8 @@ The tray and lid meshes come from the original designs. The coloured circuit boa
 The [monitor](../firmware/buffer/) uses a dedicated Pico 2 W, a portrait 170 × 320 ST7789 display and three DS18B20 probes on GP28. [Wiring diagram](https://openboiler.com/demo/hardware/?wiring=buffer) · [Interactive screen](https://openboiler.com/#buffer)
 
 [Explore the enclosure in 3D](https://openboiler.com/demo/hardware/?model=buffer). The original Fusion design has a 64.12 × 111 × 3.9 mm tray and a 61.02 × 101 × 16 mm cover with a 25 × 50 mm display opening. The assembled height is 19.9 mm. Cable ties through the two side slots secure the cover. The exposed hole is for hanging or mounting the monitor. Check the raised cover in your slicer for overhangs and supports.
+
+Choose **Inside → Internal wiring** for a close-up. Use the same menu to isolate the top, middle or bottom probe, the display, the pull-up resistor or one conductor. The three shortened cables pass through the three slots at the raised end. One, two and three bands identify the top, middle and bottom probes in this illustration. The firmware assigns positions by sensor address. The illustrated colours, pad order and cable lengths are examples.
 
 ## Enclosures
 

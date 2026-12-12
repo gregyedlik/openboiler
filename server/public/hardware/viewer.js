@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {routes,assemblyOffsets,screwSeats} from './wires.js';
+import {routes,assemblyOffsets,screwSeats,probes,lcdPads,pullUp} from './wires.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {STLLoader} from '../vendor/STLLoader.js';
 
@@ -8,12 +8,12 @@ const stage = $('canvas');
 const embedded=document.documentElement.classList.contains('embed');
 const models = {
   buffer: {
-    files:'buffer', tray:[0,-55.5,0], lid:[0,-55.5,3.9], lift:58, span:135, color:0xe9a33b,
+    files:'buffer', ...assemblyOffsets.buffer, lift:85, span:135, color:0xe9a33b,
     title:'Buffer tank monitor', sub:'Three DS18B20 probes', board:'Pico 2 W', converter:'ST7789',
-    description:'A portrait display shows temperatures at the top, middle and bottom of the tank. Two cable ties hold the cover to the tray.',
+    description:'A portrait display shows temperatures at the top, middle and bottom of the tank. Three cables run to the tank probes. Choose Inside to trace their connections.',
     shell:'Two cable ties secure the cover beside the 25 × 50 mm window. The hole in the upper tab is for mounting.',
     boardNote:'The Pico reads three probes on GP28 and drives the display over SPI.',
-    note:'Original Fusion geometry · 64.12 × 111 × 19.9 mm assembled. Board positions are illustrative. Check support under the raised cover before slicing.',
+    note:'One band marks the top probe, two the middle and three the bottom. Cable lengths, markings and wire routes are illustrative.',
   },
   onyx: {
     files:'onyx', title:'Onyx bridge', sub:'Mareli Onyx Hydro · 24 kW', board:'ESP32-C6', converter:'HW-044',
@@ -203,6 +203,68 @@ function bufferTies(parent){
   return ties;
 }
 
+// Sensor leads follow the three apertures and the corresponding pairs of slots.
+// Keep the jackets, stripped conductors and Pico together when lifting the boards.
+function sensorHarness(group){
+  const cables=new T.Group();
+  cables.name='probe-cables';
+  group.add(cables);
+  for(const [index,probe] of probes.entries()){
+    const {path,radius,x,z,name}=probe;
+    const cable=new T.Group();
+    cable.name=name;
+    cables.add(cable);
+    solid(cable,new T.TubeGeometry(path,100,radius,18,false),0x2a2e33,0,0,0);
+    solid(cable,new T.CylinderGeometry(radius,radius,.14,24),graphite,x,41,z);
+    const tip=path.getPoint(1);
+    // Moulded strain relief and a rounded stainless steel probe.
+    const sleeve=(a,b,r1,r2,color,shine=0)=>{
+      const part=solid(cable,new T.CylinderGeometry(r2,r1,b-a,32),color,tip.x+(a+b)/2,tip.y,tip.z,shine);
+      part.rotation.z=-Math.PI/2;
+      return part;
+    };
+    sleeve(-3,4,1.8,2.85,graphite);
+    sleeve(4,7,3.05,3.05,graphite);
+    for(let i=0;i<4;i++)sleeve(-2+i*1.35,-1.56+i*1.35,2.1+.2*i,2.1+.2*i,0x15191e);
+    const steel=sleeve(7,31,2.94,2.94,0xbec7cf,.56);
+    steel.material.roughness=.28;
+    sleeve(7.5,8.35,2.99,2.99,0x929ca6,.5);
+    sleeve(31,31.65,2.94,2.4,0xd7dfe7,.42);
+    // One, two or three marker bands identify the probe in the illustration.
+    for(let i=0;i<=index;i++)sleeve(-6-1.6*i,-5-1.6*i,1.8,1.8,0xf5c15b);
+    // Nylon tie around the cable and through the two slots in the projecting tab.
+    const band=new T.Shape();
+    band.moveTo(-3.52,.25).lineTo(-3.52,4.2).quadraticCurveTo(-3.1,8.36,0,8.36)
+      .quadraticCurveTo(3.1,8.36,3.52,4.2).lineTo(3.52,.25).closePath();
+    const cut=new T.Path();
+    cut.moveTo(-2.87,.89).lineTo(2.87,.89).lineTo(2.87,4.1)
+      .quadraticCurveTo(2.45,7.63,0,7.63).quadraticCurveTo(-2.45,7.63,-2.87,4.1).closePath();
+    band.holes.push(cut);
+    const strap=solid(cable,new T.ExtrudeGeometry(band,{depth:3.1,bevelEnabled:false}),0x171b20,x,53.05,0);
+    strap.rotation.x=Math.PI/2;
+    block(cable,x+3.15,51.5,5.63,2.72,3.8,3.34,graphite);
+    block(cable,x+3.15,51.5,7.32,1,2.75,.12,0x0d1013);
+  }
+  const resistor=new T.Group();
+  resistor.name='pull-up';
+  group.add(resistor);
+  const {left,right,y,z}=pullUp;
+  const mid=(left+right)/2;
+  for(const [pin,side] of [[left,-1],[right,1]]){
+    const px=pin-.62;
+    const path=new T.CatmullRomCurve3([
+      new T.Vector3(px,20.05,2.13),new T.Vector3(px,19.92,5.95),
+      new T.Vector3(pin+side*.4,y+.7,z-.2),new T.Vector3(mid+side*2.35,y,z),
+      new T.Vector3(mid+side*1.6,y,z),
+    ]);
+    solid(resistor,new T.TubeGeometry(path,26,.17,8),metal,0,0,0,.4);
+  }
+  solid(resistor,new T.CylinderGeometry(.86,.86,3.9,18),0xe2be8b,mid,y,z).rotation.z=Math.PI/2;
+  [0xf8ce24,0x843ac4,0xcf2731,0xc59b35].forEach((color,i)=>{
+    solid(resistor,new T.CylinderGeometry(.88,.88,.29,18),color,mid+[-1.42,-.68,.06,1.38][i],y,z).rotation.z=Math.PI/2;
+  });
+}
+
 function bufferMonitor(group){
   const pico=board(group,0,29.5,1.3,21,51,'pico');
   pico.name='c6';
@@ -213,6 +275,8 @@ function bufferMonitor(group){
     pad(lcd,x,y,.73,.8,.08,graphite);
   }
   block(lcd,0,-1.25,1.55,26.8,53,1.8,0x141920);
+  for(const {x} of lcdPads)pad(lcd,x,29.1,.675,.83,.15,gold);
+  sensorHarness(group);
   if(!window.OpenBoiler?.demo)return;
   // Same recorded frame and pixel commands as the homepage at its midpoint.
   import('/welcome/buffer-screen.js').then(({background,readings,digits})=>{
@@ -235,6 +299,80 @@ function bufferMonitor(group){
   }).catch(()=>{/* The offline enclosure remains usable without the recording. */});
 }
 
+// The controller end is abbreviated with a double drafting break. The plug
+// is a visual reference, independent of the actual printable enclosures.
+function controllerEnd(cable,id){
+  const onyx=id==='onyx',count=id==='peltec'?8:6;
+  const x=onyx?19:0,y=onyx?-44:-40,z=onyx?6.3:8.8;
+  const jacket=0x63707b, bend=onyx?27:22;
+  const path=[];
+  for(let i=0;i<=20;i++){
+    const a=Math.PI*i/40;
+    path.push(new T.Vector3(x-bend*(1-Math.cos(a)),y-bend*Math.sin(a),z));
+  }
+  solid(cable,new T.TubeGeometry(new T.CatmullRomCurve3(path),44,2.4,24,false),jacket,0,0,0);
+  const run=new T.Group();
+  run.name='run';
+  run.position.copy(path.at(-1));
+  cable.add(run);
+  // Continue towards -X. Shear only the cut ends, so the stripes have
+  // the same slope when seen from above and stay attached when rotated.
+  function segment(a,b,slantA,slantB,color){
+    const cylinder=new T.CylinderGeometry(2.4,2.4,b-a,32).rotateZ(Math.PI/2);
+    const v=cylinder.attributes.position;
+    for(let i=0;i<v.count;i++){
+      if(v.getX(i)>0?slantA:slantB)v.setX(i,v.getX(i)+v.getY(i)*.81);
+    }
+    cylinder.computeVertexNormals();
+    solid(run,cylinder,color,-(a+b)/2,0,0);
+  }
+  segment(-.15,5,false,true,jacket);
+  for(const offset of [9,13.5]){
+    const mark=block(run,-offset,0,0,1.42,8.8,1.6,0x344755);
+    mark.rotation.z=-Math.atan(.81);
+    mark.castShadow=false;
+  }
+  segment(17.5,24,true,false,jacket);
+  const plug=new T.Group();
+  plug.name='plug';
+  plug.position.x=-34;
+  run.add(plug);
+  const w=count===8?11.7:9.6;
+  const tint=0xb4ccd5;
+  function plastic(x,y,z,l,b,h,opacity=.58){
+    const item=block(plug,x,y,z,l,b,h,tint,.1);
+    Object.assign(item.material,{opacity,transparent:true,depthWrite:false,roughness:.23});
+    return item;
+  }
+  // Clear housing, retaining latch, wire guide and jacket crimp.
+  plastic(.3,0,0,18,w,6.6,.22);
+  plastic(-1,0,-3.5,14,w-.45,.55,.86);
+  for(const side of [-1,1])plastic(.3,side*(w-.42)/2,0,18,.42,6.8,.78);
+  plastic(3.9,0,3.45,9.7,w-.8,.55,.69);
+  plastic(-8.45,0,0,.68,w-.7,6.9,.78);
+  plastic(5,0,2.52,2,w-2,1.45,.92);
+  plastic(5,0,3.82,1.55,w-2.2,.36,.95);
+  for(const side of [-1,1]){
+    plastic(-5.7,side*(w/2-.8),-.7,5.5,1.8,4.8,.72);
+    plastic(.7,side*(w/2-.44),-2.2,8.2,1.15,.85,.86);
+  }
+  plastic(-6.5,0,-4,3,4.8,1.8,.92);
+  plastic(1.2,0,-5.8,14,3.8,.95,.95).rotation.y=.24;
+  plastic(-1.4,0,-5.22,2.5,5.2,1.15,.9).rotation.y=.24;
+  plastic(8.6,0,-7.55,2.2,3.6,.94,.94).rotation.y=.1;
+  // Cable enters the plug at its rear. Contact positions are shown without
+  // assigning insulation colours to a particular controller revision.
+  solid(plug,new T.CylinderGeometry(2.4,2.4,8,24),jacket,6.5,0,0).rotation.z=Math.PI/2;
+  for(let i=0;i<count;i++){
+    const across=(i-(count-1)/2)*1.016;
+    block(plug,-4.6,across,2.82,6.9,.86,1.23,0x465969);
+    block(plug,-5,across,3.5,5.8,.56,.7,0xf0b338,.38);
+    block(plug,-7.88,across,2.28,.55,.56,2.6,0xcb8b26,.36);
+    block(plug,-1,across,1.6,8.8,.68,.78,0x506575);
+    if(i)plastic(-4.76,across-.508,3.62,6.8,.3,.98,.9);
+  }
+}
+
 function utpEntry(parent,id){
   const defro=id==='defro';
   // Coordinates from the DEFRO throat, tongue and tie slots. The cable is a
@@ -244,6 +382,7 @@ function utpEntry(parent,id){
   parent.add(cable);
   cable.position.set(-15.5,defro?-16:-14,0);
   solid(cable,new T.CylinderGeometry(2.4,2.4,43,32),0x63707b,0,-18.5,8.8);
+  controllerEnd(cable,id);
   const bottom=defro?-.5:.6;
   for(const y of [-25,-11]){
     block(cable,0,y,bottom,12,2.5,.8,graphite);
@@ -263,6 +402,7 @@ function onyxEntry(parent){
   cable.name='utp';
   parent.add(cable);
   solid(cable,new T.CylinderGeometry(2.4,2.4,22,32),0x63707b,19,-33,6.3);
+  controllerEnd(cable,'onyx');
   const usb=new T.Group();
   usb.name='usb';cable.add(usb);
   solid(usb,new T.CylinderGeometry(1.95,1.95,22,32),graphite,-16,-33,6.1);
@@ -276,14 +416,20 @@ function connect(id){
   menu.replaceChildren();
   const external=new T.Group(), jumpers=new T.Group();
   external.name='leads';jumpers.name='jumpers';
-  assembly.add(external);pcbs.add(jumpers);
+  (id==='buffer'?pcbs:assembly).add(external);
+  pcbs.add(jumpers);
+  if(id==='buffer'){
+    menu.append(new Option('Internal wiring','internal'));
+    for(const {name} of probes)menu.append(new Option(name+' probe',name));
+    menu.append(new Option('Display wiring','display'),new Option('4.7 kΩ pull-up','pull-up'));
+  }
   const harness=routes[id]();
   for(const [index,wire] of harness.entries()){
     const root=wire.external?external:jumpers;
     const {radius}=wire;
     const lead=solid(root,new T.TubeGeometry(wire.path,72,radius,10,false),wire.color,0,0,0);
     lead.material.roughness=.45;
-    lead.userData={kind:wire.kind,key:String(index)};
+    lead.userData={kind:wire.kind,key:String(index),group:wire.group};
     menu.append(new Option(wire.label,String(index)));
     // Tinned ends sit on the pads. The incoming leads start inside the jacket.
     for(const t of wire.external?[1]:[0,1]){
@@ -296,24 +442,34 @@ function connect(id){
 }
 function showWires(){
   const selector=$('wires');
-  if(active==='buffer'){selector.hidden=true;return}
   const value=selector.value;
-  const single=/^(?:[0-9]+|usb)$/.test(value);
+  const single=!['all','signal','power','ground','off'].includes(value);
   selector.classList.toggle('single',single);
   selector.hidden=!!focus||mode!=='open'||!renderer;
+  stage.parentElement.classList.toggle('trace-detail',!selector.hidden&&active==='buffer'&&single);
   const cable=assembly.getObjectByName('utp');
   const leads=assembly.getObjectByName('leads');
   const jumpers=pcbs.getObjectByName('jumpers');
-  const matches=m=>value==='all'||value===m.userData.kind||value===m.userData.key;
+  const matches=m=>value==='all'||value==='internal'||value===m.userData.kind||value===m.userData.key||value===m.userData.group;
   for(const group of [jumpers,leads]){
     for(const m of group.children)m.visible=mode!=='open'||matches(m);
-    group.visible=!focus&&(group===jumpers||pcbs.position.z<.01);
+    group.visible=!focus&&(active==='buffer'||group===jumpers||pcbs.position.z<.01);
   }
-  cable.visible=!focus&&(mode!=='open'||value!=='off');
-  for(const m of cable.children){
-    m.visible=mode!=='open'||(m.name==='usb'
-      ?['all','power','usb'].includes(value)
-      :leads.children.some(matches));
+  if(active==='buffer'){
+    for(const probe of pcbs.getObjectByName('probe-cables').children){
+      probe.visible=leads.children.some(m=>m.visible&&m.userData.group===probe.name);
+    }
+    const selected=leads.children.find(m=>m.userData.key===value);
+    pcbs.getObjectByName('pull-up').visible=!focus&&(mode!=='open'||
+      ['all','internal','pull-up','signal','power'].includes(value)||probes.some(p=>p.name===value)||
+      selected?.userData.kind==='signal');
+  } else {
+    cable.visible=focus==='plug'||(!focus&&(mode!=='open'||value!=='off'));
+    for(const m of cable.children){
+      m.visible=focus==='plug'?m.name==='run':mode!=='open'||(m.name==='usb'
+        ?['all','power','usb'].includes(value)
+        :leads.children.some(matches));
+    }
   }
   if(!selector.hidden){
     const help={
@@ -323,21 +479,45 @@ function showWires(){
       ground:'Black leads show the ground connections. The wire colours in this view are illustrative.',
       off:'Wiring hidden. Choose All wires to restore the complete assembly.',
     };
-    $('note').textContent=single?selector.selectedOptions[0].textContent+' · Illustrative route. Check the wiring diagram for pin labels.':help[value];
+    if(active==='buffer')Object.assign(help,{
+      all:'Choose Internal wiring for a close-up. The three probes share GP28, 3V3 OUT and GND. One 4.7 kΩ resistor connects GP28 to 3V3 OUT.',
+      internal:'Yellow carries 1-Wire data, red is 3.3 V and black is ground. The other five wires carry the display signals.',
+      signal:'Yellow links all three DQ leads to GP28. Five signal wires connect the display to GP17–GP21.',
+      power:'Red carries 3.3 V from Pico pin 36 to the display and all three probes.',
+      ground:'Black connects the three probes and display to Pico GND on pin 38.',
+      'pull-up':'One 4.7 kΩ resistor connects GP28 (pin 34) to 3V3 OUT (pin 36) for all three probes.',
+      display:'The display uses GP17–GP21, 3V3 OUT and GND. Check the breakout labels for pin order.',
+    });
+    $('note').textContent=help[value]||selector.selectedOptions[0].textContent+' · Illustrative route. Check the wiring diagram for pin labels.';
   }
 }
-$('wires').onchange=()=>{showWires();paint()};
+$('wires').onchange=()=>{
+  showWires();
+  if(active==='buffer')reset();
+  else paint();
+};
 function paint(){renderer.render(scene,camera)}
 function scale(){
   const {clientWidth:w,clientHeight:h}=stage;
-  const span=models[active].span*(mode==='split'?1.5:active==='buffer'&&w<480?1.13:1);
-  const units=embedded?span/Math.min(w*1.14,h*1.35):span/Math.min(w,h*.83);
+  let span=models[active].span;
+  if(focus==='plug')span=46;
+  else if(active==='buffer'&&!focus)span=mode==='split'?218:189;
+  else if(!focus)span=mode==='split'?222:active==='onyx'?166:196;
+  else if(active==='buffer'&&w<480)span*=1.13;
+  const units=embedded?span/Math.min(w*1.08,h*1.3):span/Math.min(w,h*.83);
   Object.assign(camera,{left:-w*units/2,right:w*units/2,top:h*units/2,bottom:-h*units/2});
   camera.updateProjectionMatrix();renderer.setSize(w,h);paint();
 }
 function reset(){
   const smallBuffer=active==='buffer'&&stage.clientWidth<480&&mode!=='split';
   const center=smallBuffer?-8:embedded?4:(mode==='split'?38:9) - (stage.clientWidth < 480 ? 9 : 3);
+  if(focus==='plug'){
+    assembly.getObjectByName('plug').getWorldPosition(controls.target);
+    controls.target.x+=3;
+    camera.position.copy(controls.target).add(new T.Vector3(-65,105,165));
+    camera.zoom=1;camera.updateProjectionMatrix();controls.update();paint();
+    return;
+  }
   if(focus==='power'){
     const supply=pcbs.getObjectByName('power');
     controls.target.copy(supply.position).applyAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
@@ -345,10 +525,30 @@ function reset(){
     camera.zoom=active==='peltec'?2.05:2.25;camera.updateProjectionMatrix();controls.update();paint();
     return;
   }
+  const filter=$('wires').value;
+  if(active==='buffer'&&!focus&&mode==='open'&&
+    (['internal','display','pull-up'].includes(filter)||/^\d+$/.test(filter))){
+    const resistor=filter==='pull-up';
+    controls.target.set(resistor?11:0,3,resistor?-19:-22);
+    camera.position.copy(controls.target).add(new T.Vector3(28,244,85));
+    camera.zoom=resistor?3.9:2.12;
+    camera.updateProjectionMatrix();controls.update();paint();
+    return;
+  }
   controls.target.set(0,center,0);
   const elevation=mode==='open'?(active==='peltec'?255:embedded?212:188):mode==='split'?88:active==='onyx'?355:135;
-  if(active==='buffer'&&mode!=='split') camera.position.set(68,center+230,118);
-  else camera.position.set(82,center+elevation,151);
+  if(active==='buffer'&&!focus){
+    const targetZ=mode==='split'?46:(stage.clientWidth<480?-8:5);
+    controls.target.set(26,targetZ,-26);
+    camera.position.copy(controls.target).add(mode==='split'?new T.Vector3(106,95,155):new T.Vector3(95,244,125));
+  } else if(active==='buffer')camera.position.set(68,center+230,118);
+  else {
+    if(!focus){
+      const shift=active==='onyx'?17:20;
+      controls.target.set(-shift,center,active==='onyx'&&mode==='closed'?24:17);
+    }
+    camera.position.copy(controls.target).add(new T.Vector3(82,elevation,151));
+  }
   camera.zoom=1;camera.updateProjectionMatrix();controls.update();paint();
 }
 function zoom(f){
@@ -370,14 +570,17 @@ function selectView(next, part=''){
   press('part',part);press('view',mode);
   const notes={
     case:model.shell, power:model.power, c6:model.boardNote,
+    plug:(active==='peltec'?'8P8C (RJ45) · CM Wi-Fi box port. This port does not carry Ethernet.':active==='onyx'?'6P6C · Tiemme MB250 controller. USB-C supplies power separately.':'6P6C · K1Pv4 controller. One cable carries data and power.')+' The double slash marks a shortened cable run.',
     hw:active==='buffer'?'The ST7789 display sits behind the rectangular window. Its three rows follow the order of the tank probes.':active==='peltec'
       ?'The PRG232 switches RS-485 direction automatically. Its RXD pad feeds GPIO 19 on the ESP32-C6.'
       :'The '+model.converter+' converts RS-232 signals to the logic levels used by the '+model.board+'.',
   };
-  $('note').textContent=notes[part]||model.note||defaultNote;
+  const cableNote=active==='buffer'?model.note:'The double slash marks a shortened cable run. Select Controller plug for a close-up.';
+  $('note').textContent=notes[part]||(mode==='closed'?cableNote:model.note)||defaultNote;
   pcbs.visible=part!=='case';
   for(const b of pcbs.children)b.visible=!part||part===b.name;
   showWires();
+  tray.visible=focus!=='plug';
   lid.visible=mode!=='open';
   const fastener=assembly.getObjectByName('wood-screw');
   if(fastener)fastener.visible=mode==='closed';
@@ -394,9 +597,9 @@ function selectView(next, part=''){
     lid.position.z=T.MathUtils.lerp(from,base+(split?model.lift:0),v);
     if(fastener)fastener.position.z=screwSeats[active][2]+lid.position.z-base;
     if(ties)ties.visible=mode==='closed'&&Math.abs(lid.position.z-base)<.01;
-    pcbs.position.z=T.MathUtils.lerp(old,split?28:0,v);
+    pcbs.position.z=T.MathUtils.lerp(old,split?(active==='buffer'?39:28):0,v);
     // Keep the cable breakout hidden until its terminals are back in place.
-    if(incoming)incoming.visible=!part&&!split&&pcbs.position.z<.01;
+    if(incoming&&active!=='buffer')incoming.visible=!part&&!split&&pcbs.position.z<.01;
     paint();
     if(f<1)motion=requestAnimationFrame(frame);
   }
@@ -408,6 +611,9 @@ async function load(id){
   press('model',id);
   document.documentElement.style.setProperty('--shell','#'+model.color.toString(16));
   $('model').textContent=model.title;
+  const plug=document.querySelector('[data-part=plug]');
+  plug.hidden=id==='buffer';
+  plug.querySelector('span').textContent=id==='peltec'?'8P8C · RJ45':'6P6C';
   $('description').textContent=model.description;
   document.querySelector('.eyebrow').textContent=model.sub;
   document.querySelector('[data-part=c6]').childNodes[1].textContent=model.board+' ';
@@ -464,7 +670,7 @@ async function load(id){
     board(pcbs,27,11.75,7.2,21,51,'pico').name='c6';
     board(pcbs,-22.75,9,7.2,31,34,'converter').name='hw';
   }
-  if(id!=='buffer')connect(id);
+  connect(id);
   stage.setAttribute('aria-busy','false');
   $('hint').textContent='Drag to rotate · Scroll or pinch to zoom';
   selectView(id==='buffer'?'closed':previous==='buffer'?'open':mode);
@@ -495,7 +701,7 @@ function init(){
   scene.add(new T.HemisphereLight(0xfffaf0,0xdde8fa,1.72));
   const sun=new T.DirectionalLight(0xfff8eb,2.25);sun.position.set(-68,150,62);
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-  Object.assign(sun.shadow.camera,{left:-100,right:100,top:100,bottom:-100,near:1,far:360});
+  Object.assign(sun.shadow.camera,{left:-145,right:145,top:145,bottom:-145,near:1,far:360});
   sun.shadow.normalBias=.065;sun.shadow.bias=-.0002;sun.shadow.radius=3;
   scene.add(sun);
   const fill=new T.DirectionalLight(0xe4efff,.95);fill.position.set(80,60,-90);scene.add(fill);

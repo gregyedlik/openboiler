@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Box3,Triangle,Vector3} from 'three';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
-import {routes,assemblyOffsets,screwSeats} from './public/hardware/wires.js';
+import {routes,assemblyOffsets,screwSeats,probes,pullUp} from './public/hardware/wires.js';
 
 const bridges={
   onyx:['GPIO 18','GPIO 19'],
@@ -26,20 +26,45 @@ for(const [id,[rx,tx]] of Object.entries(bridges)){
       assert.equal(wires.filter(w=>w.kind===kind&&!w.external).length,buck?2:1);
     }
   });
+}
 
+test('buffer probes share the data, supply and ground pads and clear the three cable exits',()=>{
+  const harness=routes.buffer();
+  assert.equal(harness.length,16);
+  assert.deepEqual(harness.filter(w=>w.group==='display').map(w=>w.pin),[22,24,25,26,27,36,38]);
+  assert.deepEqual(probes.map(p=>p.name),['Top','Middle','Bottom']);
+  for(const [i,probe] of probes.entries()){
+    const leads=harness.filter(w=>w.group===probe.name);
+    assert.deepEqual(leads.map(w=>w.pin),[34,36,38]);
+    assert.ok(leads.every(w=>w.external&&w.path.getPoint(0).distanceTo(probe.path.getPoint(0))+w.radius<probe.radius));
+    assert.equal(probe.x,[-7.25,5.75,18.75][i]);
+    assert.ok(probe.path.getPoint(1).y>65);
+  }
+  for(const lead of harness){
+    const end=lead.path.getPoint(1);
+    assert.ok(end.distanceTo(new Vector3((lead.pin-30.5)*2.54,20.25,2.13))<1);
+  }
+  assert.ok(Math.abs(pullUp.left-8.89)<1e-6&&Math.abs(pullUp.right-13.97)<1e-6);
+});
+
+for(const [id,route] of Object.entries(routes)){
+  const wires=route();
+  if(id==='buffer'){
+    for(const p of probes)wires.push({...p,label:p.name+' jacket',jacket:p.name});
+  }
   // Sample the insulation against the actual seated print meshes. This checks
   // the illustration, not manufacturing tolerances or cable bend radii.
   test(id+' wire paths clear the enclosure and one another',()=>{
-    const samples=wires.map(({path,radius,label})=>{
+    const samples=wires.map(({path,radius,label,group,jacket})=>{
       const points=path.getSpacedPoints(200);
       assert.ok(points.every(p=>Number.isFinite(p.lengthSq())));
-      return {points,radius,label,bounds:new Box3().setFromPoints(points).expandByScalar(radius)};
+      return {points,radius,label,group,jacket,bounds:new Box3().setFromPoints(points).expandByScalar(radius)};
     });
     const tri=new Triangle(), box=new Box3(), nearest=new Vector3();
     for(const [part,offset] of Object.entries(assemblyOffsets[id])){
       const file=new URL('./public/hardware/'+id+'-'+part+'.stl',import.meta.url);
       const geometry=new STLLoader().parse(Uint8Array.from(readFileSync(file)).buffer);
-      if(part==='lid')geometry.rotateY(Math.PI);
+      if(part==='lid'&&id!=='buffer')geometry.rotateY(Math.PI);
       const vertices=geometry.translate(...offset).attributes.position;
       for(let i=0;i<vertices.count;i+=3){
         tri.setFromAttributeAndIndices(vertices,i,i+1,i+2);
@@ -56,9 +81,12 @@ for(const [id,[rx,tx]] of Object.entries(bridges)){
     for(const [index,a] of samples.entries()){
       for(const b of samples.slice(0,index)){
         if(!a.bounds.intersectsBox(b.bounds))continue;
+        // Conductors intentionally start just inside their own cable.
+        const sharedEnd=a.jacket&&a.jacket===b.group;
         const limit=(a.radius+b.radius)**2;
         for(const p of a.points){
           if(b.bounds.distanceToPoint(p)>a.radius)continue;
+          if(sharedEnd&&p.distanceTo(a.points[0])<2.5)continue;
           assert.ok(b.points.every(q=>p.distanceToSquared(q)>=limit),a.label+' overlaps '+b.label);
         }
       }

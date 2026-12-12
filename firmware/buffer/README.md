@@ -24,12 +24,12 @@ Disconnect power before wiring. Use a separate Pico from the TECH RS boiler brid
 | GP20 | 26 | Display DC |
 | GP21 | 27 | Display RST or RES |
 | GP28 | 34 | All three probes’ DQ pins |
-| 3V3 OUT | 36 | All three probes’ VDD pins |
+| 3V3 OUT | 36 | Display VCC and all three probes’ VDD pins |
 | GND | 38 | Probe and display grounds |
 
 Use one 4.7 kΩ pull-up between GP28 and 3V3. Check probe leads against the manufacturer’s markings. See the [DS18B20 data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf) and [MicroPython 1-Wire guide](https://docs.micropython.org/en/latest/esp8266/tutorial/onewire.html).
 
-Power the display according to its breakout specification. Check the regulator and backlight current requirements before using a supply. Keep Pico signals at 3.3 V. The reference build leaves BLK control unassigned. Set `DISPLAY_BL` only for a suitable logic enable input. The supplied settings use SPI0 at 40 MHz, rotation 2 and a 35-pixel X offset. Other ST7789 boards can need different offsets, color order, inversion or clock speed.
+The reference build powers the display from 3V3 OUT. Check your breakout specification. Check the regulator and backlight current requirements before using a supply. Keep Pico signals at 3.3 V. The reference build leaves BLK control unassigned. Set `DISPLAY_BL` only for a suitable logic enable input. The supplied settings use SPI0 at 40 MHz, rotation 2 and a 35-pixel X offset. Other ST7789 boards can need different offsets, color order, inversion or clock speed.
 
 ## Identify the probes
 

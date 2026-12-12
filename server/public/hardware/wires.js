@@ -4,6 +4,7 @@ import {CatmullRomCurve3, Vector3} from 'three';
 
 // Position the print meshes around the wiring with the lid seated.
 export const assemblyOffsets={
+  buffer:{tray:[0,-55.5,0],lid:[0,-55.5,3.9]},
   onyx:{tray:[-86.5,-106,0],lid:[159.5,-106,23]},
   defro:{tray:[-40.5,-46,0],lid:[42,-18.5,29.2]},
   peltec:{tray:[-78.5,-107,0],lid:[170.5,-92,29.2]},
@@ -106,4 +107,59 @@ function peltec(){
   });
   return wires;
 }
-export const routes={onyx,defro,peltec};
+// The three 4 mm exits and strap slots are taken from the assembled Fusion
+// meshes. Shorten the probe cables for the viewer. Order and colours illustrate
+// the three configured positions, which are actually identified by ROM ID.
+export const probes=['Top','Middle','Bottom'].map((name,i)=>{
+  const x=-7.25+13*i, r=43-13*i, z=5.86;
+  const points=[[x,41,z],[x,46,z],[x,55,z]];
+  for(let n=0;n<=12;n++){
+    const a=n*Math.PI/24;
+    points.push([x+r*(1-Math.cos(a)),59+r*Math.sin(a),z]);
+  }
+  points.push([43,59+r,z],[51,59+r,z]);
+  return {name,x,z,path:new CatmullRomCurve3(points.map(p=>new Vector3(...p))),radius:1.72};
+});
+
+// Component side up, USB to the right. Pico pins 21..40 run left to right.
+const picoX=pin=>(pin-30.5)*2.54;
+export const lcdPads=[
+  [22,'GP17','CS',signal,0x9364d0],
+  [24,'GP18','SCK',signal,rx],
+  [25,'GP19','MOSI',signal,tx],
+  [26,'GP20','DC',signal,0x23a78d],
+  [27,'GP21','RST',signal,0xe05a93],
+  [36,'3V3 OUT','VCC',power,vcc],
+  [38,'GND','GND',gnd,ground],
+].map(([pin,source,target,kind,color],i)=>({pin,source,target,kind,color,x:(i-3)*2.54}));
+export const pullUp={left:picoX(34),right:picoX(36),y:17.3,z:7.6};
+
+function buffer(){
+  const wires=lcdPads.map(({pin,source,target,kind,color,x},i)=>{
+    const px=picoX(pin), peak=i<5?5.4+(4-i)*.56:5.94;
+    return {...wire(kind,color,source+' → LCD '+target,
+      [x,6.35,1.93],[x,7,4.16],[x+(px-x)*.35,10.4,peak-.8],
+      [px-(px-x)*.22,14.4,peak],[px,17.4,5.25],[px,19.28,4.7],[px,19.8,2.13]),
+      group:'display',radius:.36,pin};
+  });
+  const bus=[
+    [34,'DQ → GP28',signal,0xeab525],
+    [36,'VDD → 3V3 OUT',power,vcc],
+    [38,'GND → GND',gnd,ground],
+  ];
+  probes.forEach(({name,x,z},i)=>{
+    bus.forEach(([pin,label,kind,color],j)=>{
+      const start=x+(j-1)*.92, end=picoX(pin), dz=j===1?.54:-.22;
+      const bend=13.4-3.1*i-.3*j, offset=(i-1)*1.12;
+      wires.push({...input(kind,color,name+' '+label,
+        [start,41.3,z+dz],[start,39.6,z+dz+.7],
+        [start+(end-start)*.22,35.6,bend-.7],
+        [end+(start-end)*.37+offset,29.3,bend],
+        [end+offset,24.3,bend-1],[end+offset,22.2,4.6],
+        [end+offset*.71,20.72,2.13]),radius:.33,group:name,pin});
+    });
+  });
+  return wires;
+}
+
+export const routes={onyx,defro,peltec,buffer};

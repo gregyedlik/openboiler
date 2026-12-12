@@ -38,7 +38,7 @@ text{font-family:system-ui,sans-serif;fill:#22303a;font-size:17px}
 <text x="778" y="458" style="font-weight:650">DS18B20</text>
 <text x="778" y="484" class="sub">Top</text><text x="778" y="507" class="sub">Middle</text><text x="778" y="530" class="sub">Bottom</text>
 <text x="36" y="625" style="font-weight:650">Display power</text>
-<text x="36" y="653">Use a 3.3 V-compatible breakout. Connect VCC to its rated supply and GND to Pico GND.</text>
-<text x="36" y="681">Follow the board’s backlight instructions. The default firmware leaves BLK unassigned.</text>
+<text x="36" y="653">The reference display uses Pico 3V3 OUT (pin 36) for VCC and GND (pin 38) for ground.</text>
+<text x="36" y="681">Check the display supply and backlight requirements. The firmware leaves BLK unassigned.</text>
 <text x="36" y="709" class="sub">All three probes share each bus line. Identify their positions by ROM address. Wire with power disconnected.</text>
 </svg>
