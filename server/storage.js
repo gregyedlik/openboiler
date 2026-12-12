@@ -216,13 +216,14 @@ export class Storage {
       nextCursor: more ? rows.at(-1).id : null };
   }
 
-  readings({ hours = 24, boiler, topic, topics } = {}) {
+  readings({ hours = 24, boiler, topic, topics } = {}, historyTopics = []) {
     hours = Number(hours);
     if (!Number.isInteger(hours) || hours < 1 || hours > 168) throw new RangeError('hours must be between 1 and 168');
     if (boiler && !/^[a-z0-9-]{1,32}$/.test(boiler)) throw new RangeError('Invalid boiler');
     const commands = topics ? String(topics).split(',') : topic ? [String(topic)] : null;
     if (commands && (commands.length > 16 || commands.some(c => !/^(?:[0-9a-f]{4}|_[a-z0-9_]{1,48})$/.test(c)))) throw new RangeError('Invalid topics (maximum 16)');
-    const selected = [...this.latest.keys()].filter(t => {
+    // Include demo channels with historical readings during a gap in the replay.
+    const selected = [...new Set([...this.latest.keys(), ...historyTopics])].filter(t => {
       const [,b,c] = t.split('/');
       return (!boiler || b === boiler) && (!commands || commands.includes(c));
     });

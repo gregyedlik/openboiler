@@ -13,7 +13,7 @@ import { Storage, BOILER_IDS } from "./storage.js";
 import { createThermostatCache } from "./thermostats.js";
 import { PushService, installPushRoutes } from './push.js';
 import { PeltecAlarms, PELTEC_ALARM_TOPIC } from './alarms.js';
-import { cycleMinutes } from './landing/recording.js';
+import { recording, cycleSeconds, phaseSeconds } from './landing/recording.js';
 import { startDemo, demoRooms, roomReadings } from './demo.js';
 import os from 'node:os';
 
@@ -295,7 +295,8 @@ async function main() {
   const stopDemo = demo ? startDemo(storage, aedes) : null;
   app.get(BASE_PATH + '/site.js', (req, res) => {
     res.set('Cache-Control', 'no-store').type('js').send('window.OpenBoiler = ' +
-      JSON.stringify({demo, profiles, rooms:publicRooms, push: Boolean(push), replaySeconds: demo ? cycleMinutes*60 : undefined}) + ';');
+      JSON.stringify({demo, profiles, rooms:publicRooms, push: Boolean(push),
+        ...(demo ? {replaySeconds:cycleSeconds, replayPhase:phaseSeconds} : {})}) + ';');
   });
   for (const [file, bundle] of Object.entries({
     'three.module.min.js': 'three/build/three.module.min.js',
@@ -319,7 +320,8 @@ async function main() {
       }
     };
   }
-  app.get(BASE_PATH + '/api/readings', query(req => storage.readings(req.query)));
+  const historyTopics = demo ? Object.keys(recording).map(key => 'defro/' + key) : [];
+  app.get(BASE_PATH + '/api/readings', query(req => storage.readings(req.query, historyTopics)));
   app.get(BASE_PATH + '/api/latest', query(() => storage.snapshot()));
   app.get(BASE_PATH + '/api/alarms', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store'); next();
@@ -355,17 +357,18 @@ async function main() {
   if (demo) {
     const dir = path.join(__dirname, 'landing');
     // The hosted portrait is optional so a source checkout works offline.
-    const portrait = fs.existsSync(path.join(dir, 'greg.jpg'));
+    const portrait = 'greg-engineering.webp';
+    const hasPortrait = fs.existsSync(path.join(dir, portrait));
     const page = fs.readFileSync(path.join(dir, 'index.html'), 'utf8')
-      .replace('{{portrait}}', portrait
-        ? '<span class="portrait"><img src="/welcome/greg.jpg" width="768" height="1024" alt="Greg Marton" loading="lazy"></span>'
+      .replace('{{portrait}}', hasPortrait
+        ? `<img class="portrait" src="/welcome/${portrait}" width="1254" height="1254" alt="Greg Marton" loading="lazy">`
         : '')
       .replaceAll('{{base}}', BASE_PATH);
     app.get('/', (req, res) => res.type('html').send(page));
     const notices = ['mqtt', 'lightweight-charts', 'three'].map(project =>
       project + '\n' + fs.readFileSync(path.join(__dirname, 'node_modules', project, project==='mqtt'?'LICENSE.md':'LICENSE'), 'utf8'));
     app.get('/welcome/notices.txt', (req, res) => res.type('text').send(notices.join('\n\n')));
-    for (const file of ['styles.css', 'home.js', 'recording.js', ...(portrait ? ['greg.jpg'] : [])]) {
+    for (const file of ['styles.css', 'home.js', 'recording.js', ...(hasPortrait ? [portrait] : [])]) {
       app.get('/welcome/' + file, (req, res) => res.sendFile(path.join(dir, file)));
     }
   }

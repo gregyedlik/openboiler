@@ -168,3 +168,15 @@ test('Onyx flag datapoints keep seven days and every short change, such as a one
   assert.deepEqual(blip.map(r=>r.time),[NOW-6*86400+1000*33]);
   assert.ok(data.series['defro/onyx/_40016'].length>=1);
 });
+
+test('a gap clears the replay value but keeps its earlier history selectable', t => {
+  const store = fixture(t).open();
+  const topic = 'defro/onyx/_30017';
+  store.record(topic,'52',NOW - 3*86400);
+  store.record(topic,'',NOW);
+  assert.ok(store.flush());
+  assert.equal(store.snapshot().topics[topic],undefined);
+  const query = {boiler:'onyx',topics:'_30017',hours:168};
+  assert.deepEqual(store.readings(query,[topic]).series[topic],[{value:'52',time:NOW-3*86400}]);
+  assert.deepEqual(store.readings({...query,hours:24},[topic]).series,{});
+});

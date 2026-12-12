@@ -410,10 +410,11 @@
   // State
   // =========================================================================
   var currentBoilerIdx = 0;
-  var currentHours = 24;
+  var currentHours = OpenBoiler.demo ? 168 : 24;
   var historyRequest = 0;
   var chartObj = null;
   var seriesMap = {};
+  var extraLines = {};
   var dataMap = {};   // key -> sorted points array for crosshair lookup
   var activeParams = {};
   var resizeObserver = null;
@@ -450,6 +451,9 @@
   // Range buttons
   // =========================================================================
   var rangeBar = document.getElementById("range-bar");
+  rangeBar.querySelectorAll(".range-btn").forEach(function (b) {
+    b.classList.toggle("active", Number(b.dataset.hours) === currentHours);
+  });
   rangeBar.addEventListener("click", function (e) {
     var btn = e.target.closest(".range-btn");
     if (!btn) return;
@@ -483,6 +487,9 @@
         chip.style.borderColor = activeParams[p.key] ? p.color : "";
         if (seriesMap[p.key]) {
           seriesMap[p.key].applyOptions({ visible: activeParams[p.key] });
+          (extraLines[p.key] || []).forEach(function (line) {
+            line.applyOptions({ visible: activeParams[p.key] });
+          });
         }
       });
       togglesEl.appendChild(chip);
@@ -500,6 +507,7 @@
     var container = document.getElementById("chart");
     container.innerHTML = "";
     seriesMap = {};
+    extraLines = {};
 
     if (resizeObserver) resizeObserver.disconnect();
 
@@ -627,7 +635,7 @@
         var pts = dataMap[p.key];
         if (!pts || !pts.length) return;
         var idx = closestIdx(pts, t);
-        if (idx < 0) return;
+        if (idx < 0 || (OpenBoiler.demo && Math.abs(pts[idx].time - t) > 1200)) return;
         var v = pts[idx].value;
         if (typeof v === "number") v = v.toFixed(1);
         parts.push('<span style="color:' + p.color + '">' + p.emoji + ' ' + v + '</span>');
@@ -715,18 +723,41 @@
 
           // Store only real data points (with values) for crosshair lookup
           dataMap[p.key] = points.filter(function (pt) { return pt.value !== undefined; });
-          seriesMap[p.key].setData(points);
-          // Flag the first water reading after each wrap, including in downsampled views.
-          if (OpenBoiler.replaySeconds && p.label === "Boiler") {
-            var cycle = function (point) { return Math.floor(point.time / OpenBoiler.replaySeconds); };
-            var restarts = dataMap[p.key].filter(function (point, i, series) {
-              return i > 0 && cycle(point) !== cycle(series[i - 1]);
-            });
-            seriesMap[p.key].setMarkers(restarts.map(function (point) {
-              return { time: point.time, position: "aboveBar", color: "#52595e",
-                shape: "circle", size: 0.6, text: currentHours <= 24 ? "Replay start" : "↻" };
-            }));
+          var main = seriesMap[p.key];
+          if (!OpenBoiler.replaySeconds || (p.label !== "Boiler" && p.label !== "Flue gas")) {
+            main.setData(points);
+            return;
           }
+
+          // A line series connects observations across blank time slots. Keep
+          // each recorded stretch separate, including at the weekly reset.
+          (extraLines[p.key] || []).forEach(function (line) { chartObj.removeSeries(line); });
+          extraLines[p.key] = [];
+          var cycle = function (t) {
+            return Math.floor((t + OpenBoiler.replayPhase) / OpenBoiler.replaySeconds);
+          };
+          var runs = [[]];
+          var markers = [];
+          dataMap[p.key].forEach(function (point, i, all) {
+            var previous = all[i-1];
+            var restart = previous && cycle(point.time) !== cycle(previous.time);
+            if (previous && (restart || point.time - previous.time > 1800)) runs.push([]);
+            if (restart && point.time - previous.time <= 1800 && p.label === "Boiler") {
+              markers.push({ time: point.time, position: "aboveBar", color: "#52595e",
+                shape: "circle", size: 0.6, text: "Replay start" });
+            }
+            runs[runs.length-1].push(point);
+          });
+          main.setMarkers([]);
+          main.setData(runs.pop());
+          runs.forEach(function (run) {
+            var line = chartObj.addLineSeries(Object.assign({}, main.options(), {
+              lastValueVisible:false, title:""
+            }));
+            line.setData(run);
+            extraLines[p.key].push(line);
+          });
+          main.setMarkers(markers);
         });
 
         // Set the visible range to exactly the selected time window so all

@@ -1636,6 +1636,11 @@
     if (mapping) {
       var el = document.getElementById(mapping.id);
       if (!el) return;
+      if (OpenBoiler.demo && val === "") {
+        el.textContent = "—";
+        if (mapping.hideWhenMissing) setMetricCardVisible(topic, false);
+        return;
+      }
       if (mapping.isPump) {
         setPumpBadge(el, flagValue(mapping, val));
       } else {

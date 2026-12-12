@@ -1,4 +1,4 @@
-import {recording, minuteAt, cycleMinutes} from './recording.js';
+import {recording, indexAt, elapsedAt} from './recording.js';
 
 const dashboard=document.querySelector('#dashboard').href;
 const status=document.querySelector('#sample');
@@ -13,32 +13,45 @@ const profiles=[
 const readings=profiles.map(([label,topic,flue],index)=>{
   const water=recording[topic];
   const gas=recording[topic.split('/')[0]+'/'+flue];
-  const low=Math.min(...water),span=Math.max(10,Math.max(...water)-low);
-  const x=i=>i*200/(cycleMinutes-1);
+  const measured=water.filter(Number.isFinite);
+  const low=Math.min(...measured),span=Math.max(10,Math.max(...measured)-low);
+  const x=i=>i*200/(water.length-1);
   const y=value=>46-(value-low)*42/span;
-  const line=water.map((value,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(value).toFixed(2)).join('');
+  // Close the fill at each gap instead of drawing a ramp across missing days.
+  let line='',area='',start=0;
+  water.forEach((value,i)=>{
+    if(value==null)return;
+    const first=water[i-1]==null;
+    if(first)start=x(i).toFixed(2);
+    const point=(first?'M':'L')+x(i).toFixed(2)+' '+y(value).toFixed(2);
+    line+=point;
+    area+=point;
+    if(water[i+1]==null)area+='L'+x(i).toFixed(2)+' 50H'+start+'Z';
+  });
   const row=document.createElement('tr');
   row.innerHTML=`<th scope="row">${label}</th><td class="chart">
     <div class="trace" aria-hidden="true"><svg viewBox="0 0 200 50" preserveAspectRatio="none">
       <defs><linearGradient id="t${index}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
-      <path d="${line}L200 50H0Z" fill="url(#t${index})"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="${area}" fill="url(#t${index})"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     </svg><i></i></div></td><td class="water"></td><td class="flue"></td>`;
   fleet.append(row);
   const marker=row.querySelector('i');
   const current=row.querySelector('.water');
   const exhaust=row.querySelector('.flue');
   if(!gas)exhaust.title='No flue gas recording';
-  return minute=>{
-    current.textContent=water[minute].toFixed(1)+' °C';
-    exhaust.textContent=gas ? gas[minute].toFixed(0)+' °C' : '—';
-    marker.style.left=x(minute)/2+'%';
-    marker.style.top=y(water[minute])*2+'%';
+  return slot=>{
+    current.textContent=water[slot]==null ? '—' : water[slot].toFixed(1)+' °C';
+    exhaust.textContent=gas?.[slot]==null ? '—' : gas[slot].toFixed(0)+' °C';
+    marker.hidden=water[slot]==null;
+    if(marker.hidden)return;
+    marker.style.left=x(slot)/2+'%';
+    marker.style.top=y(water[slot])*2+'%';
   };
 });
 function refresh(){
-  const minute=minuteAt(Date.now()/1000);
-  for(const draw of readings)draw(minute);
-  status.textContent='Replay · '+Math.floor(minute/60)+'h '+String(minute%60).padStart(2,'0')+'m';
+  const now=Date.now()/1000;
+  for(const draw of readings)draw(indexAt(now));
+  status.textContent='Replay · Day '+(1+Math.floor(elapsedAt(now)/86400))+' of 7';
 }
 refresh();
 document.addEventListener('visibilitychange',refresh);
