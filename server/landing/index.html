@@ -11,13 +11,10 @@
 </head>
 <body>
 <a class="skip" href="#software">Skip to software</a>
-<header><nav class="wrap" aria-label="Main">
+<header><div class="wrap">
   <h1><img src="{{base}}/icon-192.png" alt="" width="44" height="44">OpenBoiler</h1>
-  <a href="#software">Software</a>
-  <a href="#hardware">Hardware</a>
-  <a href="#mobile">Mobile app</a>
   <a class="source" href="https://github.com/gregyedlik/openboiler">GitHub <span aria-hidden="true">↗</span></a>
-</nav></header>
+</div></header>
 <main class="wrap">
 <p class="intro">Self-hosted monitoring for pellet and biomass boilers.</p>
 <div class="columns">
@@ -103,17 +100,18 @@ docker compose up --build</code></pre>
 <div class="columns more">
  <section id="cycle" class="cycle" aria-labelledby="cycle-heading">
   <h2 id="cycle-heading">One heating cycle</h2>
-  <p>In this DEFRO Agro recording, the flue gas heats up first. The water stays hot as the flue gas cools.</p>
+  <p>DEFRO Agro 35 kW · 6 h recording</p>
   <div id="cycle-chart" hidden>
    <div class="legend" aria-hidden="true">
-    <span class="water">Water <b></b></span>
     <span class="flue">Flue gas <b></b></span>
     <span class="elapsed"></span>
+    <span class="water">Water <b></b></span>
    </div>
    <div class="plot">
-    <div class="scale" aria-hidden="true"><span>300 °C</span><span>200</span><span>100</span><span>0</span></div>
+    <div class="scale flue" aria-hidden="true"></div>
+    <div class="scale water" aria-hidden="true"></div>
     <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
-     <path class="grid" d="M0 0H600 M0 60H600 M0 120H600 M0 180H600"/>
+     <path class="grid"/>
      <polyline class="flue"/><polyline class="water"/>
     </svg>
     <div class="cursor" aria-hidden="true"><i class="water"></i><i class="flue"></i></div>

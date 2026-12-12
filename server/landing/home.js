@@ -2,20 +2,36 @@ import {recording, bucketSeconds} from './recording.js';
 
 const dashboard=document.querySelector('#dashboard').href;
 
-// One uninterrupted DEFRO Agro cycle, on the same degree scale for both sensors.
+// Match the Agro axes and 8% chart margins in stats.html.
 // Times are relative to the first bucket. Only recorded samples are selectable.
 function showCycle() {
   const chart = document.querySelector('#cycle-chart');
   const input = chart.querySelector('input');
   const cursor = chart.querySelector('.cursor');
-  const sensors = {water:recording['agro/157d'].slice(60,97), flue:recording['agro/15b7'].slice(60,97)};
-  const last = sensors.water.length - 1;
-  if (!last || !Object.values(sensors).every(values => values.length === last+1 &&
-      values.every(v => Number.isFinite(v) && v >= 0 && v <= 300))) return;
-  for (const [name, values] of Object.entries(sensors)) {
+  const sensors = {
+    flue: {values:recording['agro/15b7'].slice(60,97), min:5, max:500, step:100},
+    water:{values:recording['agro/157d'].slice(60,97), min:5, max:100, step:20},
+  };
+  const last = sensors.water.values.length - 1;
+  if (!last || !Object.values(sensors).every(({values,min,max}) => values.length === last+1 &&
+      values.every(v => Number.isFinite(v) && v >= min && v <= max))) return;
+
+  // Use one projection for each line, its ticks and the selected reading.
+  const y = ({min,max}, value) => 8 + 84 * (max-value)/(max-min);
+  const grid = [];
+  for (const [name, sensor] of Object.entries(sensors)) {
     chart.querySelector('polyline.'+name).setAttribute('points',
-      values.map((value,i) => (600*i/last)+','+(180-value*0.6)).join(' '));
+      sensor.values.map((value,i) => (600*i/last)+','+(1.8*y(sensor,value))).join(' '));
+    const axis = chart.querySelector('.scale.'+name);
+    for (let tick=sensor.max; tick>=sensor.min; tick-=sensor.step) {
+      const label = document.createElement('span');
+      label.textContent = tick + (tick === sensor.max ? ' °C' : '');
+      label.style.top = y(sensor,tick)+'%';
+      axis.append(label);
+      if (name === 'flue') grid.push('M0 '+(1.8*y(sensor,tick))+'H600');
+    }
   }
+  chart.querySelector('.grid').setAttribute('d',grid.join(' '));
   const duration = last * bucketSeconds;
   for (let hour=0; hour*3600<=duration; hour++) {
     const label = document.createElement('span');
@@ -27,14 +43,15 @@ function showCycle() {
     index = Math.max(0, Math.min(last, index));
     input.value = index;
     cursor.style.left = (100*index/last)+'%';
-    for (const [name, values] of Object.entries(sensors)) {
-      chart.querySelector('.'+name+' b').textContent = values[index]+' °C';
-      cursor.querySelector('.'+name).style.top = (100-values[index]/3)+'%';
+    for (const [name, sensor] of Object.entries(sensors)) {
+      const value = sensor.values[index];
+      chart.querySelector('.'+name+' b').textContent = value+' °C';
+      cursor.querySelector('.'+name).style.top = y(sensor,value)+'%';
     }
     const minutes = Math.round(index * bucketSeconds / 60);
     const elapsed = Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min';
     chart.querySelector('.elapsed').textContent = elapsed;
-    input.setAttribute('aria-valuetext',elapsed+', water '+sensors.water[index]+' °C, flue gas '+sensors.flue[index]+' °C');
+    input.setAttribute('aria-valuetext',elapsed+', water '+sensors.water.values[index]+' °C, flue gas '+sensors.flue.values[index]+' °C');
   }
   input.max = last;
   input.addEventListener('input', () => select(input.valueAsNumber));
@@ -43,7 +60,7 @@ function showCycle() {
     const rect = input.getBoundingClientRect();
     select(Math.round((event.clientX - rect.left) / rect.width * last));
   });
-  select(sensors.flue.indexOf(Math.max(...sensors.flue)));
+  select(sensors.flue.values.indexOf(Math.max(...sensors.flue.values)));
   chart.hidden = false;
 }
 showCycle();
