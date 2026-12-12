@@ -42,11 +42,13 @@ function transaction(db, fn) {
 }
 
 export class Storage {
-  constructor({ dataDir, retentionDays = 7, shortHours = 24, logger = console, now = () => Math.floor(Date.now() / 1000) }) {
+  constructor({ dataDir, retentionDays = 7, shortHours = 24, replayInterval, logger = console, now = () => Math.floor(Date.now() / 1000) }) {
     this.logger = logger;
     this.now = now;
     this.retentionDays = retentionDays;
     this.shortHours = shortHours;
+    this.replayInterval = replayInterval;
+    this.alarmDays = replayInterval ? 7 : 90;
     this.pending = [];
     this.alarmPending = [];
     this.alarmDropped = 0;
@@ -101,7 +103,7 @@ export class Storage {
       if (BOILER_IDS.includes(row.boiler)) this.activity[row.boiler] = row.last_seen;
     }
     this.insert = this.db.prepare('INSERT INTO readings (topic,value,ts) VALUES (?,?,?)');
-    this.writeAlarmReport = initializeAlarmHistory(this.db);
+    this.writeAlarmReport = initializeAlarmHistory(this.db, this.replayInterval);
     this.db.function('is_controller_alert', { deterministic: true }, (value, boiler) => Number(isAlert(describeState(value, boiler))));
     this.upsert = this.db.prepare('INSERT INTO latest_readings VALUES (?,?,?) ON CONFLICT(topic) DO UPDATE SET value=excluded.value,ts=excluded.ts');
     this.remove = this.db.prepare('DELETE FROM latest_readings WHERE topic=?');
@@ -129,7 +131,8 @@ export class Storage {
       || typeof value !== 'string' || Buffer.byteLength(value) > 1024 || !Number.isSafeInteger(ts)) { this.dropped++; return; }
     if (!this.latest.has(topic) && this.latest.size + this.dirty.size >= MAX_TOPICS) { this.dropped++; return; }
     const [,boiler,cmd] = topic.split('/');
-    if (ALARM_TOPIC[boiler] === cmd) {
+    // An empty replay slot clears the previous sample without reporting a controller event.
+    if (ALARM_TOPIC[boiler] === cmd && !(this.replayInterval && value === '')) {
       if (this.alarmPending.length === MAX_PENDING) { this.alarmPending.shift(); this.alarmDropped++; }
       this.alarmPending.push({ topic, value, ts });
     }
@@ -208,9 +211,9 @@ export class Storage {
     const more = rows.length > limit;
     if (more) rows.pop();
     const now = this.now();
-    return { generatedAt: now, retentionDays: 90, pending: this.alarmPending.length,
+    return { generatedAt: now, retentionDays: this.alarmDays, pending: this.alarmPending.length,
       storageOk: !this.lastError, droppedSinceRestart: this.alarmDropped,
-      current: Object.fromEntries((boiler ? [boiler] : BOILER_IDS).filter(id => ALARM_TOPIC[id]).map(id => [id,reportedState(this.latest.get(`defro/${id}/${ALARM_TOPIC[id]}`), now, id)])),
+      current: Object.fromEntries((boiler ? [boiler] : BOILER_IDS).filter(id => ALARM_TOPIC[id]).map(id => [id,reportedState(this.latest.get(`defro/${id}/${ALARM_TOPIC[id]}`), now, id, this.replayInterval)])),
       history: rows.map(r => ({ id:r.id, boiler:r.boiler, rawValue:r.value,
         firstReceived:r.first_received, lastReceived:r.last_received, ...describeState(r.value, r.boiler) })),
       nextCursor: more ? rows.at(-1).id : null };
@@ -298,7 +301,7 @@ export class Storage {
       // Retain the latest run for each boiler even if the device has gone quiet.
       this.db.prepare(`DELETE FROM controller_state_reports WHERE id IN (
         SELECT id FROM controller_state_reports WHERE last_received<? AND id NOT IN
-        (SELECT MAX(id) FROM controller_state_reports GROUP BY boiler) LIMIT 5000)`).run(this.now()-90*86400);
+        (SELECT MAX(id) FROM controller_state_reports GROUP BY boiler) LIMIT 5000)`).run(this.now()-this.alarmDays*86400);
       const topics = this.db.prepare('SELECT DISTINCT topic FROM readings').all();
       const remove = this.db.prepare('DELETE FROM readings WHERE id IN (SELECT id FROM readings WHERE topic=? AND ts<? LIMIT 5000)');
       for (const {topic} of topics) {

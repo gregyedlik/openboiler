@@ -13,8 +13,8 @@ import { Storage, BOILER_IDS } from "./storage.js";
 import { createThermostatCache } from "./thermostats.js";
 import { PushService, installPushRoutes } from './push.js';
 import { PeltecAlarms, PELTEC_ALARM_TOPIC } from './alarms.js';
-import { recording, cycleSeconds, phaseSeconds } from './landing/recording.js';
-import { startDemo, demoRooms, roomReadings } from './demo.js';
+import { cycleSeconds, phaseSeconds, bucketSeconds } from './landing/recording.js';
+import { startDemo, channels, recordedFuel } from './demo.js';
 import os from 'node:os';
 
 // ---------------------------------------------------------------------------
@@ -174,7 +174,7 @@ const BASE_PATH = process.env.BASE_PATH || "/boilers";
 const RETENTION_DAYS = parseInt(process.env.RETENTION_DAYS || "7", 10);
 const RETENTION_SHORT_HOURS = parseInt(process.env.RETENTION_SHORT_HOURS || "24", 10);
 // Only display labels and aliases go to browsers. Never send the source URL.
-const rooms = demo ? demoRooms : JSON.parse(process.env.ROOMS || '[]');
+const rooms = demo ? [] : JSON.parse(process.env.ROOMS || '[]');
 if (!Array.isArray(rooms) || !rooms.every(r => r && BOILER_IDS.includes(r.boiler)
     && typeof r.deviceId === 'string' && /^[a-zA-Z0-9_-]{1,48}$/.test(r.deviceId)
     && typeof r.label === 'string' && /^[^<>&"']{1,40}$/.test(r.label))) throw new Error('Invalid ROOMS');
@@ -185,7 +185,7 @@ const DATA_DIR = demo ? fs.mkdtempSync(path.join(os.tmpdir(), 'openboiler-demo-'
 async function main() {
   console.log("[server] starting up…");
 
-  const storage = new Storage({ dataDir: DATA_DIR, retentionDays: RETENTION_DAYS, shortHours: RETENTION_SHORT_HOURS });
+  const storage = new Storage({ dataDir: DATA_DIR, retentionDays: RETENTION_DAYS, shortHours: demo ? 168 : RETENTION_SHORT_HOURS, replayInterval: demo ? bucketSeconds : undefined });
   // Starts from the last alarm reading, so a restart of this server forgets no active code.
   const peltecAlarms = new PeltecAlarms(storage.snapshot().topics[PELTEC_ALARM_TOPIC]?.value);
   let push;
@@ -247,7 +247,8 @@ async function main() {
   aedes.on("publish", function (packet, client) {
     if (!stopping && packet.topic.startsWith("defro/")) {
       const value = packet.payload.toString();
-      storage.record(packet.topic, value);
+      // The replay records once per source bucket, independently of MQTT delivery.
+      if (!demo) storage.record(packet.topic, value);
       // This server's own PelTec alarm reading counts as a field report too.
       const ownAlarm = !client && packet.topic === PELTEC_ALARM_TOPIC;
       if ((client?.defroAuthenticatedPublisher || ownAlarm) && push) {
@@ -296,7 +297,7 @@ async function main() {
   app.get(BASE_PATH + '/site.js', (req, res) => {
     res.set('Cache-Control', 'no-store').type('js').send('window.OpenBoiler = ' +
       JSON.stringify({demo, profiles, rooms:publicRooms, push: Boolean(push),
-        ...(demo ? {replaySeconds:cycleSeconds, replayPhase:phaseSeconds} : {})}) + ';');
+        ...(demo ? {replaySeconds:cycleSeconds, replayPhase:phaseSeconds, bucketSeconds, channels:Object.keys(channels)} : {})}) + ';');
   });
   for (const [file, bundle] of Object.entries({
     'three.module.min.js': 'three/build/three.module.min.js',
@@ -320,15 +321,16 @@ async function main() {
       }
     };
   }
-  const historyTopics = demo ? Object.keys(recording).map(key => 'defro/' + key) : [];
+  const historyTopics = demo ? Object.keys(channels).map(key => 'defro/' + key) : [];
   app.get(BASE_PATH + '/api/readings', query(req => storage.readings(req.query, historyTopics)));
   app.get(BASE_PATH + '/api/latest', query(() => storage.snapshot()));
   app.get(BASE_PATH + '/api/alarms', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store'); next();
   }, query(req => storage.alarms(req.query)));
   app.get(BASE_PATH + '/api/uptime', query(req => storage.uptime(req.query.days)));
-  app.get(BASE_PATH + '/api/fuel', query(() => storage.fuelHistory()));
-  app.get(BASE_PATH + '/api/fuel/stats', query(() => storage.fuelStats()));
+  const archive = demo ? recordedFuel() : null;
+  app.get(BASE_PATH + '/api/fuel', query(() => demo ? archive : storage.fuelHistory()));
+  app.get(BASE_PATH + '/api/fuel/stats', query(() => demo ? {stats:{}} : storage.fuelStats()));
   app.get(BASE_PATH + '/api/health', (req, res) => {
     const status = storage.status();
     res.status(status.ok ? 200 : 503).json({ storage: status });
@@ -336,7 +338,7 @@ async function main() {
 
   // -----------------------------------------------------------------------
   // Optional read-only room data
-  const getThermostats = demo ? roomReadings : rooms.length && process.env.BOILER_THERMOSTAT_URL
+  const getThermostats = !demo && rooms.length && process.env.BOILER_THERMOSTAT_URL
     ? createThermostatCache({url: process.env.BOILER_THERMOSTAT_URL}) : async () => [];
   app.get(BASE_PATH + '/api/thermostats', async (req, res) => {
     try {

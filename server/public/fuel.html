@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f5f5">
+<link rel="icon" href="icon-192.png">
 <title>Fuel Level — OpenBoiler</title>
 <style>
   :root {
@@ -101,6 +102,12 @@
     margin-top: 0.3rem;
   }
 
+  .recorded.stats-grid {max-width:650px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .recorded .stat-card {padding:1rem}
+  .recorded .stat-value {font-size:1.55rem}
+  .recorded .stat-label {margin-top:0.25rem}
+  .recorded .conversion {font-size:.82rem;color:#555}
+  @media(max-width:480px){.recorded .stat-card{padding:.75rem .4rem}.recorded .conversion{font-size:.74rem}}
   /* Toggle chips */
   .toggles {
     display: flex;
@@ -206,10 +213,32 @@
   ];
   BOILERS = BOILERS.filter(b => OpenBoiler.profiles.includes(b.id));
 
+  if (OpenBoiler.demo) {
+    BOILERS = BOILERS.filter(b => OpenBoiler.channels.includes(b.id + (b.id === 'peltec' ? '/_b_razp' : '/16f1')));
+    document.querySelector('.page-title').textContent = 'Fuel level history';
+    document.querySelector('#stats-grid').classList.add('recorded');
+  }
   var apiBase = location.pathname.replace(/\/[^/]*$/, "");
   var chartObj = null;
   var seriesMap = {};
   var dataMap = {};
+  var otherRuns = {};
+  function day(t) { return 'Day ' + (1 + Math.floor(t / 86400)); }
+  function offset(t) {
+    return day(t) + ' · ' + String(Math.floor(t/3600)%24).padStart(2,'0') +
+      ':' + String(Math.floor(t/60)%60).padStart(2,'0');
+  }
+  function recordedCard(boiler, points) {
+    if (!points.length) return;
+    var levels = points.map(p => p.value);
+    var card = document.createElement('div');
+    card.className = 'stat-card';
+    card.innerHTML = '<div class="boiler-name">' + boiler.name + '</div>' +
+      '<div class="stat-value">' + levels.at(-1) + '%</div>' +
+      '<div class="stat-label">Last recorded level</div>' +
+      '<div class="conversion">Range ' + Math.min(...levels) + '–' + Math.max(...levels) + '%</div>';
+    document.getElementById('stats-grid').appendChild(card);
+  }
   var activeBoilers = {};
   BOILERS.forEach(function (b) { activeBoilers[b.id] = true; });
 
@@ -229,6 +258,7 @@
       chip.style.borderColor = activeBoilers[b.id] ? b.color : "";
       if (seriesMap[b.id]) {
         seriesMap[b.id].applyOptions({ visible: activeBoilers[b.id] });
+        (otherRuns[b.id] || []).forEach(line => line.applyOptions({ visible:activeBoilers[b.id] }));
       }
     });
     togglesEl.appendChild(chip);
@@ -283,13 +313,14 @@
         horzLines: { color: "rgba(0,0,0,0.04)" },
       },
       rightPriceScale: {
-        visible: !narrow,
+        visible: OpenBoiler.demo || !narrow,
         borderColor: "rgba(0,0,0,0.08)",
         scaleMargins: { top: 0.05, bottom: 0.05 },
       },
-      localization: { locale: "en-GB", timeFormatter: BoilerTime.chartLabel },
+      localization: { locale: "en-GB", timeFormatter: OpenBoiler.demo ? offset : BoilerTime.chartLabel },
       timeScale: {
-        tickMarkFormatter: BoilerTime.chartTick,
+        minBarSpacing: OpenBoiler.demo ? 0.1 : 0.5,
+        tickMarkFormatter: OpenBoiler.demo ? (t => t%86400 < OpenBoiler.bucketSeconds ? day(t) : offset(t).slice(-5)) : BoilerTime.chartTick,
         borderColor: "rgba(0,0,0,0.08)",
         timeVisible: true,
         secondsVisible: false,
@@ -305,9 +336,9 @@
         color: b.color,
         lineWidth: 2,
         visible: activeBoilers[b.id],
-        title: b.name,
+        title: OpenBoiler.demo ? "" : b.name,
         priceScaleId: "right",
-        lastValueVisible: true,
+        lastValueVisible: !OpenBoiler.demo,
         priceLineVisible: false,
         priceFormat: { type: "custom", formatter: function (v) { return v.toFixed(0) + " %"; } },
         autoscaleInfoProvider: function () {
@@ -317,7 +348,8 @@
     });
 
     var resizeObserver = new ResizeObserver(function () {
-      chartObj.applyOptions({ width: container.clientWidth });
+      chartObj.applyOptions({ width: container.clientWidth, height: container.clientHeight || 350 });
+      if (OpenBoiler.demo) chartObj.timeScale().fitContent();
     });
     resizeObserver.observe(container);
 
@@ -336,7 +368,7 @@
     }
 
     chartObj.subscribeCrosshairMove(function (param) {
-      if (!param.time) {
+      if (param.time == null) {
         legendEl.classList.remove("show");
         return;
       }
@@ -347,7 +379,7 @@
         var pts = dataMap[b.id];
         if (!pts || !pts.length) return;
         var idx = closestIdx(pts, t);
-        if (idx < 0) return;
+        if (idx < 0 || (OpenBoiler.demo && pts[idx].time !== t)) return;
         var v = pts[idx].value;
         parts.push('<span style="color:' + b.color + '">' + b.name + ': ' + v.toFixed(0) + '%</span>');
       });
@@ -379,7 +411,20 @@
           });
 
           dataMap[b.id] = points;
-          seriesMap[b.id].setData(points);
+          if (!data.relative) {
+            seriesMap[b.id].setData(points);
+            return;
+          }
+          recordedCard(b,points);
+          // Keep gaps empty. Joining the last and first samples would invent a refill.
+          var runs = BoilerTime.replayRuns(points, {bucketSeconds:OpenBoiler.bucketSeconds, replaySeconds:OpenBoiler.replaySeconds});
+          var main = seriesMap[b.id];
+          main.setData(runs.pop());
+          otherRuns[b.id] = runs.map(function (run) {
+            var line = chartObj.addLineSeries(main.options());
+            line.setData(run);
+            return line;
+          });
         });
 
         chartObj.timeScale().fitContent();
@@ -393,7 +438,7 @@
   // =========================================================================
   // Init
   // =========================================================================
-  fetchStats();
+  if (!OpenBoiler.demo) fetchStats();
   createChart();
   fetchAndRender();
 })();

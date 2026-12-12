@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f5f5">
+<link rel="icon" href="icon-192.png">
 <title>Detail — OpenBoiler</title>
 <style>
   :root {
@@ -384,6 +385,7 @@
   };
   var BOILER_ORDER = ["agro", "agro-buffer", "sigma", "duo-uni", "onyx"];
   var section = document.getElementById("uptime-section");
+  if (OpenBoiler.demo) section.querySelector("h2").textContent = "Recorded coverage · 7 days on the replay clock";
   var loading = document.getElementById("uptime-loading");
   var tooltip = document.getElementById("uptime-tooltip");
 
@@ -441,7 +443,7 @@
     var label = document.createElement("div");
     label.className = "uptime-label";
     label.innerHTML = '<span>' + (BOILER_LABELS[id] || id) + '</span>' +
-      '<span class="pct ' + pctClass + '">' + pct.toFixed(1) + '% uptime</span>';
+      '<span class="pct ' + pctClass + '">' + pct.toFixed(1) + (OpenBoiler.demo ? '% of hours' : '% uptime') + '</span>';
     row.appendChild(label);
 
     var bars = document.createElement("div");
@@ -451,7 +453,7 @@
       var bar = document.createElement("div");
       bar.className = "uptime-bar " + (online[i] ? "up" : "down");
       bar.dataset.hour = formatHour(hours[i]);
-      bar.dataset.state = online[i] ? "Online" : "Offline";
+      bar.dataset.state = OpenBoiler.demo ? (online[i] ? "Recorded" : "No data") : (online[i] ? "Online" : "Offline");
       bars.appendChild(bar);
     }
     row.appendChild(bars);
@@ -669,6 +671,10 @@
   function formatCell(td, val, cmdHex) {
     var info = COMMAND_INFO[cmdHex];
     td.className = "val";
+    if (OpenBoiler.demo && val === "") {
+      td.textContent = "—";
+      return;
+    }
     var annotation = BoilerCommandEvidence.annotation(cmdHex, val);
     if (annotation) {
       td.textContent = annotation + ' (' + val + ')';
@@ -727,13 +733,13 @@
   // =========================================================================
   // Pre-populate from database (avoids "waiting" when data is fresh)
   // =========================================================================
-  var FRESH_MS = 60000;
+  var FRESH_MS = OpenBoiler.demo ? (OpenBoiler.bucketSeconds+30)*1000 : 60000;
   fetch(location.pathname.replace(/\/[^\/]*$/, "") + "/api/latest")
     .then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "History unavailable"); return data; }); })
     .then(function (data) {
       var topics = data.topics || {};
       var latestTs = 0;
-      var topicCount = 0;
+      var loadedCount = 0;
 
       Object.keys(topics).forEach(function (topic) {
         var parts = topic.split("/");
@@ -759,11 +765,11 @@
         formatCell(td, val, cmdHex);
 
         if (ts > latestTs) latestTs = ts;
-        topicCount++;
+        loadedCount++;
       });
 
-      if (topicCount > 0) {
-        footer.textContent = "Last update: " + BoilerTime.clock(latestTs) + "  \u00B7  " + topicCount() + " topics (from DB)";
+      if (loadedCount > 0) {
+        footer.textContent = (OpenBoiler.demo ? "Replay: " : "Last update: ") + BoilerTime.clock(latestTs) + "  \u00B7  " + topicCount() + " topics (from DB)";
       }
     })
     .catch(function (e) { console.warn("[detail] /api/latest fetch failed:", e); });
@@ -795,7 +801,7 @@
     tr.classList.add("flash-row");
 
     msgCount++;
-    footer.textContent = "Last update: " + BoilerTime.clock(Date.now()) + "  \u00B7  " + topicCount() + " topics  \u00B7  " + msgCount + " messages";
+    footer.textContent = (OpenBoiler.demo ? "Replay: " : "Last update: ") + BoilerTime.clock(Date.now()) + "  \u00B7  " + topicCount() + " topics  \u00B7  " + msgCount + " messages";
   });
 })();
 
@@ -857,6 +863,7 @@
       },
       localization: { locale: "en-GB", timeFormatter: BoilerTime.chartLabel },
       timeScale: {
+        minBarSpacing: OpenBoiler.demo ? 0.1 : 0.5,
         borderColor: "rgba(0,0,0,0.08)",
         timeVisible: true,
         secondsVisible: false,
@@ -952,7 +959,13 @@
             });
           }
 
-          series.setData(points);
+          var runs = OpenBoiler.demo ? BoilerTime.replayRuns(points, OpenBoiler) : [points];
+          series.setData(runs.pop());
+          runs.forEach(function (run) {
+            var options = Object.assign({}, series.options(), {lastValueVisible:false, title:""});
+            var part = isBool ? chartObj.addAreaSeries(options) : chartObj.addLineSeries(options);
+            part.setData(run);
+          });
           seriesArr.push({ boilerId: boilerId, series: series });
 
           // Legend chip

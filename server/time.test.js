@@ -34,3 +34,10 @@ test('displayed timestamps are identical on devices in different timezones',()=>
   });
   assert.equal(outputs[0],outputs[1]);assert.equal(outputs[1],outputs[2]);
 });
+
+test('replay charts break at gaps and never connect consecutive weeks', () => {
+  const points = [0,605,1210,1815,3025,3630].map(t => ({time:t,value:0}));
+  delete points[1].value;
+  const runs = time.replayRuns(points, {bucketSeconds:605,replayPhase:120,replaySeconds:3600});
+  assert.deepEqual(Array.from(runs, run => Array.from(run,p => p.time)), [[0],[1210,1815],[3025],[3630]]);
+});

@@ -20,6 +20,21 @@
   }
   globalThis.BoilerTime = Object.freeze({
     zone: zone,
+    // Chart series connect distant samples even through whitespace. Separate
+    // recorded stretches at missing observations and weekly replay resets.
+    replayRuns: function (points, {bucketSeconds, replaySeconds, replayPhase = 0}) {
+      const cycle = t => Math.floor((t + replayPhase) / replaySeconds);
+      const runs = [[]];
+      let previous;
+      for (const point of points) {
+        if (point.value == null) continue;
+        if (previous && (point.time - previous.time > bucketSeconds ||
+            cycle(previous.time) !== cycle(point.time))) runs.push([]);
+        runs.at(-1).push(point);
+        previous = point;
+      }
+      return runs;
+    },
     clock: function (ms) { return clock.format(ms); },
     dateTime: function (ms) { return dateTime.format(ms); },
     day: function (ms) { return day.format(ms); },

@@ -8,7 +8,7 @@ import path from 'node:path';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 
-import {sample} from './demo.js';
+import {channels, sample, recordedFuel} from './demo.js';
 import {recording,cycleSeconds,indexAt,phaseSeconds} from './landing/recording.js';
 
 test('demo isolates hardware, credentials, notifications, rooms and history', {timeout:15000}, async t => {
@@ -85,7 +85,13 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   for (const name of ['styles.css','home.js','recording.js','phone.svg'])
     assert.equal((await get('../welcome/'+name)).status,200);
   assert.deepEqual(await (await get('api/push/config')).json(),{enabled:false});
-  assert.equal((await (await get('api/thermostats')).json())[0].id,'room1');
+  assert.deepEqual(await (await get('api/thermostats')).json(),[]);
+  assert.deepEqual(await (await get('api/fuel/stats')).json(),{stats:{}});
+  assert.deepEqual(await (await get('api/fuel')).json(),recordedFuel());
+  const alarms = await (await get('api/alarms?filter=alerts')).json();
+  assert.equal(alarms.retentionDays,7);
+  assert.ok(alarms.history.some(r => r.boiler==='duo-uni' && r.rawValue==='11'));
+  assert.ok(alarms.history.every(r => r.rawValue !== ''));
   const config = await (await get('site.js')).text();
   assert.match(config,/"demo":true/);
   assert.match(config,/"replaySeconds":604800/);
@@ -94,10 +100,13 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   assert.equal((await get('vendor/mqtt.js')).status,200);
   const latest = await (await get('api/latest')).json();
   for (const id of ['agro','sigma','duo-uni','peltec','onyx']) assert.ok(latest.boilerActivity[id]);
-  for (const [channel, series] of Object.entries(recording)) {
+  for (const [channel, series] of Object.entries(channels)) {
     const entry = latest.topics['defro/'+channel];
-    if (entry) assert.equal(Number(entry.value),series[indexAt(entry.ts)],channel);
+    if (entry) assert.equal(entry.value,String(series[indexAt(entry.ts)]),channel);
     else assert.equal(series[indexAt(Date.now()/1000)],null,channel);
+  }
+  for (const [topic,entry] of Object.entries(latest.topics)) {
+    assert.equal(entry.value,sample(entry.ts)[topic],topic);
   }
   assert.equal(latest.topics['defro/sigma/15b7'],undefined);
   const history = await (await get('api/readings?boiler=agro&topics=157d&hours=168')).json();
@@ -133,5 +142,23 @@ test('one anonymous seven-day temperature replay supplies the dashboard and prev
     for (const channel of channels)
       assert.equal(topics['defro/'+channel],String(recording[channel][slot] ?? ''));
     assert.equal(topics['defro/sigma/15b7'],undefined);
+  }
+});
+
+test('every demo reading comes from its own recorded channel, including fuel and alarms', () => {
+  const fuel=recordedFuel().series;
+  assert.deepEqual(Object.keys(fuel).sort(),['peltec','sigma']);
+  assert.equal(fuel.sigma.length,998);
+  assert.equal(fuel.peltec.length,626);
+  assert.deepEqual(fuel.sigma.map(p=>p.value),channels['sigma/16f1'].filter(Number.isFinite));
+  assert.deepEqual(fuel.peltec.map(p=>p.value),channels['peltec/_b_razp'].filter(Number.isFinite));
+  assert.ok(channels['duo-uni/157c'].includes(11));
+  assert.ok(!channels['sigma/157c'].includes(17));
+  for (let i=0; i<1000; i++) {
+    const current=sample(cycleSeconds-phaseSeconds+i*605);
+    assert.equal(Object.keys(current).length,Object.keys(channels).length);
+    for (const [channel,values] of Object.entries(channels)) {
+      assert.equal(current['defro/'+channel],String(values[i] ?? ''),channel);
+    }
   }
 });

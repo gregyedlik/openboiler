@@ -18,7 +18,7 @@ For Onyx, the [query list](../protocols/onyx-queries.h) records the data points 
 
 ## Alarm interpretation
 
-TECH states arrive as `157c`, Onyx errors as `_30002`. For PelTec, the server derives a report from bridge heartbeat and controller flags. The [alarm decoder](../server/alarms.js) distinguishes ordinary states, possible alarms, unknown codes and unavailable reports. Code 17 in the demo is a provisional ignition-failure mapping. History shows server receipt times, not proof of when a physical event began or ended.
+TECH states arrive as `157c`, Onyx errors as `_30002`. For PelTec, the server derives a report from bridge heartbeat and controller flags. The [alarm decoder](../server/alarms.js) distinguishes ordinary states, possible alarms, unknown codes and unavailable reports. The demo includes only the state codes in the recording. Its replay clock shifts the original times. History shows server receipt times, not proof of when a physical event began or ended.
 
 ## Test without equipment
 

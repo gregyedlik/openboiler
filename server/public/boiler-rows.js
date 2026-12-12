@@ -41,7 +41,7 @@ function buildBoilerRow(boiler, panel, barMode) {
   }
   if (boiler.buffer) {
     metric('Buffer', panel.querySelector('.buffer-stack'));
-    metric('Buffer level', panel.querySelector('.buffer-level'));
+    if (boiler.buffer.level) metric('Buffer level', panel.querySelector('.buffer-level'));
   }
   if (boiler.power) {
     const powerLabel = byId('power-label');

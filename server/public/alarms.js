@@ -71,7 +71,7 @@
               ? 'Last report showed no alarm' : 'Last report: ' + reportLabel(report);
           }
         } else if (!received) {
-          status = 'No report received';
+          status = OpenBoiler.demo ? 'No recorded report here' : 'No report received';
         }
         card.append(heading, node('p', status, 'boiler-state'));
         if (detail) card.append(node('p', detail, 'boiler-detail'));
@@ -141,7 +141,7 @@
         day.append(row);
       }
       if (!content.childElementCount) {
-        content.append(node('p', requested.alertsOnly ? 'No alerts in the retained history.' : 'No recorded reports yet.', 'empty'));
+        content.append(node('p', requested.alertsOnly ? (OpenBoiler.demo ? 'No alerts in the recorded samples.' : 'No alerts in the retained history.') : 'No recorded reports yet.', 'empty'));
       }
       history.replaceChildren(content);
       if (focusedId) (restoreFocus || (requested.alertsOnly ? alerts : all)).focus({ preventScroll: true });
@@ -249,6 +249,12 @@
     if (url.searchParams.has('boiler')) {
       url.searchParams.delete('boiler');
       history.replaceState(null, '', url.href);
+    }
+    if (OpenBoiler.demo) {
+      const about = alarmPage.querySelectorAll('.about p');
+      about[0].textContent = 'Reports follow the weekly replay clock. Each row groups consecutive matching controller reports.';
+      about[1].textContent = 'The recording includes one reading per roughly ten-minute interval when available. It can miss brief events.';
+      about[2].textContent = 'Some controllers only have reports for part of the week.';
     }
     mount(alarmPage);
   }

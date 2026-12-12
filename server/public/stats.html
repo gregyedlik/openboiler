@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f5f5">
+<link rel="icon" href="icon-192.png">
 <title>Stats — OpenBoiler</title>
 <style>
   :root {
@@ -292,6 +293,10 @@
   ];
   BOILERS = BOILERS.filter(b => OpenBoiler.profiles.includes(b.id));
 
+  if (OpenBoiler.demo) BOILERS.forEach(function (b) {
+    b.params = b.params.filter(p => !p.derived && OpenBoiler.channels.includes(b.id + '/' + p.key));
+  });
+
   var BUFFER_TEMP_PREFIX = "defro/agro-buffer";
   var BUFFER_TEMP_TOP_TOPIC = BUFFER_TEMP_PREFIX + "/_buffer_top";
   var BUFFER_TEMP_MID_TOPIC = BUFFER_TEMP_PREFIX + "/_buffer_mid";
@@ -538,6 +543,7 @@
       },
       localization: { locale: "en-GB", timeFormatter: BoilerTime.chartLabel },
       timeScale: {
+        minBarSpacing: OpenBoiler.demo ? 0.1 : 0.5,
         borderColor: "rgba(0,0,0,0.08)",
         timeVisible: true,
         secondsVisible: false,
@@ -635,7 +641,7 @@
         var pts = dataMap[p.key];
         if (!pts || !pts.length) return;
         var idx = closestIdx(pts, t);
-        if (idx < 0 || (OpenBoiler.demo && Math.abs(pts[idx].time - t) > 1200)) return;
+        if (idx < 0 || (OpenBoiler.demo && pts[idx].time !== t)) return;
         var v = pts[idx].value;
         if (typeof v === "number") v = v.toFixed(1);
         parts.push('<span style="color:' + p.color + '">' + p.emoji + ' ' + v + '</span>');
@@ -696,7 +702,7 @@
               return { time: t, value: isOn ? 1 : 0 };
             }
             var v = parseFloat(d.value);
-            return { time: t, value: isNaN(v) ? 0 : v };
+            return Number.isFinite(v) ? { time:t, value:v } : { time:t };
           });
 
           // Detect gaps and fill them with whitespace points so the time
@@ -724,7 +730,7 @@
           // Store only real data points (with values) for crosshair lookup
           dataMap[p.key] = points.filter(function (pt) { return pt.value !== undefined; });
           var main = seriesMap[p.key];
-          if (!OpenBoiler.replaySeconds || (p.label !== "Boiler" && p.label !== "Flue gas")) {
+          if (!OpenBoiler.replaySeconds) {
             main.setData(points);
             return;
           }
@@ -736,24 +742,21 @@
           var cycle = function (t) {
             return Math.floor((t + OpenBoiler.replayPhase) / OpenBoiler.replaySeconds);
           };
-          var runs = [[]];
+          var runs = BoilerTime.replayRuns(dataMap[p.key], OpenBoiler);
           var markers = [];
           dataMap[p.key].forEach(function (point, i, all) {
             var previous = all[i-1];
             var restart = previous && cycle(point.time) !== cycle(previous.time);
-            if (previous && (restart || point.time - previous.time > 1800)) runs.push([]);
             if (restart && point.time - previous.time <= 1800 && p.label === "Boiler") {
               markers.push({ time: point.time, position: "aboveBar", color: "#52595e",
                 shape: "circle", size: 0.6, text: "Replay start" });
             }
-            runs[runs.length-1].push(point);
           });
           main.setMarkers([]);
           main.setData(runs.pop());
           runs.forEach(function (run) {
-            var line = chartObj.addLineSeries(Object.assign({}, main.options(), {
-              lastValueVisible:false, title:""
-            }));
+            var options = Object.assign({}, main.options(), {lastValueVisible:false, title:""});
+            var line = p.isPump ? chartObj.addAreaSeries(options) : chartObj.addLineSeries(options);
             line.setData(run);
             extraLines[p.key].push(line);
           });

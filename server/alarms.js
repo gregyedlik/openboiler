@@ -198,16 +198,16 @@ export function isAlert(state) {
   return state.kind === 'possible-alarm' || state.kind === 'unknown';
 }
 
-export function reportedState(entry, now, boiler) {
+export function reportedState(entry, now, boiler, interval = ALARM_STALE_SECONDS) {
   return { ...describeState(entry?.value, boiler), receivedAt: entry?.ts ?? null,
-    stale: !entry || now - entry.ts > ALARM_STALE_SECONDS || entry.ts > now,
+    stale: !entry || now - entry.ts > interval || entry.ts > now,
     // Existing firmware republishes cached values. Broker receipt is NOT UART freshness.
     sourceFreshness: 'unverified' };
 }
 
 // Runs contain consecutive equal reports, not alarm episodes or true durations.
 // Persist separately from downsampled/short-lived graph history.
-export function initializeAlarmHistory(db) {
+export function initializeAlarmHistory(db, interval = ALARM_STALE_SECONDS) {
   db.exec(`CREATE TABLE IF NOT EXISTS controller_state_reports (
     id INTEGER PRIMARY KEY AUTOINCREMENT, boiler TEXT NOT NULL, value TEXT NOT NULL,
     first_received INTEGER NOT NULL, last_received INTEGER NOT NULL);
@@ -217,7 +217,7 @@ export function initializeAlarmHistory(db) {
   const update = db.prepare('UPDATE controller_state_reports SET last_received=? WHERE id=?');
   return ({ topic, value, ts }) => {
     const boiler = topic.split('/')[1], last = previous.get(boiler);
-    if (last && last.value === value && ts >= last.last_received && ts - last.last_received <= ALARM_STALE_SECONDS) {
+    if (last && last.value === value && ts >= last.last_received && ts - last.last_received <= interval) {
       update.run(ts, last.id);
     } else {
       insert.run(boiler, value, ts, ts);

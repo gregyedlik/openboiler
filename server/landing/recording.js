@@ -386,4 +386,5 @@ export const recording = {
 export const cycleSeconds = 7 * 86400;
 export const phaseSeconds = 3 * 86400;
 export const elapsedAt = seconds => (seconds + phaseSeconds) % cycleSeconds;
-export const indexAt = seconds => Math.floor(elapsedAt(seconds) / 605);
+export const bucketSeconds = 605;
+export const indexAt = seconds => Math.floor(elapsedAt(seconds) / bucketSeconds);
