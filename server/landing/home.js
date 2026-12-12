@@ -1,3 +1,4 @@
+import {readings, background, digits} from './buffer-screen.js';
 import {recording, bucketSeconds} from './recording.js';
 
 const dashboard=document.querySelector('#dashboard').href;
@@ -39,6 +40,32 @@ function showCycle() {
     label.style.left = (100*hour*3600/duration)+'%';
     chart.querySelector('.hours').append(label);
   }
+  // These are the LCD commands emitted by the MicroPython screen renderer.
+  const tank = document.querySelector('#tank-screen');
+  const ctx = tank.getContext('2d');
+  const scrub = document.querySelector('#tank-range');
+  const draw = ([x, y, w, h, color]) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  };
+  function renderTank(index, elapsed) {
+    const row = readings[index];
+    background.forEach(draw);
+    row.forEach((value,i) => {
+      ctx.save();
+      ctx.translate(0, i*Math.floor(tank.height/3));
+      digits[value].forEach(draw);
+      ctx.restore();
+    });
+    const text = row.map((value,i) => ['Top','Middle','Bottom'][i] + ' ' +
+      (value == null ? 'unavailable' : value+' °C')).join(', ');
+    tank.setAttribute('aria-label', text);
+    scrub.value = index;
+    scrub.setAttribute('aria-valuetext',elapsed+', '+text);
+    document.querySelector('.tank-time span').textContent = elapsed;
+  }
+  scrub.max = last;
+  scrub.addEventListener('input', () => select(scrub.valueAsNumber));
   function select(index) {
     index = Math.max(0, Math.min(last, index));
     input.value = index;
@@ -51,6 +78,7 @@ function showCycle() {
     const minutes = Math.round(index * bucketSeconds / 60);
     const elapsed = Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min';
     chart.querySelector('.elapsed').textContent = elapsed;
+    renderTank(index, elapsed);
     input.setAttribute('aria-valuetext',elapsed+', water '+sensors.water.values[index]+' °C, flue gas '+sensors.flue.values[index]+' °C');
   }
   input.max = last;
@@ -62,6 +90,8 @@ function showCycle() {
   });
   select(sensors.flue.values.indexOf(Math.max(...sensors.flue.values)));
   chart.hidden = false;
+  document.querySelector('.tank-preview').hidden = false;
+  document.querySelector('.tank-time').hidden = false;
 }
 showCycle();
 

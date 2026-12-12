@@ -9,6 +9,8 @@ MQTT topics follow `defro/<profile>/<field>`. All five profiles retain the origi
 | `defro/duo-uni/1589` | `1` | Pump on |
 | `defro/agro/16f1` | `40960` | 80% fuel |
 | `defro/agro-buffer/_buffer_top` | `68` | 68 °C at top probe |
+| `defro/agro-buffer/_buffer_mid` | `46` | 46 °C at middle probe |
+| `defro/agro-buffer/_buffer_bottom` | `34` | 34 °C at bottom probe |
 | `defro/onyx/_30017` | `57` | 57 °C heating water |
 | `defro/peltec/_b_tk1` | `65.3` | 65.3 °C heating water |
 

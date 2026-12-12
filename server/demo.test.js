@@ -45,6 +45,10 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   assert.match(home,/id="cycle-chart"/);
   assert.match(home,/class="scale flue"/);
   assert.match(home,/class="scale water"/);
+  assert.match(home,/id="tank-screen"/);
+  assert.ok(home.includes('href="/boilers/hardware/buffer.svg"'));
+  assert.ok(home.includes('openboiler/tree/main/firmware/buffer'));
+  assert.equal((await get('hardware/buffer.svg')).status,200);
   const header = home.slice(home.indexOf('<header>'),home.indexOf('</header>'));
   assert.doesNotMatch(header,/href="#/);
   assert.match(header,/github\.com\/gregyedlik\/openboiler/);
@@ -92,7 +96,7 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
     assert.ok(home.includes('href="/boilers/'+tool+'.html"'));
     assert.equal((await get(tool+'.html')).status,200);
   }
-  for (const name of ['styles.css','home.js','recording.js','phone.svg'])
+  for (const name of ['styles.css','home.js','recording.js','buffer-screen.js','phone.svg'])
     assert.equal((await get('../welcome/'+name)).status,200);
   assert.deepEqual(await (await get('api/push/config')).json(),{enabled:false});
   assert.deepEqual(await (await get('api/thermostats')).json(),[]);
@@ -170,5 +174,13 @@ test('every demo reading comes from its own recorded channel, including fuel and
     for (const [channel,values] of Object.entries(channels)) {
       assert.equal(current['defro/'+channel],String(values[i] ?? ''),channel);
     }
+  }
+});
+
+test('the tank display replays the same six hours as the Agro chart',async()=>{
+  const {readings}=await import('./landing/buffer-screen.js');
+  assert.equal(readings.length,37);
+  for(const [i,row] of readings.entries()){
+    assert.deepEqual(row,['top','mid','bottom'].map(k=>channels['agro-buffer/_buffer_'+k][60+i]));
   }
 });

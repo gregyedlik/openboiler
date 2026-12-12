@@ -8,6 +8,10 @@ The 3D wire paths, colours and pad locations are illustrative. Use the wiring di
 
 The tray and lid meshes come from the original designs. The coloured circuit boards are illustrative. Connector placement, electronic parts and exploded spacing are for orientation only. Use the actual boards to check fit.
 
+## Buffer tank monitor
+
+The [monitor](../firmware/buffer/) uses a dedicated Pico 2 W, a portrait 170 × 320 ST7789 display and three DS18B20 probes on GP28. [Wiring diagram](../server/public/hardware/buffer.svg) · [Interactive screen](https://openboiler.com/#buffer)
+
 ## Enclosures
 
 | Design | Print plate | Separate parts | Wiring diagram |

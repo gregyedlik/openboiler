@@ -93,3 +93,5 @@ h1{font-size:38px}h2{font-size:28px}
 .embed header,.embed .panel,.embed #wiring,.embed footer,.embed .tools,.embed .views,
 .embed #wires,.embed #hint{display:none}
 .embed #canvas{touch-action:pan-y}
+
+@media(max-width:440px){.whead .tabs{flex-wrap:wrap}.whead .tabs button{padding:10px 8px;font-size:13px}}

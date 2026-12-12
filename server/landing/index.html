@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenBoiler · Boiler monitoring for DEFRO K1Pv4, PelTec and Onyx</title>
-<meta name="description" content="Monitor DEFRO K1Pv4, Centrometal PelTec 24 and Mareli Onyx Hydro. Try the mobile web app and explore the firmware, wiring diagrams and printable enclosures.">
+<meta name="description" content="Monitor DEFRO K1Pv4, Centrometal PelTec 24 and Mareli Onyx Hydro. Explore the Pico 2 W buffer tank monitor, try the mobile web app and explore the firmware, wiring diagrams and printable enclosures.">
 <link rel="icon" href="{{base}}/icon-192.png">
 <link rel="stylesheet" href="/welcome/styles.css">
 <script type="module" src="/welcome/home.js"></script>
@@ -93,6 +93,7 @@ docker compose up --build</code></pre>
    <div class="links">
     <a id="firmware" href="https://github.com/gregyedlik/openboiler/tree/main/firmware/pico">Pico firmware ↗</a>
     <a href="https://github.com/gregyedlik/openboiler/blob/main/docs/hardware.md">Build guide ↗</a>
+    <a href="#buffer">Buffer tank monitor ↓</a>
    </div>
  </div>
 </section>
@@ -121,20 +122,61 @@ docker compose up --build</code></pre>
   </div>
   <a class="instructions" href="{{base}}/stats.html">Explore all boiler stats ↗</a>
  </section>
- <section class="mobile-copy" aria-labelledby="mobile-heading">
-  <h2 id="mobile-heading">Mobile app</h2>
-  <p>Check temperatures, fuel and alarms from your phone.</p>
-  <div class="scan">
-   <a href="{{base}}/"><img src="/welcome/phone.svg" loading="lazy" alt="Scan to open the demo on your phone" width="148" height="148"></a>
-   <div>
-    <h3>Add it to your home screen</h3>
-    <p>Open your dashboard in Safari on iPhone or Chrome on Android. Choose “Add to Home Screen” from the share or browser menu.</p>
-    <a class="instructions" href="https://github.com/gregyedlik/openboiler/blob/main/docs/setup.md#mobile-web-app">Phone setup guide ↗</a>
-   </div>
+ <section id="buffer" aria-labelledby="buffer-title">
+  <h2 id="buffer-title">Buffer tank monitor</h2>
+  <p>Pico 2 W · Three DS18B20 probes · ST7789 display</p>
+  <div class="tank-preview" hidden>
+   <svg viewBox="0 0 310 240" aria-hidden="true">
+    <defs>
+     <linearGradient id="steel">
+      <stop stop-color="#99a3ac"/><stop offset=".08" stop-color="#c5ccd0"/><stop offset=".29" stop-color="#f8f9fa"/>
+      <stop offset=".55" stop-color="#e1e5e9"/><stop offset=".85" stop-color="#aab4bc"/><stop offset="1" stop-color="#737f87"/>
+     </linearGradient>
+     <linearGradient id="tank-top" x2=".3" y2="1"><stop stop-color="#fafafa"/><stop offset="1" stop-color="#aeb6bf"/></linearGradient>
+    </defs>
+    <ellipse cx="92" cy="227" rx="67" ry="6" fill="#192531" opacity=".09"/>
+    <path d="M47 211v14h17v-14M119 211v14h17v-14" fill="#424e54"/>
+    <path d="M81 22V6h21v16" fill="url(#steel)"/>
+    <path d="M31 33a61 17 0 0 1 122 0v169a61 17 0 0 1-122 0Z" fill="url(#steel)" stroke="#89929a"/>
+    <ellipse cx="92" cy="33" rx="61" ry="16.5" fill="url(#tank-top)" stroke="#a3abb0"/>
+    <path d="M31 44a61 17 0 0 0 122 0M31 191a61 17 0 0 0 122 0" fill="none" stroke="#1b2b39" opacity=".22"/>
+    <g fill="#36424b" font-size="16" font-weight="550" text-anchor="middle">
+     <text x="260" y="46">Top</text><text x="260" y="126">Middle</text><text x="260" y="206">Bottom</text>
+    </g>
+    <g stroke="#949ea4" stroke-width="1.5" fill="none">
+     <path d="M125 74h42l34-34h35M125 120h91M125 166h42l34 34h25"/>
+    </g>
+    <g fill="#35444c" stroke="#fafafa" stroke-width="3">
+     <circle cx="125" cy="74" r="6"/><circle cx="125" cy="120" r="6"/><circle cx="125" cy="166" r="6"/>
+    </g>
+   </svg>
+   <canvas width="170" height="320" id="tank-screen" role="img" aria-label="Recorded buffer tank temperatures"></canvas>
   </div>
-  <p class="note">Your own installation can send boiler alarms to your phone. The public demo keeps notifications off.</p>
+  <div class="tank-time" hidden><label for="tank-range">Tank (°C) · <span></span></label>
+   <input type="range" id="tank-range" min="0" step="1">
+  </div>
+  <div class="links">
+   <a href="{{base}}/hardware/buffer.svg">Wiring diagram</a>
+   <a href="https://github.com/gregyedlik/openboiler/tree/main/firmware/buffer">Firmware &amp; setup ↗</a>
+   <a href="https://github.com/gregyedlik/openboiler/blob/main/firmware/buffer/display.py">Screen driver ↗</a>
+  </div>
  </section>
 </div>
+<section class="mobile-copy" aria-labelledby="mobile-heading">
+ <div>
+  <h2 id="mobile-heading">Mobile app</h2>
+  <p>Check temperatures, fuel and alarms from your phone.</p>
+  <p class="note">Your own installation can send boiler alarms to your phone. The public demo keeps notifications off.</p>
+ </div>
+ <div class="scan">
+  <a href="{{base}}/"><img src="/welcome/phone.svg" loading="lazy" alt="Scan to open the demo on your phone" width="148" height="148"></a>
+  <div>
+   <h3>Add it to your home screen</h3>
+   <p>Open your dashboard in Safari on iPhone or Chrome on Android. Choose “Add to Home Screen” from the share or browser menu.</p>
+   <a class="instructions" href="https://github.com/gregyedlik/openboiler/blob/main/docs/setup.md#mobile-web-app">Phone setup guide ↗</a>
+  </div>
+ </div>
+</section>
 <section id="author" aria-labelledby="byline">
  {{portrait}}
  <div>

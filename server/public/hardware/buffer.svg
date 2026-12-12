@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="740" viewBox="0 0 960 740" role="img" aria-labelledby="title desc">
+<title id="title">Buffer tank monitor · Pico 2 W wiring</title>
+<desc id="desc">The ST7789 uses SPI0 and five control or signal lines. Top, middle and bottom probes share 3V3, ground and the GP28 data bus. Connect a single 4.7 kiloohm pull-up from GP28 to 3V3.</desc>
+<style>
+text{font-family:system-ui,sans-serif;fill:#22303a;font-size:17px}
+.head{font-size:23px;font-weight:650}.sub{fill:#4e606e;font-size:15px}
+.signal,.power,.ground{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.signal{stroke:#12728b}.power{stroke:#bd193d}.ground{stroke:#424955}
+.box{stroke:#c3ced4;stroke-width:1.5;fill:#f6f8f8}
+</style>
+<rect width="960" height="740" fill="#fff"/>
+<text x="36" y="52" style="font-size:30px;font-weight:700">Buffer tank monitor</text>
+<text x="924" y="48" text-anchor="end" style="fill:#b41332;font-weight:700">OpenBoiler</text>
+<text x="36" y="84" class="sub">Signal diagram · GPIO names and physical pin numbers · USB power to Pico</text>
+<rect class="box" x="36" y="114" width="260" height="470" rx="14"/>
+<rect class="box" x="654" y="114" width="270" height="274" rx="14"/>
+<text x="62" y="154" class="head">Pico 2 W</text>
+<text x="680" y="154" class="head">ST7789 · 170 × 320</text>
+<g text-anchor="end">
+<text x="275" y="199">GP18 · pin 24</text><text x="275" y="237">GP19 · pin 25</text>
+<text x="275" y="275">GP17 · pin 22</text><text x="275" y="313">GP20 · pin 26</text>
+<text x="275" y="351">GP21 · pin 27</text>
+<text x="275" y="440">3V3 OUT · pin 36</text><text x="275" y="513">GP28 · pin 34</text>
+<text x="275" y="561">GND · pin 38</text>
+</g>
+<path class="signal" d="M296 193H654M296 231H654M296 269H654M296 307H654M296 345H654"/>
+<text x="678" y="199">SCK / SCL</text><text x="678" y="237">MOSI / SDA</text>
+<text x="678" y="275">CS</text><text x="678" y="313">DC</text><text x="678" y="351">RST / RES</text>
+<text x="62" y="200" class="sub">SPI0</text><text x="62" y="513" class="sub">1-Wire</text>
+<path class="power" d="M296 434H654"/>
+<path class="signal" d="M296 507H654"/>
+<path class="ground" d="M296 555H654"/>
+<path d="M397 434v14l-7 4 14 8-14 8 14 8-14 8 7 4v19" stroke="#424955" fill="none" stroke-width="2.5"/>
+<circle cx="397" cy="434" r="5" fill="#bd193d"/><circle cx="397" cy="507" r="5" fill="#12728b"/>
+<text x="423" y="476">4.7 kΩ</text>
+<rect class="box" x="654" y="407" width="270" height="177" rx="12"/>
+<text x="678" y="440">VDD × 3</text><text x="678" y="513">DQ × 3</text><text x="678" y="561">GND × 3</text>
+<text x="778" y="458" style="font-weight:650">DS18B20</text>
+<text x="778" y="484" class="sub">Top</text><text x="778" y="507" class="sub">Middle</text><text x="778" y="530" class="sub">Bottom</text>
+<text x="36" y="625" style="font-weight:650">Display power</text>
+<text x="36" y="653">Use a 3.3 V-compatible breakout. Connect VCC to its rated supply and GND to Pico GND.</text>
+<text x="36" y="681">Follow the board’s backlight instructions. The default firmware leaves BLK unassigned.</text>
+<text x="36" y="709" class="sub">All three probes share each bus line. Identify their positions by ROM address. Wire with power disconnected.</text>
+</svg>

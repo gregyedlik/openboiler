@@ -407,7 +407,7 @@ for(const btn of document.querySelectorAll('[data-part]'))btn.onclick=()=>select
 for(const btn of document.querySelectorAll('[data-model]'))btn.onclick=()=>load(btn.dataset.model).catch(fallback);
 for(const btn of document.querySelectorAll('[data-board]'))btn.addEventListener('click',()=>{
   const model=document.querySelector('[data-model='+btn.dataset.board+']');
-  if(model.getAttribute('aria-pressed')!=='true')model.click();
+  if(model && model.getAttribute('aria-pressed')!=='true')model.click();
 });
 const requested=new URLSearchParams(location.search).get('model');
 try{init()}catch{fallback()}

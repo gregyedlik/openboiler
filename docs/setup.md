@@ -49,6 +49,10 @@ The reference setup uses a Raspberry Pi Pico 2 W, MicroPython, the `umqtt.simple
 3. On a bench Pico with MicroPython and `umqtt.simple` installed, copy `holdfast/`, `protocol.py`, your private `config.py` and finally `main.py` to the board. The firmware acknowledges valid frames on the serial bus. It does not change setpoints.
 4. Verify the readings against the controller and check what the dashboard displays when the bridge loses contact. The bridge can republish cached values. Do not rely on a recent MQTT timestamp alone.
 
+## Buffer tank monitor
+
+Use the [probe discovery and installation guide](../firmware/buffer/) for the separate Pico 2 W with the ST7789 screen. Enable the Agro profile to see the three tank readings.
+
 ## Optional rooms
 
 Set `BOILER_THERMOSTAT_URL` to a trusted JSON feed and `ROOMS` to a JSON array, for example `[{"boiler":"agro","deviceId":"room1","label":"Kitchen"}]`. Use public aliases. These IDs and labels are visible in the browser. The feed should return an array with matching `id`, a numeric `temperature` in °C and `observedAt` in Unix milliseconds. Thermostat controls also need `hasThermostat`, `target_temp`, `relay_on`, `targetObservedAt` and `relayObservedAt`.

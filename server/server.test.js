@@ -55,10 +55,22 @@ test('MQTT ingestion, five-second persistence, HTTP queries and graceful shutdow
   assert.equal(latest['defro/onyx/_30005'].value,'23');
   assert.equal(latest['defro/peltec/_b_tk1'].value,'65.3');
   assert.equal(latest['defro/peltec/_b_state'].value,'D3');
+  const buffer = 'defro/agro-buffer/_buffer_';
+  for (const [probe, value] of Object.entries({top:'73',mid:'40',bottom:'35'})) {
+    const ack=once(parser,'packet');
+    client.write(mqttPacket.generate({cmd:'publish',topic:buffer+probe,payload:value,qos:1,messageId:1,retain:true}));
+    assert.equal((await ack)[0].cmd,'puback');
+  }
+  const tank=(await get('/api/latest')).topics;
+  assert.deepEqual(['top','mid','bottom'].map(probe=>tank[buffer+probe].value),['73','40','35']);
+  const cleared=once(parser,'packet');
+  client.write(mqttPacket.generate({cmd:'publish',topic:buffer+'mid',payload:'',qos:1,messageId:2,retain:true}));
+  await cleared;
+  assert.equal((await get('/api/latest')).topics[buffer+'mid'],undefined);
   const disk=new DatabaseSync(path.join(dataDir,'readings.db'),{readOnly:true});
   assert.equal(disk.prepare('SELECT COUNT(*) AS n FROM readings').get().n,0);
   await delay(5100);
-  assert.equal(disk.prepare('SELECT COUNT(*) AS n FROM readings').get().n,6);
+  assert.equal(disk.prepare('SELECT COUNT(*) AS n FROM readings').get().n,9);
   assert.equal((await get('/api/readings?hours=6&boiler=onyx&topics=_30017')).series['defro/onyx/_30017'][0].value,'36');
   assert.equal((await get('/api/readings?hours=6&boiler=agro&topics=157d')).series['defro/agro/157d'][0].value,'62.3');
   assert.equal((await get('/api/fuel')).series.sigma[0].value,80);
