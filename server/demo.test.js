@@ -40,7 +40,9 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   }
   assert.ok(ready,log);
   const home = await (await get('../')).text();
-  assert.match(home,/Recorded temperatures/);
+  assert.doesNotMatch(home,/<table|id="fleet"|surface preview/);
+  assert.match(home,/One heating cycle/);
+  assert.match(home,/id="cycle-chart"/);
   assert.ok(home.includes('href="#mobile"'));
   const software = home.slice(home.indexOf('<section id="software"'),home.indexOf('<section id="hardware"'));
   assert.ok(software.includes('src="/boilers/?preview=phone"'));

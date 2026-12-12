@@ -25,7 +25,7 @@
  <div class="head"><h2 id="software-heading">Software</h2>
   <a class="primary" id="dashboard" href="{{base}}/">Open demo <span aria-hidden="true">↗</span></a>
  </div>
- <div id="mobile" class="surface preview" role="group" aria-label="Mobile app on iPhone 18 Pro">
+ <div id="mobile" class="preview" role="group" aria-label="Mobile app on iPhone 18 Pro">
   <button type="button" class="step" data-step="-1" aria-label="Previous boiler" disabled>
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
   </button>
@@ -101,15 +101,28 @@ docker compose up --build</code></pre>
 </section>
 </div>
 <div class="columns more">
- <div class="surface readings">
-  <div class="line"><strong>Recorded temperatures</strong><span id="sample">Loading…</span></div>
-  <table>
-   <caption class="sr">Recorded boiler temperatures and seven days of water temperature history. The dot marks the replay position.</caption>
-   <thead><tr><th scope="col">Boiler</th><th scope="col" class="chart">Water · 7 d</th><th scope="col">Water</th><th scope="col">Flue gas</th></tr></thead>
-   <tbody id="fleet"></tbody>
-  </table>
-  <noscript>Enable JavaScript for the demo. You can still download the code and hardware files.</noscript>
- </div>
+ <section id="cycle" class="cycle" aria-labelledby="cycle-heading">
+  <h2 id="cycle-heading">One heating cycle</h2>
+  <p>In this DEFRO Agro recording, the flue gas heats up first. The water stays hot as the flue gas cools.</p>
+  <div id="cycle-chart" hidden>
+   <div class="legend" aria-hidden="true">
+    <span class="water">Water <b></b></span>
+    <span class="flue">Flue gas <b></b></span>
+    <span class="elapsed"></span>
+   </div>
+   <div class="plot">
+    <div class="scale" aria-hidden="true"><span>300 °C</span><span>200</span><span>100</span><span>0</span></div>
+    <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
+     <path class="grid" d="M0 0H600 M0 60H600 M0 120H600 M0 180H600"/>
+     <polyline class="flue"/><polyline class="water"/>
+    </svg>
+    <div class="cursor" aria-hidden="true"><i class="water"></i><i class="flue"></i></div>
+    <div class="hours" aria-hidden="true"></div>
+    <input type="range" min="0" step="1" aria-label="Recorded temperatures by elapsed time" />
+   </div>
+  </div>
+  <a class="instructions" href="{{base}}/stats.html">Explore all boiler stats ↗</a>
+ </section>
  <section class="mobile-copy" aria-labelledby="mobile-heading">
   <h2 id="mobile-heading">Mobile app</h2>
   <p>Check temperatures, fuel and alarms from your phone.</p>

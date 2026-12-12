@@ -1,61 +1,52 @@
-import {recording, indexAt, elapsedAt} from './recording.js';
+import {recording, bucketSeconds} from './recording.js';
 
 const dashboard=document.querySelector('#dashboard').href;
-const status=document.querySelector('#sample');
-const fleet=document.querySelector('#fleet');
-const profiles=[
-  ['DEFRO Agro','agro/157d','15b7'],['DEFRO Sigma','sigma/157d','15b7'],['DEFRO Duo Uni','duo-uni/157d','15b7'],
-  ['PelTec 24','peltec/_b_tk1','_b_tdpl1'],['Mareli Onyx','onyx/_30017','_30005'],
-];
 
-// Draw the entire recording once. Moving a marker avoids drawing a false
-// temperature change between the end of one cycle and the start of the next.
-const readings=profiles.map(([label,topic,flue],index)=>{
-  const water=recording[topic];
-  const gas=recording[topic.split('/')[0]+'/'+flue];
-  const measured=water.filter(Number.isFinite);
-  const low=Math.min(...measured),span=Math.max(10,Math.max(...measured)-low);
-  const x=i=>i*200/(water.length-1);
-  const y=value=>46-(value-low)*42/span;
-  // Close the fill at each gap instead of drawing a ramp across missing days.
-  let line='',area='',start=0;
-  water.forEach((value,i)=>{
-    if(value==null)return;
-    const first=water[i-1]==null;
-    if(first)start=x(i).toFixed(2);
-    const point=(first?'M':'L')+x(i).toFixed(2)+' '+y(value).toFixed(2);
-    line+=point;
-    area+=point;
-    if(water[i+1]==null)area+='L'+x(i).toFixed(2)+' 50H'+start+'Z';
+// One uninterrupted DEFRO Agro cycle, on the same degree scale for both sensors.
+// Times are relative to the first bucket. Only recorded samples are selectable.
+function showCycle() {
+  const chart = document.querySelector('#cycle-chart');
+  const input = chart.querySelector('input');
+  const cursor = chart.querySelector('.cursor');
+  const sensors = {water:recording['agro/157d'].slice(60,97), flue:recording['agro/15b7'].slice(60,97)};
+  const last = sensors.water.length - 1;
+  if (!last || !Object.values(sensors).every(values => values.length === last+1 &&
+      values.every(v => Number.isFinite(v) && v >= 0 && v <= 300))) return;
+  for (const [name, values] of Object.entries(sensors)) {
+    chart.querySelector('polyline.'+name).setAttribute('points',
+      values.map((value,i) => (600*i/last)+','+(180-value*0.6)).join(' '));
+  }
+  const duration = last * bucketSeconds;
+  for (let hour=0; hour*3600<=duration; hour++) {
+    const label = document.createElement('span');
+    label.textContent = hour+' h';
+    label.style.left = (100*hour*3600/duration)+'%';
+    chart.querySelector('.hours').append(label);
+  }
+  function select(index) {
+    index = Math.max(0, Math.min(last, index));
+    input.value = index;
+    cursor.style.left = (100*index/last)+'%';
+    for (const [name, values] of Object.entries(sensors)) {
+      chart.querySelector('.'+name+' b').textContent = values[index]+' °C';
+      cursor.querySelector('.'+name).style.top = (100-values[index]/3)+'%';
+    }
+    const minutes = Math.round(index * bucketSeconds / 60);
+    const elapsed = Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min';
+    chart.querySelector('.elapsed').textContent = elapsed;
+    input.setAttribute('aria-valuetext',elapsed+', water '+sensors.water[index]+' °C, flue gas '+sensors.flue[index]+' °C');
+  }
+  input.max = last;
+  input.addEventListener('input', () => select(input.valueAsNumber));
+  input.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || event.buttons) return;
+    const rect = input.getBoundingClientRect();
+    select(Math.round((event.clientX - rect.left) / rect.width * last));
   });
-  const row=document.createElement('tr');
-  row.innerHTML=`<th scope="row">${label}</th><td class="chart">
-    <div class="trace" aria-hidden="true"><svg viewBox="0 0 200 50" preserveAspectRatio="none">
-      <defs><linearGradient id="t${index}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
-      <path d="${area}" fill="url(#t${index})"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-    </svg><i></i></div></td><td class="water"></td><td class="flue"></td>`;
-  fleet.append(row);
-  const marker=row.querySelector('i');
-  const current=row.querySelector('.water');
-  const exhaust=row.querySelector('.flue');
-  if(!gas)exhaust.title='No flue gas recording';
-  return slot=>{
-    current.textContent=water[slot]==null ? '—' : water[slot].toFixed(1)+' °C';
-    exhaust.textContent=gas?.[slot]==null ? '—' : gas[slot].toFixed(0)+' °C';
-    marker.hidden=water[slot]==null;
-    if(marker.hidden)return;
-    marker.style.left=x(slot)/2+'%';
-    marker.style.top=y(water[slot])*2+'%';
-  };
-});
-function refresh(){
-  const now=Date.now()/1000;
-  for(const draw of readings)draw(indexAt(now));
-  status.textContent='Replay · Day '+(1+Math.floor(elapsedAt(now)/86400))+' of 7';
+  select(sensors.flue.indexOf(Math.max(...sensors.flue)));
+  chart.hidden = false;
 }
-refresh();
-document.addEventListener('visibilitychange',refresh);
-setInterval(refresh,5000);
+showCycle();
 
 const phone = document.querySelector('.iphone');
 const app = phone.querySelector('iframe');
