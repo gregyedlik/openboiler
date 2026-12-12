@@ -16,7 +16,11 @@ h1{font-size:25px;letter-spacing:-.7px;font-weight:750;margin-right:auto}
 h1 img{margin:0 2px 0 -9px}
 .source{border:1px solid #c9cdca;padding:9px 16px;border-radius:10px;gap:9px}
 .source:hover{border-color:var(--accent);text-decoration:none}
-.intro{font-size:clamp(20px,2vw,26px);font-weight:500;line-height:1.28;letter-spacing:-.025em;margin:26px 0 30px}
+.intro{font-size:clamp(20px,2vw,26px);font-weight:500;line-height:1.28;letter-spacing:-.025em;margin:26px 0 0}
+#contribute{display:flex;align-items:center;flex-wrap:wrap;gap:0 24px;margin:5px 0 24px;color:var(--muted);font-size:15px}
+#contribute strong{font-weight:600;color:var(--ink)}
+#contribute a{gap:5px;min-height:44px}
+#contribute .links{column-gap:18px}
 .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,5vw,72px);margin-bottom:50px}
 section{scroll-margin:20px;min-width:0}
 .head{justify-content:space-between}
@@ -136,7 +140,7 @@ footer span{margin-right:auto}
  .columns{grid-template-columns:minmax(0,1fr);gap:38px;margin-bottom:30px}
  .wrap{max-width:640px}
  header .wrap{height:68px;gap:20px}
- .intro{margin:26px 0 32px}
+ #contribute{margin:12px 0 20px}
  .model{height:clamp(330px,90vw,410px)}
  .resources{padding-top:16px}
  section>nav.links{padding:6px 0;justify-content:space-between}
@@ -149,7 +153,7 @@ footer span{margin-right:auto}
  h1{font-size:20px}h1 img{width:36px;height:36px;margin-left:-7px}
  header .wrap{font-size:14px;height:62px;gap:8px}
  .source{padding:7px 11px}
- .intro{font-size:19px;margin:22px 0 28px}
+ .intro{font-size:19px;margin-top:22px}
  .head{margin-bottom:13px}.primary{padding:9px 13px;gap:8px;font-size:14px}
  #author h2 a{white-space:nowrap}
  .links{gap:2px 14px}
@@ -158,6 +162,7 @@ footer span{margin-right:auto}
  .resources p{font-size:15px}
 }
 @media(max-width:380px){
+ #contribute .links{column-gap:12px}
  header .wrap{font-size:13px}
  .portrait{width:60px}
  #author h2{font-size:21px}

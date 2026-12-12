@@ -71,6 +71,11 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   const header = home.slice(home.indexOf('<header>'),home.indexOf('</header>'));
   assert.doesNotMatch(header,/href="#/);
   assert.match(header,/github\.com\/gregyedlik\/openboiler/);
+  const invitation = home.slice(home.indexOf('id="contribute"'), home.indexOf('<section id="software"'));
+  assert.match(invitation,/Help me support more boilers/);
+  assert.match(invitation,/Testing yours/);
+  assert.ok(invitation.includes('href="https://github.com/gregyedlik/openboiler/issues/new"'));
+  assert.ok(invitation.includes('href="https://github.com/gregyedlik/openboiler/pulls"'));
   const software = home.slice(home.indexOf('<section id="software"'),home.indexOf('<section id="hardware"'));
   assert.ok(software.includes('src="/boilers/?preview=phone"'));
   assert.match(software,/iPhone 18 Pro/);
