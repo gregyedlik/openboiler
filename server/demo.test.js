@@ -41,6 +41,17 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   assert.match(home, /src="\/boilers\/hardware\/\?model=defro&amp;embed=1"/);
   assert.doesNotMatch(home, /{{base}}|fixture-only/);
   assert.ok(home.includes('https://github.com/gregyedlik/openboiler/tree/main/firmware'));
+  for (const label of ['DEFRO K1Pv4', 'Centrometal PelTec 24', 'Mareli Onyx Hydro', 'Tiemme MB250'])
+    assert.ok(home.includes(label),label);
+  for (const url of [
+    'https://claude.ai/', 'https://chatgpt.com/',
+    'https://gregmarton.com/en', 'https://gregmarton.com/en#contact',
+    'https://github.com/agirilovich/Tech_RS-mqtt-gateway',
+    'https://github.com/agirilovich/Tech_RS-mqtt-gateway/blob/2973af7542c41830dfa790e6506bdec48dda8387/README.md?plain=1#L6-L7',
+    'https://github.com/scr34m/centrometal-reverse-engineering',
+    'https://github.com/RobertBarbo/Centrometal_Biotec_L',
+    'https://github.com/leoshusar/4heat-esphome',
+  ]) assert.ok(home.includes('href="'+url+'"'),url);
   for (const id of ['defro','onyx','peltec']) {
     assert.ok(home.includes('href="/boilers/hardware/?model='+id+'"'));
     for (const ext of ['.svg','.3mf','-tray.stl','-lid.stl'])

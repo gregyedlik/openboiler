@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenBoiler · Pellet and biomass boiler monitoring</title>
-<meta name="description" content="Self-hosted boiler monitoring. Try the dashboard, get the source and firmware, or download wiring diagrams and printable enclosures for DEFRO, Onyx and PelTec.">
+<title>OpenBoiler · Boiler monitoring for DEFRO K1Pv4, PelTec and Onyx</title>
+<meta name="description" content="Monitor DEFRO K1Pv4, Centrometal PelTec 24 and Mareli Onyx Hydro over MQTT. Explore the dashboard, bridge firmware, wiring diagrams and printable enclosures.">
 <link rel="icon" href="{{base}}/icon-192.png">
 <link rel="stylesheet" href="/welcome/styles.css">
 <script type="module" src="/welcome/home.js"></script>
@@ -18,7 +18,7 @@
   <a class="source" href="https://github.com/gregyedlik/openboiler">GitHub <span aria-hidden="true">↗</span></a>
 </nav></header>
 <main class="wrap">
-<p class="intro">Self-hosted monitoring for pellet and biomass boilers.</p>
+<p class="intro">Self-hosted monitoring for pellet and biomass boilers over MQTT.</p>
 <div class="columns">
 <section id="software" aria-labelledby="software-heading">
  <div class="head"><h2 id="software-heading">Software</h2>
@@ -72,9 +72,9 @@ docker compose up --build</code></pre>
   <a href="{{base}}/hardware/defro-lid.stl" download data-file="-lid.stl">Lid STL</a>
  </nav>
  <div class="resources" aria-live="polite">
-   <h3 id="fits">DEFRO Agro, Sigma and Duo Uni</h3>
-   <p id="parts">Pico 2 W · MAX3232 · Mini 560 PRO</p>
-   <p class="note" id="supply">One UTP cable carries RS-232 data and power.</p>
+   <h3 id="fits">DEFRO K1Pv4 controller · TECH RS</h3>
+   <p id="parts">Raspberry Pi Pico 2 W · MAX3232 · Mini 560 PRO</p>
+   <p class="note" id="supply">Agro, Sigma and Duo Uni use one UTP cable for RS-232 data and power.</p>
    <div class="links">
     <a id="firmware" href="https://github.com/gregyedlik/openboiler/tree/main/firmware/pico">Pico firmware ↗</a>
     <a href="https://github.com/gregyedlik/openboiler/blob/main/docs/hardware.md">Build guide ↗</a>
@@ -82,7 +82,32 @@ docker compose up --build</code></pre>
  </div>
 </section>
 </div>
+<section id="author" aria-labelledby="byline">
+ <div>
+  <h2 id="byline">Built by <a href="https://gregmarton.com/en">Greg Marton</a></h2>
+  <p>I built the bridges, firmware and dashboard to monitor five boilers in one place. I also help businesses connect their equipment to custom software.</p>
+ </div>
+ <a class="primary" href="https://gregmarton.com/en#contact">Discuss a project <span aria-hidden="true">↗</span></a>
+</section>
+<section id="credits" aria-labelledby="thanks">
+ <h2 id="thanks">Credits</h2>
+ <div>
+  <article>
+   <h3>DEFRO K1Pv4</h3>
+   <p>Our TECH RS parser builds on <a href="https://github.com/agirilovich/Tech_RS-mqtt-gateway">@agirilovich’s MQTT gateway</a>. <a href="https://github.com/agirilovich/Tech_RS-mqtt-gateway/blob/2973af7542c41830dfa790e6506bdec48dda8387/README.md?plain=1#L6-L7">@rapit79</a> wrote the core of its parser. The <a href="https://dzien.net/tech/?baza=slownik">TECH dictionary</a> helped us identify readings.</p>
+  </article>
+  <article>
+   <h3>Centrometal PelTec 24</h3>
+   <p>We used <a href="https://github.com/scr34m/centrometal-reverse-engineering">Győrvári Gábor’s Centrometal bus notes</a> and <a href="https://github.com/RobertBarbo/Centrometal_Biotec_L">Robert Barbirič’s BioTec-L project</a> to decode the RS-485 messages on the CM WiFi-box port.</p>
+  </article>
+  <article>
+   <h3>Mareli Onyx Hydro 24 kW</h3>
+   <p><a href="https://github.com/leoshusar/4heat-esphome">@leoshusar’s 4Heat for ESPHome</a> helped us identify the readings from the pellet stove’s Tiemme MB250 controller.</p>
+  </article>
+ </div>
+ <p class="assistance">I used <a href="https://claude.ai/">Claude</a> and <a href="https://chatgpt.com/">ChatGPT</a> to help develop and document OpenBoiler.</p>
+</section>
 </main>
 <footer><div class="wrap"><span>Preview · Verify wiring and fit on your hardware. Keep boiler safety controls independent.</span>
-<a href="https://github.com/gregyedlik/openboiler/blob/main/LICENSE">MIT license</a><a href="/welcome/notices.txt">Credits</a></div></footer>
+<a href="https://github.com/gregyedlik/openboiler/blob/main/LICENSE">MIT license</a><a href="/welcome/notices.txt">Library licenses</a></div></footer>
 </body></html>

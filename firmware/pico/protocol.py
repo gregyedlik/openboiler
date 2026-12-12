@@ -1,6 +1,11 @@
 """
 Tech RS protocol parser for DEFRO K1Pv4 — MicroPython port.
 
+Based on @agirilovich's TECH RS MQTT gateway:
+https://github.com/agirilovich/Tech_RS-mqtt-gateway
+The gateway credits @rapit79 for the core of CTechManager:
+https://github.com/agirilovich/Tech_RS-mqtt-gateway/blob/2973af7542c41830dfa790e6506bdec48dda8387/README.md?plain=1#L6-L7
+
 Frame format (all multi-byte values big-endian):
     [0x02][0x26][addr_hi][addr_lo][cmd_hi][cmd_lo][val_hi][val_lo]...
     [0x02][0x18][crc_hi][crc_lo]

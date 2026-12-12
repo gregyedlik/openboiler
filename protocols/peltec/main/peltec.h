@@ -1,3 +1,7 @@
+// Frame references: Győrvári Gábor (@scr34m) and Robert Barbirič (@RobertBarbo).
+// https://github.com/scr34m/centrometal-reverse-engineering
+// https://github.com/RobertBarbo/Centrometal_Biotec_L
+//
 // Centrometal controller bus, as described for the Cm Pelet-set and the BioTec-L and
 // confirmed on a PelTec 24 (v2.87d_30) in December 2026. 57,600 baud 8N1 on an RS-485
 // pair. A frame is

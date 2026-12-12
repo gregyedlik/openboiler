@@ -1,6 +1,6 @@
 # OpenBoiler
 
-Self-hosted monitoring for pellet and biomass boilers. Track temperatures, fuel use and alarms. The public demo uses simulated data.
+Self-hosted MQTT monitoring for pellet and biomass boilers. Track temperatures, fuel use and alarms on DEFRO K1Pv4, Centrometal PelTec 24 and Mareli Onyx Hydro. The public demo uses simulated data.
 
 [Dashboard demo](https://openboiler.com/demo/) · [3D viewer](https://openboiler.com/demo/hardware/) · [Wiring and print files](docs/hardware.md#enclosures) · [Firmware](firmware/) · [Server setup](docs/setup.md)
 
@@ -38,7 +38,7 @@ npm run demo
 
 ## What works today
 
-The dashboard uses five controller profiles. The server accepts device readings over MQTT, decodes them, stores them in SQLite and streams updates to the browser. The protocol notes distinguish checked readings from inferred labels.
+The three DEFRO profiles use a K1Pv4 controller over TECH RS. The PelTec bridge uses the RS-485 port for the CM WiFi-box. The Onyx bridge reads a Tiemme MB250 over the 4Heat serial interface. The server accepts device readings over MQTT, decodes them, stores them in SQLite and streams updates to the browser. The protocol notes distinguish checked readings from inferred labels.
 
 | Boiler | Profile | Included in this preview |
 | --- | --- | --- |
@@ -62,6 +62,20 @@ Run `npm test` from `server/` for the HTTP, MQTT, storage, notifications, demo a
 
 [OpenBoiler](https://openboiler.com/) · [MIT license](LICENSE)
 
-Greg Marton created the OpenBoiler app icons and enclosure designs. The 3D viewer uses [Three.js](https://threejs.org/) under its MIT license.
+[Greg Marton](https://gregmarton.com/en) built OpenBoiler, including the bridge electronics, firmware, enclosures, app icons and dashboard. [Discuss a custom integration](https://gregmarton.com/en#contact).
+
+### Protocol credits
+
+- **DEFRO K1Pv4.** The [MicroPython parser](firmware/pico/protocol.py) builds on [@agirilovich’s TECH RS MQTT gateway](https://github.com/agirilovich/Tech_RS-mqtt-gateway). Its author credits [@rapit79 on Elektroda](https://github.com/agirilovich/Tech_RS-mqtt-gateway/blob/2973af7542c41830dfa790e6506bdec48dda8387/README.md?plain=1#L6-L7) for the core of `CTechManager`. The [TECH dictionary](https://dzien.net/tech/?baza=slownik) helped identify command fields.
+- **Centrometal PelTec 24.** [Győrvári Gábor (@scr34m)](https://github.com/scr34m/centrometal-reverse-engineering) documented the Cm Pelet-set bus. [Robert Barbirič (@RobertBarbo)](https://github.com/RobertBarbo/Centrometal_Biotec_L) published a BioTec-L WiFiBox proxy and protocol notes. Their descriptions of serial frames informed the [PelTec codec](protocols/peltec/main/peltec.h). We checked the frame format on a PelTec 24 running `v2.87d_30`.
+- **Mareli Onyx Hydro.** [@leoshusar’s 4Heat for ESPHome](https://github.com/leoshusar/4heat-esphome) helped identify Tiemme data points. The [field notes](server/public/command-evidence.js) record the evidence for individual readings.
+
+### AI assistance
+
+Greg used [Claude](https://claude.ai/) and [ChatGPT](https://chatgpt.com/) to help develop and document OpenBoiler.
+
+### Libraries
+
+The 3D viewer uses [Three.js](https://threejs.org/) under its MIT license.
 
 The Pico uses [Holdfast](https://github.com/gregyedlik/micropython-holdfast) under its [own MIT notice](firmware/pico/holdfast/LICENSE). Charts use [TradingView Lightweight Charts™](https://www.tradingview.com/) © 2025 TradingView, Inc., under Apache 2.0. Controller and product names identify compatible equipment. This is an independent project.

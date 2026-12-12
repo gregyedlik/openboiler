@@ -60,6 +60,16 @@ pre{overflow:auto;background:var(--paper);border-radius:8px;font-size:14px;line-
 button{color:var(--ink);background:white;border:1px solid #c9cdca;border-radius:8px;padding:8px 12px}
 button:hover{border-color:var(--ink)}
 .copy a{text-decoration:underline}
+#author,#credits{padding:32px 0;border-top:1px solid var(--line)}
+#author{display:flex;align-items:center;justify-content:space-between;gap:18px 36px;flex-wrap:wrap}
+#author div{flex:1 1 540px;max-width:740px}
+#author h2,#credits h2{font-size:24px}
+#author p,#credits p{margin-top:8px;color:var(--muted)}
+#author h2 a,#credits a{color:var(--accent)}
+#credits>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 4%;margin-top:20px}
+#credits h3{font-size:17px}
+#credits p{font-size:15px;margin-top:4px}
+#credits .assistance{margin-top:24px}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 footer .wrap{gap:10px 22px;flex-wrap:wrap;padding:24px 0}
 footer span{margin-right:auto}
@@ -70,6 +80,7 @@ footer span{margin-right:auto}
  .links{font-size:14px;column-gap:16px}
 }
 @media(max-width:900px){
+ #credits>div{grid-template-columns:1fr}
  .columns{grid-template-columns:minmax(0,1fr);gap:38px;margin-bottom:30px}
  .wrap{max-width:640px}
  header nav{height:68px;gap:20px}

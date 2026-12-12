@@ -58,12 +58,12 @@ async function refresh(){
 refresh();
 
 const bridges={
-  defro:['DEFRO Agro, Sigma and Duo Uni','Pico 2 W · MAX3232 · Mini 560 PRO',
-    'One UTP cable carries RS-232 data and power.','pico','Pico firmware'],
-  onyx:['Mareli Onyx Hydro 24 kW','ESP32-C6 · HW-044',
-    'RS-232 data and a separate USB-C power cable.','esp32-c6','ESP32-C6 firmware'],
+  defro:['DEFRO K1Pv4 controller · TECH RS','Raspberry Pi Pico 2 W · MAX3232 · Mini 560 PRO',
+    'Agro, Sigma and Duo Uni use one UTP cable for RS-232 data and power.','pico','Pico firmware'],
+  onyx:['Mareli Onyx Hydro 24 kW · Tiemme MB250','ESP32-C6 · HW-044',
+    '4Heat over RS-232 with separate USB-C power.','esp32-c6','ESP32-C6 firmware'],
   peltec:['Centrometal PelTec 24','ESP32-C6 · PRG232 · Mini 560 PRO',
-    'RS-485 data. The RJ45 power supply and enclosure fit are unverified.','esp32-c6','ESP32-C6 firmware'],
+    'RS-485 on the CM WiFi-box port. The RJ45 power supply and enclosure fit are unverified.','esp32-c6','ESP32-C6 firmware'],
 };
 const getById=id=>document.getElementById(id);
 const model=document.querySelector('iframe');

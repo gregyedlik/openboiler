@@ -2,7 +2,7 @@
 // change alarm qualification. Stored values and MQTT decoding remain unchanged.
 (function () {
   var dictionary = 'https://dzien.net/tech/?baza=slownik';
-  var upstream = 'https://github.com/agirilovich/Tech_RS-mqtt-gateway/blob/master/include/CTechManager.h';
+  var upstream = 'https://github.com/agirilovich/Tech_RS-mqtt-gateway/blob/2973af7542c41830dfa790e6506bdec48dda8387/include/CTechManager.h';
   var notes = {};
   function add(code, name, confidence, note, source) {
     notes[code] = { name: name, confidence: confidence, note: note, source: source || dictionary };
@@ -34,7 +34,7 @@
     add(code, 'Unknown', 'unresolved', 'No supported functional meaning. Observed values are zero. Original ordered frames and a changing observation are needed.');
   });
   notes['0367'].note += ' Adding 5000 gives the valve selector 0x16ef, but arithmetic alone does not decode this field.';
-  add('1684', 'Heating-water target adjustment', 'inferred', 'The related TECH gateway decodes this as a signed 16-bit adjustment. The chart uses the signed value and the table preserves the raw reading. The units and effect on K1Pv4 are unverified.', 'https://github.com/agirilovich/Tech_RS-mqtt-gateway/blob/master/src/CTechManager.cpp');
+  add('1684', 'Heating-water target adjustment', 'inferred', 'The related TECH gateway decodes this as a signed 16-bit adjustment. The chart uses the signed value and the table preserves the raw reading. The units and effect on K1Pv4 are unverified.', 'https://github.com/agirilovich/Tech_RS-mqtt-gateway/blob/2973af7542c41830dfa790e6506bdec48dda8387/src/CTechManager.cpp');
   notes['1684'].signed16 = true;
   add('170a', 'Valve target adjustment', 'documented', 'Upstream identifies a valve adjustment. Its physical scope and scale need validation; valve context is lost by the current Pico dictionary.', upstream);
   add('16ef', 'Valve dataset selector', 'documented', 'Selects the context for subsequent valve fields in upstream parsing. The Pico discards ordered context, so this latest selector cannot safely identify the valve belonging to another row.', upstream);
