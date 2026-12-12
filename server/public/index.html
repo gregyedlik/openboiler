@@ -481,6 +481,13 @@
   /* The kiosk canvas is useful on a wall display, but unreadable on a phone. */
   html.phone-layout { font-size: clamp(13px, 1.9dvh, 16px); }
   html.phone-layout body { overflow: auto; }
+  /* The embedded phone is scaled down to fit beside the hardware viewer. */
+  html.phone-layout.phone-preview { font-size: 18px; --dim: #666; }
+  html.phone-layout.phone-preview .small-card { padding-inline: 0.3rem; }
+  html.phone-layout.phone-preview .nav-dot { width: 40px; height: 40px; }
+  html.phone-layout.phone-preview .panel-header .sub { font-size: 0.75rem; }
+  html.phone-layout.phone-preview .status { font-size: 15px; }
+  html:not(.phone-layout):not(.boiler-rows) .carousel:not(.stacked) { --dim: #666; }
   html.phone-layout .screen-frame {
     position: relative;
     display: block;
@@ -638,6 +645,9 @@
 (function () {
   var PAGE_PARAMS = new URLSearchParams(location.search);
 
+  if (OpenBoiler.demo && window.self !== window.top && PAGE_PARAMS.get("preview") === "phone") {
+    document.documentElement.classList.add("phone-preview");
+  }
   var barMode = PAGE_PARAMS.get("view") === "bar";
   var rowMode = barMode || PAGE_PARAMS.get("view") === "rows";
   document.documentElement.classList.toggle("boiler-bar", barMode);
@@ -705,11 +715,10 @@
     );
     screenCanvas.style.transform = "scale(" + canvasScale + ")";
 
-    // Measure the natural dashboard, then scale it uniformly so neither its width
-    // nor its height can overflow the requested screen. One row of boilers is the
-    // normal layout. Where the screen is tall and narrow for that row (the office
-    // kiosk's side panel), fewer columns with the shorter cards sharing one let every
-    // card be larger; they are used when they gain at least a tenth.
+    // Keep every boiler on the same baseline on desktop. Reserve balanced
+    // columns for narrow portrait displays and explicitly sized kiosk panes.
+    var allowStacking = logicalScreenWidth < 1024 &&
+      (logicalScreenHeight > logicalScreenWidth || requestedScreenWidth || requestedScreenHeight);
     var noticeVisible = !offlineNotice.hidden;
     var topSpace = 12;
     var bottomSpace = noticeVisible ? offlineNotice.offsetHeight + 36 : 76;
@@ -724,8 +733,8 @@
       return Math.min(availableWidth / naturalWidth, availableHeight / naturalHeight);
     }
     var boilerCount = carousel.querySelectorAll(".panel:not(.offline)").length;
-    var rowScale = scaleWithColumns(0), bestColumns = 0, bestScale = rowScale * 1.1;
-    for (var columns = 2; columns < boilerCount; columns++) {
+    var bestColumns = 0, bestScale = allowStacking ? scaleWithColumns(0) * 1.1 : 0;
+    for (var columns = 2; allowStacking && columns < boilerCount; columns++) {
       var stackedScale = scaleWithColumns(columns);
       if (stackedScale >= bestScale) { bestScale = stackedScale; bestColumns = columns; }
     }

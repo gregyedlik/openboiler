@@ -42,7 +42,11 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   const home = await (await get('../')).text();
   assert.match(home,/Recorded temperatures/);
   assert.ok(home.includes('href="#mobile"'));
-  assert.ok(home.includes('src="/boilers/?preview=phone"'));
+  const software = home.slice(home.indexOf('<section id="software"'),home.indexOf('<section id="hardware"'));
+  assert.ok(software.includes('src="/boilers/?preview=phone"'));
+  assert.match(software,/iPhone 18 Pro/);
+  assert.match(software,/aria-label="Next boiler"/);
+  assert.equal(home.match(/preview=phone/g).length,1);
   const manifest = await (await get('manifest.json')).json();
   assert.equal(manifest.display,'standalone');
   assert.equal(manifest.start_url,'./');

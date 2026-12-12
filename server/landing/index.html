@@ -25,14 +25,31 @@
  <div class="head"><h2 id="software-heading">Software</h2>
   <a class="primary" id="dashboard" href="{{base}}/">Open demo <span aria-hidden="true">↗</span></a>
  </div>
- <div class="surface readings">
-  <div class="line"><strong>Recorded temperatures</strong><span id="sample">Loading…</span></div>
-  <table>
-   <caption class="sr">Recorded boiler temperatures and seven days of water temperature history. The dot marks the replay position.</caption>
-   <thead><tr><th scope="col">Boiler</th><th scope="col" class="chart">Water · 7 d</th><th scope="col">Water</th><th scope="col">Flue gas</th></tr></thead>
-   <tbody id="fleet"></tbody>
-  </table>
-  <noscript>Enable JavaScript for the demo. You can still download the code and hardware files.</noscript>
+ <div id="mobile" class="surface preview" role="group" aria-label="Mobile app on iPhone 18 Pro">
+  <button type="button" class="step" data-step="-1" aria-label="Previous boiler" disabled>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+  </button>
+  <div class="device">
+   <div class="iphone">
+    <i class="keys" aria-hidden="true"></i>
+    <div class="display">
+     <div class="system-bar" aria-hidden="true">
+      <time></time><i class="island"></i>
+      <svg viewBox="0 0 78 14">
+       <path d="M0 13V9h3v4zm5 0V7h3v6zm5 0V4h3v9zm5 0V1h3v12z"/>
+       <path d="M24 5q9-9 18 0l-2 2q-7-7-14 0zm3.5 3.5q5.5-5.5 11 0l-2 2q-3.5-3.5-7 0zM31 12q2-2 4 0l-2 2z"/>
+       <rect x="48" y="1" width="25" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".55"/>
+       <rect x="50" y="3" width="21" height="8" rx="2"/><path d="M75 5q3 2 0 4z"/>
+      </svg>
+     </div>
+     <iframe src="{{base}}/?preview=phone" title="Interactive OpenBoiler dashboard on iPhone 18 Pro"></iframe>
+    </div>
+   </div>
+  </div>
+  <button type="button" class="step" data-step="1" aria-label="Next boiler" disabled>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <span class="hint">Swipe or use the arrows to switch boilers</span>
  </div>
  <nav class="links" aria-label="Demo pages">
    <a href="{{base}}/stats.html">History</a><a href="{{base}}/fuel.html">Fuel</a>
@@ -83,23 +100,30 @@ docker compose up --build</code></pre>
  </div>
 </section>
 </div>
-<section id="mobile" aria-labelledby="mobile-heading">
- <div class="mobile-copy">
+<div class="columns more">
+ <div class="surface readings">
+  <div class="line"><strong>Recorded temperatures</strong><span id="sample">Loading…</span></div>
+  <table>
+   <caption class="sr">Recorded boiler temperatures and seven days of water temperature history. The dot marks the replay position.</caption>
+   <thead><tr><th scope="col">Boiler</th><th scope="col" class="chart">Water · 7 d</th><th scope="col">Water</th><th scope="col">Flue gas</th></tr></thead>
+   <tbody id="fleet"></tbody>
+  </table>
+  <noscript>Enable JavaScript for the demo. You can still download the code and hardware files.</noscript>
+ </div>
+ <section class="mobile-copy" aria-labelledby="mobile-heading">
   <h2 id="mobile-heading">Mobile app</h2>
-  <p>Check temperatures, fuel and alarms from your phone. Swipe between boilers or tap the dots.</p>
-  <div class="try-phone">
-   <a class="primary" href="{{base}}/">Open demo <span aria-hidden="true">↗</span></a>
-   <div class="scan"><img src="/welcome/phone.svg" loading="lazy" alt="QR code for the public OpenBoiler demo" width="148" height="148"><span>Scan to try the demo on your phone</span></div>
+  <p>Check temperatures, fuel and alarms from your phone.</p>
+  <div class="scan">
+   <a href="{{base}}/"><img src="/welcome/phone.svg" loading="lazy" alt="Scan to open the demo on your phone" width="148" height="148"></a>
+   <div>
+    <h3>Add it to your home screen</h3>
+    <p>Open your dashboard in Safari on iPhone or Chrome on Android. Choose “Add to Home Screen” from the share or browser menu.</p>
+    <a class="instructions" href="https://github.com/gregyedlik/openboiler/blob/main/docs/setup.md#mobile-web-app">Phone setup guide ↗</a>
+   </div>
   </div>
-  <h3>Add it to your home screen</h3>
-  <p>Open your dashboard in Safari on iPhone or Chrome on Android. Add OpenBoiler from the browser menu.</p>
   <p class="note">Your own installation can send boiler alarms to your phone. The public demo keeps notifications off.</p>
-  <a class="instructions" href="https://github.com/gregyedlik/openboiler/blob/main/docs/setup.md#mobile-web-app">Phone setup guide ↗</a>
- </div>
- <div class="device">
-  <iframe src="{{base}}/?preview=phone" loading="lazy" title="Interactive mobile dashboard with recorded temperatures"></iframe>
- </div>
-</section>
+ </section>
+</div>
 <section id="author" aria-labelledby="byline">
  {{portrait}}
  <div>

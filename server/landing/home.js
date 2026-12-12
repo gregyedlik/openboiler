@@ -57,6 +57,34 @@ refresh();
 document.addEventListener('visibilitychange',refresh);
 setInterval(refresh,5000);
 
+const phone = document.querySelector('.iphone');
+const app = phone.querySelector('iframe');
+const clock = phone.querySelector('time');
+const formatTime = new Intl.DateTimeFormat([], {hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+const showTime = () => { clock.textContent = formatTime.format(new Date()); };
+showTime();
+setInterval(showTime, 10000);
+new ResizeObserver(([entry]) => {
+  phone.style.setProperty('--scale', entry.contentRect.width / phone.offsetWidth);
+}).observe(phone.parentElement);
+
+// Use the dashboard's own navigation so swipes, taps and these buttons agree.
+const steps = document.querySelectorAll('.step');
+function connectPhone() {
+  const dots = app.contentDocument?.querySelector('#dots');
+  if (!dots || dots.children.length < 2) return;
+  for (const step of steps) {
+    step.disabled = false;
+    step.onclick = () => {
+      const buttons = Array.from(dots.querySelectorAll('button'));
+      const index = buttons.findIndex(btn => btn.hasAttribute('aria-current'));
+      buttons[(index + Number(step.dataset.step) + buttons.length) % buttons.length]?.click();
+    };
+  }
+}
+app.addEventListener('load', connectPhone);
+connectPhone();
+
 const bridges={
   defro:['DEFRO K1Pv4 controller · TECH RS','Raspberry Pi Pico 2 W · MAX3232 · Mini 560 PRO',
     'Agro, Sigma and Duo Uni use one UTP cable for RS-232 data and power.','pico','Pico firmware'],
