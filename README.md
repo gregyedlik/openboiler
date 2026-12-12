@@ -4,15 +4,13 @@ Self-hosted monitoring for pellet and biomass boilers. Track temperatures, fuel 
 
 [Dashboard demo](https://openboiler.com/demo/) · [Mobile app](https://openboiler.com/#mobile) · [3D viewer](https://openboiler.com/demo/hardware/) · [Wiring and print files](docs/hardware.md#enclosures) · [Firmware](firmware/) · [Server setup](docs/setup.md)
 
-## 🔥 Help me support more boilers
+## 🔥 Contribute a boiler integration
 
-I built OpenBoiler for the boilers I own. I'd love to see it work with yours too.
+I built OpenBoiler for my own boilers. If you’ve decoded a controller, built a bridge or tested a new model, I’d love to see what you’ve learned.
 
-Whether you've reverse-engineered a controller, written firmware, designed an enclosure or simply have a boiler you'd like to help test, I'd love to hear from you.
+[Share your findings](https://github.com/gregyedlik/openboiler/issues/new) with the boiler model, controller revision and what you verified. If you’ve written a driver or added a controller mapping, [open a pull request](https://github.com/gregyedlik/openboiler/compare).
 
-**You don't need to be a developer to contribute.**
-
-[Suggest a boiler](https://github.com/gregyedlik/openboiler/issues/new) · [Contribute code](https://github.com/gregyedlik/openboiler/pulls)
+For custom integration work, [contact me about paid consulting](https://gregmarton.com/en#contact).
 
 ![Recorded boiler temperatures and equipment readings](docs/dashboard.png)
 
