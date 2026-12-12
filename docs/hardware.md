@@ -1,8 +1,8 @@
 # Hardware
 
-Run the [demo](../README.md) and open [Hardware 3D](http://127.0.0.1:3000/boilers/hardware/). Select a bridge, drag to orbit and scroll or pinch to zoom. The keyboard controls are the arrow keys, +, − and Home. Choose a part to isolate it, then choose Inside to see the full assembly again.
+Run the [demo](../README.md) and open [Hardware 3D](http://127.0.0.1:3000/boilers/hardware/). Select a model, drag to orbit and scroll or pinch to zoom. The keyboard controls are the arrow keys, +, − and Home. Choose a part to isolate it, then choose Inside to see the full assembly again.
 
-With **Inside** selected, use **All wires** to trace a single named connection, filter by signal, power or ground, or hide the wiring. **Exploded** lifts the jumpers with the boards and hides the conductors from the cable jacket. Onyx has a separate USB-C power cable.
+For a boiler bridge with **Inside** selected, use **All wires** to trace a single named connection, filter by signal, power or ground, or hide the wiring. **Exploded** lifts the jumpers with the boards and hides the conductors from the cable jacket. Onyx has a separate USB-C power cable.
 
 The 3D wire paths, colours and pad locations are illustrative. Use the wiring diagrams below for signal names and check the markings on your own boards. Unused conductors are omitted.
 
@@ -12,25 +12,28 @@ The tray and lid meshes come from the original designs. The coloured circuit boa
 
 The [monitor](../firmware/buffer/) uses a dedicated Pico 2 W, a portrait 170 × 320 ST7789 display and three DS18B20 probes on GP28. [Wiring diagram](https://openboiler.com/demo/hardware/?wiring=buffer) · [Interactive screen](https://openboiler.com/#buffer)
 
+[Explore the enclosure in 3D](https://openboiler.com/demo/hardware/?model=buffer). The original Fusion design has a 64.12 × 111 × 3.9 mm tray and a 61.02 × 101 × 16 mm cover with a 25 × 50 mm display opening. The assembled height is 19.9 mm. Cable ties through the two side slots secure the cover. The exposed hole is for hanging or mounting the monitor. Check the raised cover in your slicer for overhangs and supports.
+
 ## Enclosures
 
-| Design | Print plate | Separate parts | Wiring diagram |
-| --- | --- | --- | --- |
-| DEFRO Pico 2 W | [3MF](../server/public/hardware/defro.3mf) | [Tray](../server/public/hardware/defro-tray.stl) · [Lid](../server/public/hardware/defro-lid.stl) | [TECH RS](https://openboiler.com/demo/hardware/?wiring=defro) |
-| Mareli Onyx, single screw | [3MF](../server/public/hardware/onyx.3mf) | [Tray](../server/public/hardware/onyx-tray.stl) · [Lid](../server/public/hardware/onyx-lid.stl) | [Tiemme RS-232](https://openboiler.com/demo/hardware/?wiring=onyx) |
-| Centrometal PelTec 24 | [3MF](../server/public/hardware/peltec.3mf) | [Tray](../server/public/hardware/peltec-tray.stl) · [Lid](../server/public/hardware/peltec-lid.stl) | [RS-485](https://openboiler.com/demo/hardware/?wiring=peltec) |
+| Design | STL files | Wiring diagram |
+| --- | --- | --- |
+| Buffer monitor | [Tray](../server/public/hardware/buffer-tray.stl) · [Lid](../server/public/hardware/buffer-lid.stl) | [ST7789 and probes](https://openboiler.com/demo/hardware/?wiring=buffer) |
+| DEFRO Pico 2 W | [Tray](../server/public/hardware/defro-tray.stl) · [Lid](../server/public/hardware/defro-lid.stl) | [TECH RS](https://openboiler.com/demo/hardware/?wiring=defro) |
+| Mareli Onyx, single screw | [Tray](../server/public/hardware/onyx-tray.stl) · [Lid](../server/public/hardware/onyx-lid.stl) | [Tiemme RS-232](https://openboiler.com/demo/hardware/?wiring=onyx) |
+| Centrometal PelTec 24 | [Tray](../server/public/hardware/peltec-tray.stl) · [Lid](../server/public/hardware/peltec-lid.stl) | [RS-485](https://openboiler.com/demo/hardware/?wiring=peltec) |
 
-The three 3MF files contain geometry in millimetres. Select your own printer and material profile. The STL parts use the same print orientation. Check the first layer and the fit of each part before making a full set.
+Import the STLs in millimetres. Select your own printer and material profile. Check the first layer and the fit of each part before making a full set.
 
 - **DEFRO** uses the two triangulated bodies stored in the original Fusion archive. The tray measures 81 × 85.5 × 6.4 mm including the projecting cable support. The cover measures 84 × 59.5 × 34.2 mm. The exports preserve the DEFRO-LSTNR engraving. The viewer shows a UTP jacket through the original raised lip with ties at both slot pairs. These are tessellated surfaces, not editable feature histories.
 - **PelTec** uses the DEFRO cover with PELTEC lettering, a tray with a continuous front rim and one UTP cable for RS-485 and power. See the [print guide](#peltec-enclosure).
 - **Onyx** uses the single-screw design fitted to the reference installation. The case body is 57 × 62 × 23 mm assembled, with a 59.6 × 64.6 mm lid skirt. The original used PETG with a 0.4 mm nozzle and 0.20 mm layers. The design has a recessed seat for a 3.5 × 30 mm countersunk screw, a 4.2 mm bore and two cable-tie openings. The lid has OPENBOILER lettering recessed 0.2 mm into the 0.6 mm face. The STL tray splits four collinear triangles along the same surface to avoid zero-area facets.
 
-All three print plates omit printer profiles, print host settings and file paths. Electronics and fasteners are not included in the print.
+The closed bridge views show illustrative countersunk wood screws seated in the lid recesses. The STL files contain only the printed parts.
 
 ## PelTec enclosure
 
-[Print plate](../server/public/hardware/peltec.3mf) · [Editable geometry and clearance checks](../hardware/peltec.py) · [Explore in the demo](http://127.0.0.1:3000/boilers/hardware/?model=peltec)
+[Editable geometry and clearance checks](../hardware/peltec.py) · [Explore in the demo](http://127.0.0.1:3000/boilers/hardware/?model=peltec)
 
 **Tall dividers.** The two 1.4 mm walls rise 27 mm above the inner floor, leaving 0.4 mm beneath the seated cover. Route wires around their ends. The lid is unchanged from both the closed USB and tall divider versions. Print only the tray if you already have that lid.
 
@@ -42,7 +45,7 @@ All three print plates omit printer profiles, print host settings and file paths
 
 **First fit.** The 81 × 85.5 mm tray reaches 28 mm at the dividers. The hood measures 84 × 59.5 × 34.2 mm. Together they occupy 84 × 87 × 34.2 mm. Physical fit and the controller supply current limit remain unverified.
 
-Print one set in PETG at 100% scale with a 0.4 mm nozzle, 0.20 mm layers, two perimeters and 20% infill. Leave supports off. The plate has the tray on its back and the PELTEC lid lettering against the bed. The tie channels bridge across their short dimension. Check the preview after slicing.
+Print one set in PETG at 100% scale with a 0.4 mm nozzle, 0.20 mm layers, two perimeters and 20% infill. Leave supports off. Place the tray on its back and the PELTEC lid lettering against the bed. The tie channels bridge across their short dimension. Check the preview after slicing.
 
 | Looking into the tray, tongue down | Assumed board outline | Position |
 | --- | --- | --- |
@@ -55,7 +58,7 @@ Print one set in PETG at 100% scale with a 0.4 mm nozzle, 0.20 mm layers, two pe
 3. Lower the cover over the jacket and seat it on the centre post. Check the original DEFRO countersink, 4.2 mm cover bore and 3 mm tray pilot against the actual fastener. The screw fastens the cover to the tray. Keep its tip within the space behind the tray, clear of the surface supporting the feet.
 4. To use USB again, disconnect the controller cable and lift off the cover. The rim can still obstruct a plug. Lift the board if needed.
 
-To regenerate the meshes, install the Python packages listed at the top of the design file and run `python3 hardware/peltec.py` from the repository root. The script reads the DEFRO lid STL as its source and replaces only the PelTec STL and 3MF assets. Update the viewer coordinates and dimension tests if you change the layout.
+To regenerate the meshes, install the Python packages listed at the top of the design file and run `python3 hardware/peltec.py` from the repository root. The script reads the DEFRO lid STL as its source and replaces only the two PelTec STL files. Update the viewer coordinates and dimension tests if you change the layout.
 
 ## Interpreting the drawings
 

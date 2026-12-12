@@ -4,7 +4,6 @@ Python 3.11, manifold3d 4.0, numpy 2.1 and trimesh 5.2. Run from anywhere.
 Origin is the lower left of the tray body. The tongue projects toward -Y.
 """
 from pathlib import Path
-import zipfile
 
 from manifold3d import CrossSection, Manifold as M, Mesh, OpType
 import numpy as np
@@ -159,26 +158,8 @@ def mesh(solid):
     return result
 
 
-def plate(parts):
-    # Keep plate geometry private-data free, with the two parts separated.
-    xml = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>']
-    for i, (name, part) in enumerate(parts.items(), 1):
-        part.export(DEST / ('peltec-'+name+'.stl'))
-        xml.append(f'<object id="{i}" type="model" name="PelTec {name}"><mesh><vertices>')
-        xml.extend(f'<vertex x="{x:.7g}" y="{y:.7g}" z="{z:.7g}"/>' for x,y,z in part.vertices)
-        xml.append('</vertices><triangles>')
-        xml.extend(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a,b,c in part.faces)
-        xml.append('</triangles></mesh></object>')
-    xml.append('</resources><build><item objectid="1"/><item objectid="2"/></build></model>')
-    with zipfile.ZipFile(DEST/'peltec.3mf','w',zipfile.ZIP_DEFLATED) as z:
-        z.writestr('3D/3dmodel.model', '\n'.join(xml))
-        z.writestr('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
-        z.writestr('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
-
-
 if __name__ == '__main__':
     base, cover = tray(), lid()
     check(base, cover)
-    plate({'tray':mesh(base.translate((38,93,0))),
-           'lid':mesh(cover.rotate((0,180,0)).translate((211,78,TOP)))})
+    mesh(base.translate((38,93,0))).export(DEST/'peltec-tray.stl')
+    mesh(cover.rotate((0,180,0)).translate((211,78,TOP))).export(DEST/'peltec-lid.stl')

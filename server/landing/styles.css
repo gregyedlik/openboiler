@@ -154,7 +154,7 @@ footer span{margin-right:auto}
  #author h2 a{white-space:nowrap}
  .links{gap:2px 14px}
  .links a{min-height:44px}
- #hardware>nav.links{display:grid;grid-template-columns:1fr 1fr}
+ #hardware>nav.links{column-gap:8px}
  .resources p{font-size:15px}
 }
 @media(max-width:380px){

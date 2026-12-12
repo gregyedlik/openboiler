@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {routes,assemblyOffsets} from './wires.js';
+import {routes,assemblyOffsets,screwSeats} from './wires.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {STLLoader} from '../vendor/STLLoader.js';
 
@@ -7,6 +7,14 @@ const $ = id => document.getElementById(id);
 const stage = $('canvas');
 const embedded=document.documentElement.classList.contains('embed');
 const models = {
+  buffer: {
+    files:'buffer', tray:[0,-55.5,0], lid:[0,-55.5,3.9], lift:58, span:135, color:0xe9a33b,
+    title:'Buffer tank monitor', sub:'Three DS18B20 probes', board:'Pico 2 W', converter:'ST7789',
+    description:'A portrait display shows temperatures at the top, middle and bottom of the tank. Two cable ties hold the cover to the tray.',
+    shell:'Two cable ties secure the cover beside the 25 × 50 mm window. The hole in the upper tab is for mounting.',
+    boardNote:'The Pico reads three probes on GP28 and drives the display over SPI.',
+    note:'Original Fusion geometry · 64.12 × 111 × 19.9 mm assembled. Board positions are illustrative. Check support under the raised cover before slicing.',
+  },
   onyx: {
     files:'onyx', title:'Onyx bridge', sub:'Mareli Onyx Hydro · 24 kW', board:'ESP32-C6', converter:'HW-044',
     description:'A single screw holds the lid and tray against the wall. Two cable ties take the strain off the boards.',
@@ -136,6 +144,97 @@ function prg232(parent){
     for(let i=0;i<8;i++)block(g,side*5.4,i*2.8-9,1,1.6,1,.8,i%2?metal:0xcfa560);
   }
 }
+function woodScrew(parent,[x,y,z,length]){
+  const screw=new T.Group();
+  screw.name='wood-screw';
+  screw.position.set(x,y,z);
+  parent.add(screw);
+  const zinc=0xb3bac3;
+  const profile=[[0,-length],[1.22,-length+3],[1.22,-3],[1.75,-2.25],[3.75,-.25],[3.75,-.1],[3.65,0]];
+  const turned=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),48);
+  solid(screw,turned,zinc,0,0,0,.42).rotation.x=Math.PI/2;
+  const top=new T.Shape();
+  top.absarc(0,0,3.65,0,Math.PI*2,false);
+  const drive=new T.Path();
+  drive.moveTo(.62,-.62);
+  for(let i=0;i<4;i++){
+    const angle=i*Math.PI/2;
+    const c=Math.cos(angle),s=Math.sin(angle);
+    for(const [u,v] of [[2.28,-.43],[2.28,.43],[.62,.62]]){
+      drive.lineTo(u*c-v*s,u*s+v*c);
+    }
+  }
+  drive.closePath();
+  top.holes.push(drive);
+  const cap=solid(screw,new T.ShapeGeometry(top,24),0xd6dae0,0,0,0,.32);
+  cap.rotation.z=.36;
+  pad(screw,0,0,-.18,3.52,.13,0x292b31);
+  const helix=[];
+  for(let k=0;k<=240;k++){
+    const h=-length+3+k*(length-6)/240;
+    helix.push(new T.Vector3(1.45*Math.cos(h*3.35),1.45*Math.sin(h*3.35),h));
+  }
+  solid(screw,new T.TubeGeometry(new T.CatmullRomCurve3(helix),240,.29,5),zinc,0,0,0,.4);
+}
+
+// The two side slots follow the angled edge. The upper tab stays free for mounting.
+function bufferTies(parent){
+  const ties=new T.Group();
+  ties.name='case-ties';
+  parent.add(ties);
+  for(const side of [-1,1]){
+    const loop=new T.Group();
+    ties.add(loop);
+    loop.position.set(side*20.25,-8.84,0);
+    loop.rotation.z=side===1?-.154:Math.PI+.154;
+    const strap=new T.Shape();
+    strap.moveTo(-.62,0).quadraticCurveTo(-.62,-.62,0,-.62)
+      .lineTo(3.1,-.62).quadraticCurveTo(3.78,-.62,3.78,.06)
+      .lineTo(3.78,5.84).quadraticCurveTo(3.78,6.52,3.1,6.52)
+      .lineTo(0,6.52).quadraticCurveTo(-.62,6.52,-.62,5.9).closePath();
+    const hole=new T.Path();
+    hole.moveTo(.04,.02).lineTo(.04,5.88).lineTo(3.15,5.88).lineTo(3.15,.02).closePath();
+    strap.holes.push(hole);
+    const band=new T.ExtrudeGeometry(strap,{depth:3.3,bevelEnabled:false});
+    solid(loop,band,graphite,0,1.65,0).rotation.x=Math.PI/2;
+    block(loop,4.7,0,4.3,3.4,4.5,3.6,graphite);
+    block(loop,6.41,0,4.3,.12,3,1.1,0x101419);
+  }
+  return ties;
+}
+
+function bufferMonitor(group){
+  const pico=board(group,0,29.5,1.3,21,51,'pico');
+  pico.name='c6';
+  pico.rotation.z=Math.PI/2;
+  const lcd=moduleBoard(group,'hw',0,-22.75,1.18,29,62,0x16416d);
+  for(const x of [-12.75,12.75])for(const y of [-29,29]){
+    pad(lcd,x,y,.65,1.25,.1,gold);
+    pad(lcd,x,y,.73,.8,.08,graphite);
+  }
+  block(lcd,0,-1.25,1.55,26.8,53,1.8,0x141920);
+  if(!window.OpenBoiler?.demo)return;
+  // Same recorded frame and pixel commands as the homepage at its midpoint.
+  import('/welcome/buffer-screen.js').then(({background,readings,digits})=>{
+    if(group.parent!==assembly||!renderer)return;
+    const canvas=document.createElement('canvas');
+    canvas.width=170;canvas.height=320;
+    const ctx=canvas.getContext('2d');
+    function rect([x,y,w,h,color]){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+    background.forEach(rect);
+    readings[Math.floor(readings.length/2)].forEach(value=>{
+      digits[value].forEach(rect);
+      ctx.translate(0,106);
+    });
+    const map=new T.CanvasTexture(canvas);
+    map.colorSpace=T.SRGBColorSpace;
+    const display=new T.Mesh(new T.PlaneGeometry(24.6,46.3),new T.MeshBasicMaterial({map}));
+    display.position.set(0,-1.25,2.48);
+    lcd.add(display);
+    paint();
+  }).catch(()=>{/* The offline enclosure remains usable without the recording. */});
+}
+
 function utpEntry(parent,id){
   const defro=id==='defro';
   // Coordinates from the DEFRO throat, tongue and tie slots. The cable is a
@@ -197,6 +296,7 @@ function connect(id){
 }
 function showWires(){
   const selector=$('wires');
+  if(active==='buffer'){selector.hidden=true;return}
   const value=selector.value;
   const single=/^(?:[0-9]+|usb)$/.test(value);
   selector.classList.toggle('single',single);
@@ -230,13 +330,14 @@ $('wires').onchange=()=>{showWires();paint()};
 function paint(){renderer.render(scene,camera)}
 function scale(){
   const {clientWidth:w,clientHeight:h}=stage;
-  const span=models[active].span*(mode==='split'?1.5:1);
+  const span=models[active].span*(mode==='split'?1.5:active==='buffer'&&w<480?1.13:1);
   const units=embedded?span/Math.min(w*1.14,h*1.35):span/Math.min(w,h*.83);
   Object.assign(camera,{left:-w*units/2,right:w*units/2,top:h*units/2,bottom:-h*units/2});
   camera.updateProjectionMatrix();renderer.setSize(w,h);paint();
 }
 function reset(){
-  const center=embedded?4:(mode==='split'?38:9) - (stage.clientWidth < 480 ? 9 : 3);
+  const smallBuffer=active==='buffer'&&stage.clientWidth<480&&mode!=='split';
+  const center=smallBuffer?-8:embedded?4:(mode==='split'?38:9) - (stage.clientWidth < 480 ? 9 : 3);
   if(focus==='power'){
     const supply=pcbs.getObjectByName('power');
     controls.target.copy(supply.position).applyAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
@@ -245,8 +346,9 @@ function reset(){
     return;
   }
   controls.target.set(0,center,0);
-  const elevation=mode==='open'?(active==='peltec'?255:embedded?212:188):mode==='split'?88:active==='onyx'?122:99;
-  camera.position.set(82,center+elevation,151);
+  const elevation=mode==='open'?(active==='peltec'?255:embedded?212:188):mode==='split'?88:active==='onyx'?355:135;
+  if(active==='buffer'&&mode!=='split') camera.position.set(68,center+230,118);
+  else camera.position.set(82,center+elevation,151);
   camera.zoom=1;camera.updateProjectionMatrix();controls.update();paint();
 }
 function zoom(f){
@@ -254,7 +356,7 @@ function zoom(f){
   camera.updateProjectionMatrix();paint();
 }
 function dispose(root){
-  root.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});
+  root.traverse(m=>{m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose()});
   scene.remove(root);
 }
 function press(attribute, value){
@@ -268,7 +370,7 @@ function selectView(next, part=''){
   press('part',part);press('view',mode);
   const notes={
     case:model.shell, power:model.power, c6:model.boardNote,
-    hw:active==='peltec'
+    hw:active==='buffer'?'The ST7789 display sits behind the rectangular window. Its three rows follow the order of the tank probes.':active==='peltec'
       ?'The PRG232 switches RS-485 direction automatically. Its RXD pad feeds GPIO 19 on the ESP32-C6.'
       :'The '+model.converter+' converts RS-232 signals to the logic levels used by the '+model.board+'.',
   };
@@ -277,6 +379,9 @@ function selectView(next, part=''){
   for(const b of pcbs.children)b.visible=!part||part===b.name;
   showWires();
   lid.visible=mode!=='open';
+  const fastener=assembly.getObjectByName('wood-screw');
+  if(fastener)fastener.visible=mode==='closed';
+  const ties=assembly.getObjectByName('case-ties');
   const base=model.lid[2];
   const split=mode==='split';
   cancelAnimationFrame(motion);
@@ -287,9 +392,11 @@ function selectView(next, part=''){
     const f=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(t-start)/420);
     const v=1-(1-f)**3;
     lid.position.z=T.MathUtils.lerp(from,base+(split?model.lift:0),v);
+    if(fastener)fastener.position.z=screwSeats[active][2]+lid.position.z-base;
+    if(ties)ties.visible=mode==='closed'&&Math.abs(lid.position.z-base)<.01;
     pcbs.position.z=T.MathUtils.lerp(old,split?28:0,v);
     // Keep the cable breakout hidden until its terminals are back in place.
-    incoming.visible=!part&&!split&&pcbs.position.z<.01;
+    if(incoming)incoming.visible=!part&&!split&&pcbs.position.z<.01;
     paint();
     if(f<1)motion=requestAnimationFrame(frame);
   }
@@ -305,7 +412,7 @@ async function load(id){
   document.querySelector('.eyebrow').textContent=model.sub;
   document.querySelector('[data-part=c6]').childNodes[1].textContent=model.board+' ';
   document.querySelector('[data-part=hw]').childNodes[1].textContent=model.converter+' ';
-  document.querySelector('[data-part=hw] span').textContent=id==='peltec'?'RS-485':'RS-232';
+  document.querySelector('[data-part=hw] span').textContent=id==='buffer'?'Display':id==='peltec'?'RS-485':'RS-232';
   document.querySelector('[data-part=power]').hidden=!model.power;
   $('note').textContent=model.note||defaultNote;
   document.querySelector('[data-part=case] span').textContent=id==='defro'?'2 parts':'PETG';
@@ -315,7 +422,6 @@ async function load(id){
   url.searchParams.set('model',id);
   history.replaceState(null,'',url);
   const files=model.files;
-  document.querySelector('.download').href=files+'.3mf';
   for(const p of ['tray','lid']) $(p).href=files+'-'+p+'.stl';
   stage.setAttribute('aria-label',model.title+'. Drag to rotate. Arrow keys rotate, plus and minus zoom.');
   stage.setAttribute('aria-busy','true');
@@ -329,18 +435,24 @@ async function load(id){
   if(assembly)dispose(assembly);
   assembly=new T.Group();scene.add(assembly);
   assembly.rotation.x=-Math.PI/2;
+  const previous=active;
   active=id;
-  shadow.position.y=id==='onyx'?-.12:-5.12;
+  shadow.position.y=id==='onyx'||id==='buffer'?-.12:-5.12;
   tray=solid(assembly,a,model.color,...model.tray);
   lid=solid(assembly,b,model.color,...model.lid);
-  lid.rotation.y=Math.PI;
+  if(id!=='buffer')lid.rotation.y=Math.PI;
   for(const mesh of [lid,tray]){
     const lines=new T.LineSegments(new T.EdgesGeometry(mesh.geometry,34),new T.LineBasicMaterial({color:0x4c4237,transparent:true,opacity:.22}));
     mesh.add(lines);
   }
-  if(id==='onyx')onyxEntry(assembly);else utpEntry(assembly,id);
+  if(screwSeats[id])woodScrew(assembly,screwSeats[id]);
+  if(id==='buffer')bufferTies(assembly);
+  if(id==='onyx')onyxEntry(assembly);
+  else if(id!=='buffer')utpEntry(assembly,id);
   pcbs=new T.Group();assembly.add(pcbs);
-  if(id==='onyx'){
+  if(id==='buffer'){
+    bufferMonitor(pcbs);
+  } else if(id==='onyx'){
     board(pcbs,-16,3,4,18,27,'esp').name='c6';
     board(pcbs,11,4,3,31.5,32,'converter').name='hw';
   } else if(id==='peltec'){
@@ -352,10 +464,10 @@ async function load(id){
     board(pcbs,27,11.75,7.2,21,51,'pico').name='c6';
     board(pcbs,-22.75,9,7.2,31,34,'converter').name='hw';
   }
-  connect(id);
+  if(id!=='buffer')connect(id);
   stage.setAttribute('aria-busy','false');
   $('hint').textContent='Drag to rotate · Scroll or pinch to zoom';
-  selectView(mode);
+  selectView(id==='buffer'?'closed':previous==='buffer'?'open':mode);
 }
 function fallback(){
   $('wires').hidden=true;

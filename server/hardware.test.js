@@ -5,6 +5,7 @@ import {describeState} from './alarms.js';
 
 const asset = name => readFileSync(new URL('./public/hardware/'+name,import.meta.url));
 for (const [id,size] of Object.entries({
+  'buffer-tray':[64.11892,111,3.9], 'buffer-lid':[61.01548,101,16],
   'onyx-tray':[57,62,22.4], 'onyx-lid':[59.6,64.6,12.9],
   'peltec-tray':[81,85.5,28], 'peltec-lid':[84,59.5,34.2],
   'defro-tray':[81,85.5,6.4], 'defro-lid':[84,59.5,34.2],

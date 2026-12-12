@@ -9,6 +9,13 @@ export const assemblyOffsets={
   peltec:{tray:[-78.5,-107,0],lid:[170.5,-92,29.2]},
 };
 
+// Head positions in assembled millimetres. Onyx has a deep access recess.
+export const screwSeats={
+  onyx:[-2.1,-23.75,16.55,30],
+  defro:[0,29.5,28.85,30],
+  peltec:[0,31.5,28.85,30],
+};
+
 const rx=0x218ed4, tx=0xf58a28, ground=0x292f39, vcc=0xd32240, five=0x9b54cf;
 const signal='signal', power='power', gnd='ground';
 function wire(kind,color,label,...points){

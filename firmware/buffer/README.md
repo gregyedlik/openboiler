@@ -2,7 +2,7 @@
 
 A dedicated Raspberry Pi Pico 2 W reads three DS18B20 probes on one bus. A portrait ST7789 shows the top, middle and bottom temperatures in °C, in that order. The screen runs locally. OpenBoiler receives the same readings over MQTT and displays them on the Agro dashboard.
 
-[Try the recorded display](https://openboiler.com/#buffer) · [Wiring diagram](https://openboiler.com/demo/hardware/?wiring=buffer) · [Display driver](display.py) · [Server setup](../../docs/setup.md)
+[Try the recorded display](https://openboiler.com/#buffer) · [3D enclosure](https://openboiler.com/demo/hardware/?model=buffer) · [Tray STL](../../server/public/hardware/buffer-tray.stl) · [Lid STL](../../server/public/hardware/buffer-lid.stl) · [Wiring diagram](https://openboiler.com/demo/hardware/?wiring=buffer) · [Display driver](display.py) · [Server setup](../../docs/setup.md)
 
 The public build uses the original display driver, explicit probe positions and the [shared Holdfast library](../pico/holdfast/). It omits site credentials, probe serial numbers and the private updater. This version has been tested on a host computer. Verify it on a bench before installing it. This is a monitor. Keep the tank and boiler protection systems independent.
 

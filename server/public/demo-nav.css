@@ -1,0 +1,32 @@
+html.demo-site {
+  --demo-nav-height: calc(54px + env(safe-area-inset-top, 0px));
+  scroll-padding-top: calc(var(--demo-nav-height) + 8px);
+}
+.demo-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: var(--demo-nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top, 0px) clamp(12px, 3vw, 40px) 0;
+  background: #fff;
+  border-bottom: 1px solid #e1e2e1;
+  font: 600 clamp(13px, 3.6vw, 16px)/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.demo-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #4a5056;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.demo-nav a:first-child { color: #ae112c; font-weight: 700; }
+.demo-nav a:hover, .demo-nav a:focus-visible { text-decoration: underline; }
+.demo-caption { text-align: center; color: #8b1731; font: 600 13px/1.5 system-ui; padding: 5px 12px; }
+html.demo-site body { padding-top: var(--demo-nav-height); }
+.demo-nav + :is(.demo-caption, .header) { margin-top: 16px; }
+html.demo-site:not(.phone-layout) .screen-frame { top: var(--demo-nav-height); }
+html.demo-site.phone-layout .screen-frame { min-height: calc(100dvh - var(--demo-nav-height)); }

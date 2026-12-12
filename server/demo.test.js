@@ -76,6 +76,12 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   assert.match(software,/iPhone 18 Pro/);
   assert.match(software,/aria-label="Next boiler"/);
   assert.equal(home.match(/preview=phone/g).length,1);
+  for (const route of ['', 'stats.html', 'fuel.html', 'detail.html', 'valve.html', 'alarms.html']) {
+    assert.match(await (await get(route)).text(), /defer src="mode.js"/);
+  }
+  assert.match(await (await get('mode.js')).text(), /Back to OpenBoiler/);
+  assert.match(await (await get('demo-nav.css')).text(), /position: fixed/);
+  assert.match(viewer, /Back to OpenBoiler/);
   const manifest = await (await get('manifest.json')).json();
   assert.equal(manifest.display,'standalone');
   assert.equal(manifest.start_url,'./');
@@ -106,9 +112,10 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
     'https://github.com/RobertBarbo/Centrometal_Biotec_L',
     'https://github.com/leoshusar/4heat-esphome',
   ]) assert.ok(home.includes('href="'+url+'"'),url);
-  for (const id of ['defro','onyx','peltec']) {
+  assert.doesNotMatch(home+viewer,/\.3mf/i);
+  for (const id of ['defro','onyx','peltec','buffer']) {
     assert.ok(home.includes('href="/boilers/hardware/?model='+id+'"'));
-    for (const ext of ['.svg','.3mf','-tray.stl','-lid.stl'])
+    for (const ext of ['.svg','-tray.stl','-lid.stl'])
       assert.equal((await get('hardware/'+id+ext)).status,200);
   }
   for (const tool of ['stats','fuel','alarms','detail']) {

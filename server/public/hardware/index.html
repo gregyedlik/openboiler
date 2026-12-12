@@ -10,7 +10,13 @@
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 <script defer src="../site.js"></script>
 <script type="module">
-if(window.OpenBoiler?.demo) document.querySelector('.brand').href='/';
+if(window.OpenBoiler?.demo){
+  const home=document.querySelector('.brand');
+  home.href='/';
+  home.textContent='← Back to OpenBoiler';
+  home.className='home';
+  document.querySelector('header').classList.add('demo-header');
+}
 if(!document.documentElement.classList.contains('wiring-only')) import('./viewer.js');
 </script>
 </head>
@@ -39,7 +45,7 @@ if(!document.documentElement.classList.contains('wiring-only')) import('./viewer
     <small id="hint" role="status">Loading the print files…</small>
   </div>
   <div class="panel">
-    <div class="tabs models" aria-label="Bridge"><button data-model="onyx" aria-pressed="true">Onyx</button><button data-model="defro">DEFRO</button><button data-model="peltec">PelTec</button></div>
+    <div class="tabs models" aria-label="Hardware model"><button data-model="onyx" aria-pressed="true">Onyx</button><button data-model="defro">DEFRO</button><button data-model="peltec">PelTec</button><button data-model="buffer">Buffer</button></div>
     <div class="eyebrow">Mareli Onyx Hydro · 24 kW</div>
     <h1 id="model">Onyx bridge</h1>
     <p id="description">A single screw holds the lid and tray against the wall. Two cable ties take the strain off the boards.</p>
@@ -48,8 +54,8 @@ if(!document.documentElement.classList.contains('wiring-only')) import('./viewer
       <button data-part="power" hidden><i></i>Mini 560 PRO <span>5 V buck</span></button>
       <button data-part="case"><i></i>Enclosure <span>PETG</span></button></div>
     <div id="note" aria-live="polite">The tray and lid use the actual print geometry. The boards illustrate component placement.</div>
-    <a class="download" href="onyx.3mf" download>Download print plate <span>3MF ↓</span></a>
-    <div class="links"><a id="tray" href="onyx-tray.stl" download>Tray STL</a> <a id="lid" href="onyx-lid.stl" download>Lid STL</a> <a href="#wiring">View wiring ↓</a></div>
+    <div class="downloads"><a id="tray" href="onyx-tray.stl" download>Tray STL ↓</a><a id="lid" href="onyx-lid.stl" download>Lid STL ↓</a></div>
+    <div class="links"><a href="#wiring">View wiring ↓</a></div>
   </div>
 </section>
 <section id="wiring">
@@ -94,7 +100,7 @@ function showDiagram(button){
   document.getElementById('sheet').href=file+'?download=1';
   advice.textContent=board==='buffer'?'Pico 2 W · ST7789 display · Three DS18B20 probes':bridgeAdvice;
   if(selected){
-    document.querySelector('.back').href=board==='buffer'?'./':'?model='+board;
+    document.querySelector('.back').href='?model='+board;
     document.title=button.textContent+' wiring · OpenBoiler';
     history.replaceState(null,'','?wiring='+board);
   }

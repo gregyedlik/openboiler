@@ -50,7 +50,7 @@ The three DEFRO profiles use a K1Pv4 controller over TECH RS. The PelTec bridge 
 | Centrometal PelTec 24 | `peltec` | ESP32-C6 firmware, MQTT dashboard and a C frame codec with a host test |
 | Mareli Onyx Hydro 24 kW | `onyx` | ESP32-C6 firmware, MQTT dashboard and the Tiemme query list |
 
-The ESP32 bridges use private local settings. Remote administration and automatic firmware updates are excluded. The separate [Pico 2 W buffer tank monitor](firmware/buffer/) includes probe discovery, [wiring](https://openboiler.com/demo/hardware/?wiring=buffer), the ST7789 driver and firmware. [Try its screen](https://openboiler.com/#buffer) alongside the recorded heating cycle. This release has been tested with recorded data and compiled for the ESP32-C6. It has not been validated on physical boilers.
+The ESP32 bridges use private local settings. Remote administration and automatic firmware updates are excluded. The separate [Pico 2 W buffer tank monitor](firmware/buffer/) includes a [cable-tied enclosure](https://openboiler.com/demo/hardware/?model=buffer), probe discovery, [wiring](https://openboiler.com/demo/hardware/?wiring=buffer), the ST7789 driver and firmware. [Try its screen](https://openboiler.com/#buffer) alongside the recorded heating cycle. This release has been tested with recorded data and compiled for the ESP32-C6. It has not been validated on physical boilers.
 
 ## Connecting equipment
 

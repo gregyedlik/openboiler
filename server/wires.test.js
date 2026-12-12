@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Box3,Triangle,Vector3} from 'three';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
-import {routes,assemblyOffsets} from './public/hardware/wires.js';
+import {routes,assemblyOffsets,screwSeats} from './public/hardware/wires.js';
 
 const bridges={
   onyx:['GPIO 18','GPIO 19'],
@@ -75,4 +75,21 @@ test('both compact C6 boards use the same illustrative signal and power pads',()
     });
   }
   assert.deepEqual(pads('onyx',-16,3,4),pads('peltec',25.5,8.5,5.25));
+});
+
+test('bridge screw heads align with the 4.2 mm lid bores and clear the countersinks',()=>{
+  assert.deepEqual(Object.keys(screwSeats).sort(),Object.keys(bridges).sort());
+  for(const [id,[x,y,z]] of Object.entries(screwSeats)){
+    const file=new URL('./public/hardware/'+id+'-lid.stl',import.meta.url);
+    const geometry=new STLLoader().parse(Uint8Array.from(readFileSync(file)).buffer);
+    const vertices=geometry.rotateY(Math.PI).translate(...assemblyOffsets[id].lid).attributes.position;
+    const ring=[];
+    for(let i=0;i<vertices.count;i++){
+      const dx=vertices.getX(i)-x,dy=vertices.getY(i)-y;
+      if(Math.abs(Math.hypot(dx,dy)-2.1)<.01)ring.push(vertices.getZ(i));
+    }
+    assert.ok(ring.length>=18,id);
+    const depth=z-Math.max(...ring);
+    assert.ok(depth>1.45 && depth<1.7,id);
+  }
 });
