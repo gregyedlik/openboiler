@@ -46,7 +46,26 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   assert.match(home,/class="scale flue"/);
   assert.match(home,/class="scale water"/);
   assert.match(home,/id="tank-screen"/);
-  assert.ok(home.includes('href="/boilers/hardware/buffer.svg"'));
+  assert.ok(home.includes('href="/boilers/hardware/?wiring=buffer"'));
+  assert.ok(home.includes('href="/boilers/hardware/?wiring=defro"'));
+  assert.doesNotMatch(home,/<a [^>]*href="[^"]+\.svg/);
+  const viewer = await (await get('hardware/?wiring=buffer')).text();
+  assert.doesNotMatch(viewer,/<a (?![^>]*download)[^>]*href="[^"]+\.svg/);
+  for (const board of ['buffer','defro','onyx','peltec']) {
+    for (const suffix of board==='buffer' ? [''] : ['', '-mobile']) {
+      const file = board + suffix + '.svg';
+      const url = 'http://127.0.0.1:' + port + '/boilers/hardware/' + file;
+      const nav = await fetch(url,{headers:{Accept:'text/html'},redirect:'manual'});
+      assert.equal(nav.status,302);
+      assert.equal(nav.headers.get('location'),'/boilers/hardware/?wiring='+board);
+      assert.match(nav.headers.get('vary'),/Sec-Fetch-Dest/);
+      const image = await get('hardware/'+file);
+      assert.match(image.headers.get('content-type'),/^image\/svg/);
+      const download = await get('hardware/'+file+'?download=1');
+      assert.equal(download.headers.get('content-disposition'),'attachment; filename="'+file+'"');
+      assert.equal(await download.text(),await image.text());
+    }
+  }
   assert.ok(home.includes('openboiler/tree/main/firmware/buffer'));
   assert.equal((await get('hardware/buffer.svg')).status,200);
   const header = home.slice(home.indexOf('<header>'),home.indexOf('</header>'));

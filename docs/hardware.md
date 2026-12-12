@@ -10,15 +10,15 @@ The tray and lid meshes come from the original designs. The coloured circuit boa
 
 ## Buffer tank monitor
 
-The [monitor](../firmware/buffer/) uses a dedicated Pico 2 W, a portrait 170 × 320 ST7789 display and three DS18B20 probes on GP28. [Wiring diagram](../server/public/hardware/buffer.svg) · [Interactive screen](https://openboiler.com/#buffer)
+The [monitor](../firmware/buffer/) uses a dedicated Pico 2 W, a portrait 170 × 320 ST7789 display and three DS18B20 probes on GP28. [Wiring diagram](https://openboiler.com/demo/hardware/?wiring=buffer) · [Interactive screen](https://openboiler.com/#buffer)
 
 ## Enclosures
 
 | Design | Print plate | Separate parts | Wiring diagram |
 | --- | --- | --- | --- |
-| DEFRO Pico 2 W | [3MF](../server/public/hardware/defro.3mf) | [Tray](../server/public/hardware/defro-tray.stl) · [Lid](../server/public/hardware/defro-lid.stl) | [TECH RS](../server/public/hardware/defro.svg) |
-| Mareli Onyx, single screw | [3MF](../server/public/hardware/onyx.3mf) | [Tray](../server/public/hardware/onyx-tray.stl) · [Lid](../server/public/hardware/onyx-lid.stl) | [Tiemme RS-232](../server/public/hardware/onyx.svg) |
-| Centrometal PelTec 24 | [3MF](../server/public/hardware/peltec.3mf) | [Tray](../server/public/hardware/peltec-tray.stl) · [Lid](../server/public/hardware/peltec-lid.stl) | [RS-485](../server/public/hardware/peltec.svg) |
+| DEFRO Pico 2 W | [3MF](../server/public/hardware/defro.3mf) | [Tray](../server/public/hardware/defro-tray.stl) · [Lid](../server/public/hardware/defro-lid.stl) | [TECH RS](https://openboiler.com/demo/hardware/?wiring=defro) |
+| Mareli Onyx, single screw | [3MF](../server/public/hardware/onyx.3mf) | [Tray](../server/public/hardware/onyx-tray.stl) · [Lid](../server/public/hardware/onyx-lid.stl) | [Tiemme RS-232](https://openboiler.com/demo/hardware/?wiring=onyx) |
+| Centrometal PelTec 24 | [3MF](../server/public/hardware/peltec.3mf) | [Tray](../server/public/hardware/peltec-tray.stl) · [Lid](../server/public/hardware/peltec-lid.stl) | [RS-485](https://openboiler.com/demo/hardware/?wiring=peltec) |
 
 The three 3MF files contain geometry in millimetres. Select your own printer and material profile. The STL parts use the same print orientation. Check the first layer and the fit of each part before making a full set.
 

@@ -412,5 +412,3 @@ for(const btn of document.querySelectorAll('[data-board]'))btn.addEventListener(
 const requested=new URLSearchParams(location.search).get('model');
 try{init()}catch{fallback()}
 load(Object.hasOwn(models,requested)?requested:'onyx').catch(fallback);
-
-if(window.OpenBoiler?.demo) document.querySelector('.brand').href='/';

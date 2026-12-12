@@ -143,7 +143,7 @@ function selectBridge(option){
   getById('parts').textContent=parts;
   getById('supply').textContent=supply;
   getById('explore').href=option.href;
-  getById('wiring').href=option.href+'#wiring';
+  getById('wiring').href=dashboard+'hardware/?wiring='+id;
   getById('firmware').href='https://github.com/gregyedlik/openboiler/tree/main/firmware/'+folder;
   getById('firmware').textContent=label+' ↗';
   for(const link of document.querySelectorAll('[data-file]'))

@@ -54,6 +54,9 @@ p{margin:0 0 24px;color:var(--muted);max-width:42ch}
 .tabs{background:var(--paper);border-radius:11px;padding:4px}
 .diagram{margin:22px 0 14px;overflow:auto;border:1px solid var(--line);border-radius:16px}
 .diagram img{width:100%;min-width:760px;display:block}
+.actions{display:flex;align-items:center;gap:20px;white-space:nowrap}
+#scaleDiagram{font-weight:600;background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 15px}
+#scaleDiagram:hover{background:var(--line)}
 .legend a{white-space:nowrap;color:var(--accent);font-weight:600}
 footer{padding:26px 0;border-top:1px solid var(--line)}
 @media(max-width:820px){
@@ -73,7 +76,14 @@ h1{font-size:38px}h2{font-size:28px}
 .models{width:min(100%,320px);margin-bottom:26px}
 .models button{flex:1;padding-inline:8px}
 .parts button[aria-pressed=true]{color:#a1162f}
-.diagram img{cursor:zoom-in}
+.wiring-only .assembly{display:none}
+.wiring-only #wiring{border:0}
+.wiring-only main{max-width:1040px}
+#zoom{display:block;width:100%;padding:0;background:white;cursor:zoom-in}
+#zoom:focus-visible{outline-offset:-4px}
+#zoom[aria-pressed=true]{width:max(155%,960px);cursor:zoom-out}
+#zoom[aria-pressed=true] img{max-width:none}
+.diagram:has([aria-pressed=true]){max-height:75vh}
 @media(max-width:820px){
   .assembly{position:relative;padding-top:64px}
   .models{position:absolute;top:0;left:50%;transform:translateX(-50%)}

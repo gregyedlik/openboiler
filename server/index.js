@@ -374,6 +374,20 @@ async function main() {
       app.get('/welcome/' + file, (req, res) => res.sendFile(path.join(dir, file)));
     }
   }
+  // Old bookmarks should open the viewer. Keep image embeds and file downloads separate.
+  for (const board of ['onyx','defro','peltec','buffer']) {
+    for (const suffix of board==='buffer' ? [''] : ['', '-mobile']) {
+      const file = board + suffix + '.svg';
+      app.get(BASE_PATH + '/hardware/' + file, (req, res, next) => {
+        if (req.query.download === '1') return res.download(path.join(__dirname, 'public', 'hardware', file));
+        res.vary('Sec-Fetch-Dest').vary('Accept');
+        const dest = req.get('Sec-Fetch-Dest');
+        if (dest === 'document' || (!dest && req.get('Accept')?.includes('text/html')))
+          return res.redirect(BASE_PATH + '/hardware/?wiring=' + board);
+        next();
+      });
+    }
+  }
   app.use(BASE_PATH, express.static(path.join(__dirname, "public")));
 
   app.get(BASE_PATH, (req, res) => {
