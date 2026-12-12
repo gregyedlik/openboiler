@@ -1,0 +1,16 @@
+**
+!server/
+server/**
+!server/package.json
+!server/package-lock.json
+!server/*.js
+server/*.test.js
+!server/public/
+!server/public/**
+server/node_modules/
+server/.env*
+server/data/
+server/**/*.db*
+
+!server/landing/
+!server/landing/**

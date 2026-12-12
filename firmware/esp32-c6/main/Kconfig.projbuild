@@ -1,0 +1,36 @@
+menu "OpenBoiler boiler bridge"
+    choice CM_ROLE
+        prompt "Boiler"
+        default CM_ROLE_PELTEC
+        config CM_ROLE_PELTEC
+            bool "PelTec 24: RS-485 monitor"
+        config CM_ROLE_ONYX
+            bool "Mareli Onyx Hydro: Tiemme RS232, read-only queries"
+    endchoice
+    config CM_UART_RX
+        int "ESP32-C6 GPIO wired to the receiver output (the pad marked RXD on the PelTec box's XY-017 module)"
+        default 19 if CM_ROLE_PELTEC
+        default 18
+        range 0 30
+    config CM_UART_TX
+        int "ESP32-C6 GPIO wired to the converter's TTL input (the pad marked TXD on the XY-017 module)"
+        default 18 if CM_ROLE_PELTEC
+        default 19
+        range 0 30
+    config CM_UART_DE
+        int "ESP32-C6 GPIO wired to the RS-485 transceiver's driver enable, -1 for an automatic module"
+        depends on CM_ROLE_PELTEC
+        default -1
+        range -1 30
+    choice OB_PELTEC_MODE
+        prompt "PelTec communication"
+        depends on CM_ROLE_PELTEC
+        default OB_PELTEC_LISTEN
+        config OB_PELTEC_LISTEN
+            bool "Listen only"
+        config OB_PELTEC_REPLY
+            bool "Acknowledge and reply to polls"
+        config OB_PELTEC_REQUEST
+            bool "Reply and request readings and counters"
+    endchoice
+endmenu

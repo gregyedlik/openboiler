@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="646" viewBox="0 0 370 646" font-family="Helvetica,Arial,sans-serif">
+<title>Mareli Onyx Hydro wiring</title>
+<rect width="370" height="646" fill="white"/>
+<text x="16" y="31" text-anchor="start" font-size="18" font-weight="700" fill="#202326">Mareli Onyx Hydro</text>
+<text x="16" y="53" text-anchor="start" font-size="13" font-weight="550" fill="#545b61">RS-232   /   9,600 baud   /   8N1</text>
+<rect x="10" y="75" width="350" height="170" rx="8" fill="#f3f5f4"/>
+<text x="20" y="101" text-anchor="start" font-size="14" font-weight="700" fill="#202326">MB250 · 6P6C</text>
+<text x="350" y="101" text-anchor="end" font-size="14" font-weight="700" fill="#202326">HW-044</text>
+<text x="20" y="127" text-anchor="start" font-size="13.5" font-weight="550" fill="#166eb6">4   White-blue · TX</text>
+<text x="350" y="127" text-anchor="end" font-size="13.5" font-weight="550" fill="#166eb6">DE-9  3</text>
+<path d="M170 122h70" stroke="#166eb6" stroke-width="2" />
+<path d="M200 117l10 5 -10 5Z" fill="#166eb6"/>
+<text x="20" y="159" text-anchor="start" font-size="13.5" font-weight="550" fill="#a74e0e">3   Blue · RX</text>
+<text x="350" y="159" text-anchor="end" font-size="13.5" font-weight="550" fill="#a74e0e">DE-9  2</text>
+<path d="M170 154h70" stroke="#a74e0e" stroke-width="2" />
+<path d="M210 149l-10 5 10 5Z" fill="#a74e0e"/>
+<text x="20" y="191" text-anchor="start" font-size="13.5" font-weight="550" fill="#394451">2   White-green</text>
+<text x="350" y="191" text-anchor="end" font-size="13.5" font-weight="550" fill="#394451">DE-9  5</text>
+<path d="M170 186h70" stroke="#394451" stroke-width="2" />
+<text x="20" y="223" text-anchor="start" font-size="13.5" font-weight="550" fill="#b71939">5   +5 V · unused</text>
+<text x="350" y="223" text-anchor="end" font-size="13.5" font-weight="550" fill="#b71939"></text>
+<text x="350" y="223" text-anchor="end" font-size="13.5" font-weight="550" fill="#565f68">Isolate</text>
+<rect x="10" y="258" width="350" height="170" rx="8" fill="#f3f5f4"/>
+<text x="20" y="284" text-anchor="start" font-size="14" font-weight="700" fill="#202326">HW-044</text>
+<text x="350" y="284" text-anchor="end" font-size="14" font-weight="700" fill="#202326">ESP32-C6</text>
+<text x="20" y="310" text-anchor="start" font-size="13.5" font-weight="550" fill="#166eb6">RXD</text>
+<text x="350" y="310" text-anchor="end" font-size="13.5" font-weight="550" fill="#166eb6">GPIO 18 · RX</text>
+<path d="M170 305h70" stroke="#166eb6" stroke-width="2" />
+<path d="M200 300l10 5 -10 5Z" fill="#166eb6"/>
+<text x="20" y="342" text-anchor="start" font-size="13.5" font-weight="550" fill="#a74e0e">TXD</text>
+<text x="350" y="342" text-anchor="end" font-size="13.5" font-weight="550" fill="#a74e0e">GPIO 19 · TX</text>
+<path d="M170 337h70" stroke="#a74e0e" stroke-width="2" />
+<path d="M210 332l-10 5 10 5Z" fill="#a74e0e"/>
+<text x="20" y="374" text-anchor="start" font-size="13.5" font-weight="550" fill="#394451">GND</text>
+<text x="350" y="374" text-anchor="end" font-size="13.5" font-weight="550" fill="#394451">GND</text>
+<path d="M170 369h70" stroke="#394451" stroke-width="2" />
+<text x="20" y="406" text-anchor="start" font-size="13.5" font-weight="550" fill="#b71939">VCC</text>
+<text x="350" y="406" text-anchor="end" font-size="13.5" font-weight="550" fill="#b71939">3V3</text>
+<path d="M170 401h70" stroke="#b71939" stroke-width="2" />
+<text x="16" y="455" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">The tested HW-044 uses the pad labels above.</text>
+<text x="16" y="474" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Check signal direction on other modules.</text>
+<text x="16" y="502" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Power the C6 separately by USB. Leave contacts 1,</text>
+<text x="16" y="521" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">5 and 6 disconnected.</text>
+<text x="16" y="549" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">6P6C plug, contacts up and latch down. Pins 1–6</text>
+<text x="16" y="568" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">run left to right on the reference cable.</text>
+</svg>

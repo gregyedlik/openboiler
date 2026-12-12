@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f5f5">
+<title>Stats — OpenBoiler</title>
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --accent: #c8102e;
+    --text: #1a1a1a;
+    --dim: #888;
+    --border: rgba(0,0,0,0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.2rem;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1.2rem);
+  }
+
+  .header { text-align: center; margin-bottom: 0.6rem; }
+  .header h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    text-decoration: none;
+    padding: 0.45rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 0.6rem;
+    transition: opacity 0.15s;
+  }
+  .back-btn:hover { opacity: 0.85; }
+
+  /* Boiler selector tabs */
+  .boiler-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .boiler-tab {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--dim);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.4rem 0.9rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .boiler-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .boiler-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Time range buttons */
+  .range-bar {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .range-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--dim);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.7rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .range-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .range-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Toggle chips */
+  .toggles {
+    display: flex;
+    gap: 0.35rem;
+    margin-bottom: 0.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .toggle-chip {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    opacity: 0.5;
+    user-select: none;
+  }
+  .toggle-chip.active {
+    opacity: 1;
+    border-color: currentColor;
+  }
+
+  /* Crosshair legend */
+  .chart-wrap { position: relative; }
+  .chart-legend {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2;
+    pointer-events: none;
+    font-size: 0.7rem;
+    line-height: 1.6;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .chart-legend.show { opacity: 1; }
+  .chart-legend span {
+    display: inline-block;
+    margin-right: 0.6rem;
+    white-space: nowrap;
+  }
+
+  /* Chart container */
+  .chart-wrap {
+    width: 100%;
+    max-width: 1400px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.6rem;
+    overflow: hidden;
+  }
+  #chart {
+    width: 100%;
+    height: 350px;
+  }
+  @media (max-width: 699px) {
+    body { padding-left: 0; padding-right: 0; }
+    .chart-wrap { border-radius: 0; border-left: none; border-right: none; padding: 0.3rem 0; }
+  }
+  @media (min-width: 700px) {
+    #chart { height: 600px; }
+  }
+
+  .loading {
+    text-align: center;
+    color: var(--dim);
+    font-size: 0.8rem;
+    padding: 2rem 0;
+  }
+</style>
+<script src="site.js"></script>
+<script defer src="mode.js"></script>
+</head>
+<body>
+
+<a class="back-btn" href="./">⬅️ Dashboard</a>
+<a class="back-btn" href="alarms.html">Alarms & notifications</a>
+
+<div class="boiler-tabs" id="boiler-tabs"></div>
+
+<div class="range-bar" id="range-bar">
+  <button class="range-btn" data-hours="6">6h</button>
+  <button class="range-btn active" data-hours="24">24h</button>
+  <button class="range-btn" data-hours="168">7d</button>
+</div>
+
+<div class="toggles" id="toggles"></div>
+
+<div class="chart-wrap">
+  <div class="chart-legend" id="chart-legend"></div>
+  <div id="chart"></div>
+  <div class="loading" id="loading">Loading data&hellip;</div>
+</div>
+
+<script src="time.js"></script>
+<script src="vendor/charts.js"></script>
+<script>
+(function () {
+  // =========================================================================
+  // BOILER CONFIG — must match index.html BOILERS
+  // =========================================================================
+  // A flag datapoint carries one flag per decimal digit, counted from the right.
+  function flagOn(value, digit, onWhen) {
+    var s = String(value);
+    if (!/^\d+$/.test(s)) return false;
+    return (digit <= s.length ? s.charAt(s.length - digit) : "0") === onWhen;
+  }
+
+  var BOILERS = [
+    {
+      id: "agro",
+      name: "Agro",
+      sub: "Defro Agro 35 kW",
+      prefix: "defro/agro",
+      params: [
+        { key: "157d", label: "Boiler",        emoji: "\uD83D\uDD25", color: "#c8102e", scale: "right", min: 5, max: 100, on: true, z: 5 },
+        { key: "15b7", label: "Flue gas",       emoji: "\uD83C\uDFED", color: "#e88c30", scale: "left",  min: 5, max: 500, on: true, z: 4 },
+        { key: "_buffer_level_pct", label: "Buffer level", emoji: "\uD83D\uDEE2\uFE0F", color: "#0b7285", scale: "right", min: 0, max: 100, on: true, z: 3, derived: "bufferLevel" },
+        { key: "1589", label: "Pump",           emoji: "\uD83C\uDF00", color: "#34a853", isPump: true, on: true, z: 1 },
+        { key: "1614", label: "Valve temp",     emoji: "\uD83C\uDF21\uFE0F", color: "#6a4fc8", scale: "right", z: 2 },
+        { key: "15ac", label: "Valve opening",  emoji: "\uD83D\uDD04", color: "#2196f3", scale: "right", z: 2.5 },
+      ],
+    },
+    {
+      id: "sigma",
+      name: "Sigma",
+      sub: "Defro Sigma 24 kW",
+      prefix: "defro/sigma",
+      params: [
+        { key: "157d", label: "Boiler",        emoji: "\uD83D\uDD25", color: "#c8102e", scale: "right", min: 5, max: 100, on: true, z: 5 },
+        { key: "15b7", label: "Flue gas",      emoji: "\uD83C\uDFED", color: "#e88c30", scale: "left",  min: 5, max: 500, on: true, z: 4 },
+        { key: "1589", label: "Pump",           emoji: "\uD83C\uDF00", color: "#34a853", isPump: true, on: true, z: 1 },
+        { key: "1614", label: "Valve temp",     emoji: "\uD83C\uDF21\uFE0F", color: "#6a4fc8", scale: "right", z: 2 },
+        { key: "15ac", label: "Valve opening",  emoji: "\uD83D\uDD04", color: "#2196f3", scale: "right", z: 3 },
+      ],
+    },
+    {
+      id: "duo-uni",
+      name: "Duo Uni",
+      sub: "Defro Duo Uni 50 kW",
+      prefix: "defro/duo-uni",
+      params: [
+        { key: "157d", label: "Boiler",   emoji: "\uD83D\uDD25", color: "#c8102e", scale: "right", min: 0, max: 110, on: true, z: 5 },
+        { key: "15b7", label: "Flue gas",  emoji: "\uD83C\uDFED", color: "#e88c30", scale: "left",  min: 0, max: 500, on: true, z: 4 },
+        { key: "1589", label: "Pump",      emoji: "\uD83C\uDF00", color: "#34a853", isPump: true, on: true, z: 1 },
+      ],
+    },
+    {
+      id: "onyx",
+      name: "Onyx",
+      sub: "Mareli Onyx Hydro 24 kW",
+      prefix: "defro/onyx",
+      // The fan reports its speed in rpm; its band shows when it is turning.
+      params: [
+        { key: "_30017", label: "Boiler",   emoji: "\uD83D\uDD25", color: "#c8102e", scale: "right", min: 5, max: 100, on: true, z: 5 },
+        { key: "_30005", label: "Flue gas", emoji: "\uD83C\uDFED", color: "#e88c30", scale: "left",  min: 5, max: 300, on: true, z: 4 },
+        // Flag datapoints, one flag per digit from the right: the pump is the 5th digit of
+        // the output flags on this stove, the thermostat contact the 3rd of the input flags (0 = demand).
+        { key: "_40016", label: "Pump",     emoji: "\uD83C\uDF00", color: "#34a853", isPump: true, digit: 5, onWhen: "1", on: true, z: 1 },
+        { key: "_40007", label: "Heat demand", emoji: "\u2668\uFE0F", color: "#9c27b0", isPump: true, digit: 3, onWhen: "0", on: true, z: 0.75 },
+        { key: "_30025", label: "Fan",      emoji: "\uD83D\uDCA8", color: "#2196f3", isPump: true, onWhenPositive: true, on: true, z: 0.5 },
+      ],
+    },
+    {
+      id: "peltec",
+      name: "PelTec",
+      sub: "Centrometal PelTec 24 kW",
+      prefix: "defro/peltec",
+      // No tab until its bridge has sent a first reading.
+      quietUntilSeen: OpenBoiler.profiles.length > 1,
+      // The controller's own names, lowered; the pump reports 1 or 0.
+      params: [
+        { key: "_b_tk1",   label: "Boiler",   emoji: "\uD83D\uDD25", color: "#c8102e", scale: "right", min: 5, max: 100, on: true, z: 5 },
+        { key: "_b_tdpl1", label: "Flue gas", emoji: "\uD83C\uDFED", color: "#e88c30", scale: "left",  min: 5, max: 300, on: true, z: 4 },
+        { key: "_b_tpov1", label: "Return",   emoji: "\u21A9\uFE0F", color: "#607d8b", scale: "right", min: 5, max: 100, on: true, z: 3 },
+        { key: "_b_p1",    label: "Pump",     emoji: "\uD83C\uDF00", color: "#34a853", isPump: true, on: true, z: 1 },
+        { key: "_b_fan",   label: "Fan",      emoji: "\uD83D\uDCA8", color: "#2196f3", isPump: true, onWhenPositive: true, on: true, z: 0.5 },
+      ],
+    },
+  ];
+  BOILERS = BOILERS.filter(b => OpenBoiler.profiles.includes(b.id));
+
+  var BUFFER_TEMP_PREFIX = "defro/agro-buffer";
+  var BUFFER_TEMP_TOP_TOPIC = BUFFER_TEMP_PREFIX + "/_buffer_top";
+  var BUFFER_TEMP_MID_TOPIC = BUFFER_TEMP_PREFIX + "/_buffer_mid";
+  var BUFFER_TEMP_BOTTOM_TOPIC = BUFFER_TEMP_PREFIX + "/_buffer_bottom";
+  var BUFFER_USEFUL_TEMP_MIN = 33;
+  var BUFFER_USEFUL_TEMP_MAX = 71;
+  var BUFFER_SENSOR_HEIGHTS = {
+    bottom: 0.25,
+    mid: 0.50,
+    top: 0.75,
+  };
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function usefulBufferFraction(tempC) {
+    return clamp(
+      (tempC - BUFFER_USEFUL_TEMP_MIN) / (BUFFER_USEFUL_TEMP_MAX - BUFFER_USEFUL_TEMP_MIN),
+      0,
+      1
+    );
+  }
+
+  // Model the tank as piecewise-linear between the three probes, with the
+  // top and bottom quarters extending flat to the ends of the tank.
+  function bufferLevelPercent(topTemp, midTemp, bottomTemp) {
+    var nodes = [
+      { h: 0.0, value: usefulBufferFraction(bottomTemp) },
+      { h: BUFFER_SENSOR_HEIGHTS.bottom, value: usefulBufferFraction(bottomTemp) },
+      { h: BUFFER_SENSOR_HEIGHTS.mid, value: usefulBufferFraction(midTemp) },
+      { h: BUFFER_SENSOR_HEIGHTS.top, value: usefulBufferFraction(topTemp) },
+      { h: 1.0, value: usefulBufferFraction(topTemp) },
+    ];
+
+    var area = 0;
+    for (var i = 1; i < nodes.length; i++) {
+      var prev = nodes[i - 1];
+      var next = nodes[i];
+      area += ((prev.value + next.value) / 2) * (next.h - prev.h);
+    }
+
+    return area * 100;
+  }
+
+  function parseNumericSeries(rawSeries) {
+    var points = [];
+    (rawSeries || []).forEach(function (entry) {
+      var value = parseFloat(entry.value);
+      if (isNaN(value)) return;
+      points.push({ time: entry.time, value: value });
+    });
+    points.sort(function (a, b) { return a.time - b.time; });
+    return points;
+  }
+
+  function buildDerivedBufferLevelSeries(bufferSeries) {
+    var topPoints = parseNumericSeries(bufferSeries[BUFFER_TEMP_TOP_TOPIC]);
+    var midPoints = parseNumericSeries(bufferSeries[BUFFER_TEMP_MID_TOPIC]);
+    var bottomPoints = parseNumericSeries(bufferSeries[BUFFER_TEMP_BOTTOM_TOPIC]);
+
+    if (!topPoints.length || !midPoints.length || !bottomPoints.length) {
+      return [];
+    }
+
+    var times = [];
+    [topPoints, midPoints, bottomPoints].forEach(function (points) {
+      points.forEach(function (point) {
+        times.push(point.time);
+      });
+    });
+    times.sort(function (a, b) { return a - b; });
+
+    var result = [];
+    var topIdx = 0;
+    var midIdx = 0;
+    var bottomIdx = 0;
+    var topValue = null;
+    var midValue = null;
+    var bottomValue = null;
+    var lastTime = null;
+
+    for (var i = 0; i < times.length; i++) {
+      var time = times[i];
+      if (time === lastTime) continue;
+
+      while (topIdx < topPoints.length && topPoints[topIdx].time <= time) {
+        topValue = topPoints[topIdx].value;
+        topIdx++;
+      }
+      while (midIdx < midPoints.length && midPoints[midIdx].time <= time) {
+        midValue = midPoints[midIdx].value;
+        midIdx++;
+      }
+      while (bottomIdx < bottomPoints.length && bottomPoints[bottomIdx].time <= time) {
+        bottomValue = bottomPoints[bottomIdx].value;
+        bottomIdx++;
+      }
+
+      if (topValue === null || midValue === null || bottomValue === null) {
+        lastTime = time;
+        continue;
+      }
+
+      result.push({
+        time: time,
+        value: Math.round(bufferLevelPercent(topValue, midValue, bottomValue) * 10) / 10,
+      });
+      lastTime = time;
+    }
+
+    return result;
+  }
+
+  // =========================================================================
+  // State
+  // =========================================================================
+  var currentBoilerIdx = 0;
+  var currentHours = 24;
+  var historyRequest = 0;
+  var chartObj = null;
+  var seriesMap = {};
+  var dataMap = {};   // key -> sorted points array for crosshair lookup
+  var activeParams = {};
+  var resizeObserver = null;
+
+  var togglesEl = document.getElementById("toggles");
+  var tabsEl = document.getElementById("boiler-tabs");
+
+  // =========================================================================
+  // Build boiler tabs
+  // =========================================================================
+  BOILERS.forEach(function (b, idx) {
+    var tab = document.createElement("button");
+    tab.className = "boiler-tab" + (idx === 0 ? " active" : "");
+    tab.textContent = b.name;
+    tab.addEventListener("click", function () {
+      if (idx === currentBoilerIdx) return;
+      currentBoilerIdx = idx;
+      tabsEl.querySelectorAll(".boiler-tab").forEach(function (t, i) {
+        t.classList.toggle("active", i === idx);
+      });
+      rebuildForBoiler();
+    });
+    if (b.quietUntilSeen) {
+      tab.hidden = true;
+      fetch(location.pathname.replace(/\/[^\/]*$/, "") + "/api/latest")
+        .then(function (r) { return r.json(); })
+        .then(function (data) { tab.hidden = !(data.boilerActivity && data.boilerActivity[b.id] > 0); })
+        .catch(function () {});
+    }
+    tabsEl.appendChild(tab);
+  });
+
+  // =========================================================================
+  // Range buttons
+  // =========================================================================
+  var rangeBar = document.getElementById("range-bar");
+  rangeBar.addEventListener("click", function (e) {
+    var btn = e.target.closest(".range-btn");
+    if (!btn) return;
+    rangeBar.querySelectorAll(".range-btn").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    currentHours = parseInt(btn.dataset.hours, 10);
+    fetchAndRender();
+  });
+
+  // =========================================================================
+  // Rebuild chart + toggles for selected boiler
+  // =========================================================================
+  function rebuildForBoiler() {
+    var boiler = BOILERS[currentBoilerIdx];
+
+    // Reset toggle state
+    activeParams = {};
+    boiler.params.forEach(function (p) { activeParams[p.key] = !!p.on; });
+
+    // Rebuild toggle chips
+    togglesEl.innerHTML = "";
+    boiler.params.forEach(function (p) {
+      var chip = document.createElement("button");
+      chip.className = "toggle-chip" + (activeParams[p.key] ? " active" : "");
+      chip.style.color = p.color;
+      chip.style.borderColor = activeParams[p.key] ? p.color : "";
+      chip.textContent = p.emoji + " " + p.label;
+      chip.addEventListener("click", function () {
+        activeParams[p.key] = !activeParams[p.key];
+        chip.classList.toggle("active", activeParams[p.key]);
+        chip.style.borderColor = activeParams[p.key] ? p.color : "";
+        if (seriesMap[p.key]) {
+          seriesMap[p.key].applyOptions({ visible: activeParams[p.key] });
+        }
+      });
+      togglesEl.appendChild(chip);
+    });
+
+    // Rebuild chart
+    createChart();
+    fetchAndRender();
+  }
+
+  // =========================================================================
+  // Create chart
+  // =========================================================================
+  function createChart() {
+    var container = document.getElementById("chart");
+    container.innerHTML = "";
+    seriesMap = {};
+
+    if (resizeObserver) resizeObserver.disconnect();
+
+    var chartHeight = container.clientHeight || 350;
+    var narrow = window.innerWidth < 700;
+
+    chartObj = LightweightCharts.createChart(container, {
+      width: container.clientWidth,
+      height: chartHeight,
+      layout: {
+        background: { type: "solid", color: "#ffffff" },
+        textColor: "#888",
+        fontSize: 11,
+      },
+      grid: {
+        vertLines: { color: "rgba(0,0,0,0.04)" },
+        horzLines: { color: "rgba(0,0,0,0.04)" },
+      },
+      rightPriceScale: {
+        visible: !narrow,
+        borderColor: "rgba(0,0,0,0.08)",
+        scaleMargins: { top: 0.08, bottom: 0.08 },
+      },
+      leftPriceScale: {
+        visible: !narrow,
+        borderColor: "rgba(0,0,0,0.08)",
+        scaleMargins: { top: 0.08, bottom: 0.08 },
+      },
+      localization: { locale: "en-GB", timeFormatter: BoilerTime.chartLabel },
+      timeScale: {
+        borderColor: "rgba(0,0,0,0.08)",
+        timeVisible: true,
+        secondsVisible: false,
+        fixLeftEdge: true,
+        fixRightEdge: true,
+        tickMarkFormatter: function (time) {
+          return currentHours > 24 ? BoilerTime.chartDay(time) : BoilerTime.chartTime(time);
+        },
+      },
+      crosshair: {
+        mode: LightweightCharts.CrosshairMode.Normal,
+      },
+      handleScroll: { vertTouchDrag: false },
+    });
+
+    var boiler = BOILERS[currentBoilerIdx];
+    // Sort by z so lower-z series are added first (rendered behind)
+    var sorted = boiler.params.slice().sort(function (a, b) { return (a.z || 0) - (b.z || 0); });
+    sorted.forEach(function (p) {
+      if (p.isPump) {
+        // Filled step area on its own 0–1 axis
+        // Each band is tinted with its own colour, so two bands stay distinguishable.
+        var tint = (function (hex) {
+          var n = parseInt(hex.slice(1), 16);
+          return function (alpha) { return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")"; };
+        })(p.color || "#34a853");
+        seriesMap[p.key] = chartObj.addAreaSeries({
+          lineColor: tint(0.25),
+          topColor: tint(0.08),
+          bottomColor: tint(0.02),
+          lineWidth: 1,
+          visible: activeParams[p.key],
+          title: p.emoji + " " + p.label,
+          priceScaleId: "pump",
+          lastValueVisible: true,
+          priceLineVisible: false,
+          lineType: LightweightCharts.LineType.WithSteps,
+          priceFormat: { type: "custom", formatter: function (v) { return v >= 1 ? "ON" : "OFF"; } },
+          autoscaleInfoProvider: function () { return { priceRange: { minValue: 0, maxValue: 1 } }; },
+        });
+        chartObj.priceScale("pump").applyOptions({
+          scaleMargins: { top: 0.08, bottom: 0.08 },
+          visible: !narrow,
+        });
+      } else {
+        var lineOpts = {
+          color: p.color,
+          lineWidth: p.lineWidth || 2,
+          visible: activeParams[p.key],
+          title: p.emoji + " " + p.label,
+          priceScaleId: p.scale || "right",
+          lastValueVisible: true,
+          priceLineVisible: false,
+        };
+        if (p.min !== undefined && p.max !== undefined) {
+          lineOpts.autoscaleInfoProvider = (function (mn, mx) {
+            return function () { return { priceRange: { minValue: mn, maxValue: mx } }; };
+          })(p.min, p.max);
+        }
+        seriesMap[p.key] = chartObj.addLineSeries(lineOpts);
+      }
+    });
+
+    resizeObserver = new ResizeObserver(function () {
+      chartObj.applyOptions({ width: container.clientWidth });
+    });
+    resizeObserver.observe(container);
+
+    // Crosshair legend — show closest values on hover/touch
+    var legendEl = document.getElementById("chart-legend");
+
+    // Binary search: find index of closest point by time
+    function closestIdx(arr, t) {
+      if (!arr.length) return -1;
+      var lo = 0, hi = arr.length - 1;
+      while (lo < hi) {
+        var mid = (lo + hi) >> 1;
+        if (arr[mid].time < t) lo = mid + 1; else hi = mid;
+      }
+      // lo is first element >= t; check if lo-1 is closer
+      if (lo > 0 && Math.abs(arr[lo - 1].time - t) <= Math.abs(arr[lo].time - t)) lo--;
+      return lo;
+    }
+
+    chartObj.subscribeCrosshairMove(function (param) {
+      if (!param.time) {
+        legendEl.classList.remove("show");
+        return;
+      }
+      var t = param.time;
+      var parts = [];
+      boiler.params.forEach(function (p) {
+        if (p.isPump) return;
+        if (!activeParams[p.key]) return;
+        var pts = dataMap[p.key];
+        if (!pts || !pts.length) return;
+        var idx = closestIdx(pts, t);
+        if (idx < 0) return;
+        var v = pts[idx].value;
+        if (typeof v === "number") v = v.toFixed(1);
+        parts.push('<span style="color:' + p.color + '">' + p.emoji + ' ' + v + '</span>');
+      });
+      if (parts.length) {
+        legendEl.innerHTML = parts.join("");
+        legendEl.classList.add("show");
+      } else {
+        legendEl.classList.remove("show");
+      }
+    });
+  }
+
+  // =========================================================================
+  // Fetch data & render
+  // =========================================================================
+  function fetchAndRender() {
+    var requestId = ++historyRequest;
+    var loadingEl = document.getElementById("loading");
+    loadingEl.style.display = "block";
+    loadingEl.textContent = "Loading data\u2026";
+
+    var boiler = BOILERS[currentBoilerIdx];
+    var apiUrl = "api/readings?hours=" + currentHours + "&boiler=" + boiler.id + "&topics=" + boiler.params.filter(function (p) { return !p.derived; }).map(function (p) { return p.key; }).join(",");
+    var needsBufferLevel = boiler.params.some(function (p) { return p.derived === "bufferLevel"; });
+    var bufferApiUrl = "api/readings?hours=" + currentHours + "&boiler=agro-buffer&topics=_buffer_top,_buffer_mid,_buffer_bottom";
+
+    Promise.all([
+      fetch(apiUrl).then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "History unavailable"); return data; }); }),
+      needsBufferLevel
+        ? fetch(bufferApiUrl)
+            .then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "History unavailable"); return data; }); })
+            .catch(function (err) {
+              console.warn("[buffer level] failed to load agro-buffer history:", err);
+              return { series: {} };
+            })
+        : Promise.resolve({ series: {} }),
+    ])
+      .then(function (responses) {
+        if (requestId !== historyRequest) return;
+        var data = responses[0];
+        var bufferData = responses[1];
+        loadingEl.style.display = "none";
+
+        boiler.params.forEach(function (p) {
+          var raw;
+          if (p.derived === "bufferLevel") {
+            raw = buildDerivedBufferLevelSeries(bufferData.series || {});
+          } else {
+            var topic = boiler.prefix + "/" + p.key;
+            raw = data.series[topic] || [];
+          }
+          var points = raw.map(function (d) {
+            var t = d.time;
+            if (p.isPump) {
+              var isOn = p.digit ? flagOn(d.value, p.digit, p.onWhen)
+                : (d.value === "ON" || d.value === "1") || (p.onWhenPositive && parseFloat(d.value) > 0);
+              return { time: t, value: isOn ? 1 : 0 };
+            }
+            var v = parseFloat(d.value);
+            return { time: t, value: isNaN(v) ? 0 : v };
+          });
+
+          // Detect gaps and fill them with whitespace points so the time
+          // axis stretches proportionally and the line visibly breaks.
+          if (points.length > 2) {
+            var intervals = [];
+            for (var j = 1; j < points.length; j++) intervals.push(points[j].time - points[j - 1].time);
+            intervals.sort(function (a, b) { return a - b; });
+            var median = intervals[Math.floor(intervals.length / 2)];
+            var gapThreshold = median * 3;
+            var withGaps = [points[0]];
+            for (var j = 1; j < points.length; j++) {
+              var gap = points[j].time - points[j - 1].time;
+              if (gap > gapThreshold && median > 0) {
+                // Fill the entire gap with whitespace points at regular intervals
+                for (var t = points[j - 1].time + median; t < points[j].time; t += Math.max(median, Math.ceil(currentHours * 3600 / 2000))) {
+                  withGaps.push({ time: t });
+                }
+              }
+              withGaps.push(points[j]);
+            }
+            points = withGaps;
+          }
+
+          // Store only real data points (with values) for crosshair lookup
+          dataMap[p.key] = points.filter(function (pt) { return pt.value !== undefined; });
+          seriesMap[p.key].setData(points);
+        });
+
+        // Set the visible range to exactly the selected time window so all
+        // data is visible without needing to scroll.
+        var nowUtc = Math.floor(Date.now() / 1000);
+        var fromUtc = nowUtc - currentHours * 3600;
+        chartObj.timeScale().setVisibleRange({ from: fromUtc, to: nowUtc });
+      })
+      .catch(function (err) {
+        if (requestId !== historyRequest) return;
+        loadingEl.style.display = "block";
+        loadingEl.textContent = err.message || "Error loading data";
+        console.error(err);
+      });
+  }
+
+  // =========================================================================
+  // Init
+  // =========================================================================
+  rebuildForBoiler();
+})();
+</script>
+<footer style="text-align:center;font:12px/1.6 system-ui;color:#555;margin:12px">Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a> © 2025 TradingView, Inc.</footer>
+</body>
+</html>

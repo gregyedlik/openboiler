@@ -1,0 +1,33 @@
+{
+  "name": "openboiler",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Self-hosted boiler monitoring with MQTT and SQLite",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "demo": "node index.js --demo",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "aedes": "^1.0.2",
+    "dotenv": "^16.0.0",
+    "express": "^4.21.0",
+    "lightweight-charts": "4.2.3",
+    "mqtt": "5.17.0",
+    "three": "0.180.0",
+    "web-push": "3.6.7",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=22.23.2"
+  },
+  "overrides": {
+    "qs": "6.16.0"
+  },
+  "devDependencies": {
+    "mqtt-packet": "9.0.2"
+  },
+  "private": true,
+  "license": "MIT"
+}

@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="OpenBoiler">
+<meta name="theme-color" content="#f5f5f5">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>OpenBoiler</title>
+<link rel="stylesheet" href="alarms.css">
+<link rel="stylesheet" href="boiler-rows.css">
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --accent: #c8102e;
+    --text: #1a1a1a;
+    --dim: #888;
+    --ok: #34a853;
+    --off: #ccc;
+    --border: rgba(0,0,0,0.06);
+    --gap: 0.75rem;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  /*
+   * The canvas uses the dimensions supplied in the URL (or the real viewport
+   * when they are omitted). JavaScript scales the complete, single-row
+   * dashboard to make the best use of that canvas without wrapping panels.
+   */
+  .screen-frame {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .screen-canvas {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    background: var(--bg);
+    transform-origin: center center;
+  }
+  .dashboard-content {
+    position: absolute;
+    left: 50%;
+    width: max-content;
+    transform-origin: top center;
+  }
+
+  .hardware-link { display:inline-block; font-size:1rem; font-weight:650; color:#aa1230; margin-right:12px; text-underline-offset:3px; }
+  html.phone-layout .hardware-link {font-size:13px;margin:0 6px 4px 0}
+  html.boiler-rows .hardware-link {display:none}
+  /* Connection status bar */
+  .conn-bar {
+    text-align: center;
+    padding: 0 1.2rem 0.5rem;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 1.05rem;
+    color: #555;
+    gap: .55rem;
+    padding: .5rem .85rem;
+    background: white;
+    border-radius: 2rem;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--off);
+    transition: background 0.3s;
+  }
+  .dot.on { background: var(--ok); }
+  .offline-inline { display: none; }
+
+  /* ---- Boiler row ---- */
+  .carousel {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: nowrap;
+    overflow: visible;
+    padding: 0 1.2rem;
+    width: max-content;
+  }
+
+  .panel {
+    flex: 0 0 340px;
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .panel.offline { display: none; }
+  /* On a tall, narrow screen shorter cards share a column; see layoutColumns(). */
+  .carousel.stacked { display: block; column-gap: 2rem; }
+  .carousel.stacked .panel { break-inside: avoid; margin-bottom: 1.6rem; }
+
+  /* ---- Panel internals ---- */
+  .panel-header { text-align: center; margin-bottom: 0.8rem; }
+  .panel-header h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+  }
+  .panel-header .sub {
+    font-size: 0.7rem;
+    color: var(--dim);
+    margin-top: 0.05rem;
+  }
+
+  /* Icons */
+  .icon { flex-shrink: 0; }
+  .card .icon { font-size: 2rem; }
+  .small-card .icon { font-size: 1.3rem; }
+
+  /* Primary cards */
+  .cards {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 1.1rem 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid var(--border);
+  }
+  .card .value {
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .card .unit {
+    font-size: 1rem;
+    color: var(--dim);
+    font-weight: 400;
+  }
+  .card .label {
+    font-size: 0.7rem;
+    color: var(--dim);
+    margin-top: 0.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Medium cards (thermostats) */
+  .card-med {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 0.65rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    border: 1px solid var(--border);
+  }
+  .card-med .icon { font-size: 1.4rem; }
+  .card-med .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-med .unit {
+    font-size: 0.7rem;
+    color: var(--dim);
+    font-weight: 400;
+  }
+  .card-med .label {
+    font-size: 0.6rem;
+    color: var(--dim);
+    margin-top: 0.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Secondary row */
+  .smalls {
+    width: 100%;
+    max-width: 400px;
+    display: grid;
+    gap: var(--gap);
+    margin-top: var(--gap);
+  }
+  .smalls-1 { grid-template-columns: 1fr; max-width: 180px; margin-left: auto; margin-right: auto; }
+  .smalls-2 { grid-template-columns: 1fr 1fr; }
+  .smalls-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .smalls-4 { grid-template-columns: 1fr 1fr; }
+  .small-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 0.8rem 0.5rem;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .small-card .value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* A state name is longer than a number, so it is set smaller and may wrap. */
+  .small-card .value.named { font-size: 1rem; line-height: 1.2; min-height: 1.62rem; display: flex; align-items: center; justify-content: center; }
+  .small-card .unit { font-size: 0.7rem; color: var(--dim); }
+  .small-card .label {
+    font-size: 0.6rem;
+    color: var(--dim);
+    margin-top: 0.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+  }
+  .small-card .label .sub-label {
+    display: block;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.55rem;
+    opacity: 0.75;
+  }
+
+  .panel-footer {
+    margin-top: 0.6rem;
+    font-size: 0.65rem;
+    color: var(--dim);
+    text-align: center;
+  }
+
+  .pump-badge {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .pump-badge.on  { background: var(--ok); color: #fff; }
+  .pump-badge.off { background: var(--off); color: #777; }
+
+  .footer {
+    text-align: center;
+    font-size: 0.65rem;
+    color: var(--dim);
+    padding: 0.6rem 0;
+  }
+
+  .stats-bubble {
+    position: absolute;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 1.2rem);
+    right: 1.2rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 10;
+  }
+  .stats-bubble:active {
+    transform: scale(0.92);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+
+  /* Stale-data overlay */
+  .panel { position: relative; }
+  .stale-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(245,245,245,0.82);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    z-index: 5;
+    border-radius: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .stale-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .stale-spinner {
+    width: 36px; height: 36px;
+    border: 3.5px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  .stale-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--dim);
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .offline-notice {
+    position: absolute;
+    left: 1.2rem;
+    right: 5.2rem;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 1.2rem);
+    min-height: 48px;
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba(200,16,46,0.18);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.94);
+    color: var(--dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: center;
+    z-index: 9;
+  }
+  .offline-notice[hidden] { display: none; }
+  .offline-notice strong { color: var(--text); }
+  .offline-notice.full-width { right: 1.2rem; }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes flash {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+  .flash { animation: flash 0.4s ease; }
+
+  /* Thermostat card layout: push status to the right */
+  .card-med { justify-content: flex-start; }
+  .power-steps { display: flex; gap: 4px; align-items: flex-end; height: 26px; }
+  .power-steps i { width: 9px; border-radius: 2px; background: var(--off); opacity: .4; }
+  .power-steps i.on { background: var(--accent); opacity: 1; }
+  .power-steps span { margin-left: 8px; font-size: 1.35rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .card-med .feed-value { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card-med .feed-value .unit { font-size: 0.65rem; color: var(--dim); font-weight: 400; }
+  .card-med .thermo-right {
+    margin-left: auto;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .card-med .thermo-right .badge-on {
+    display: inline-block;
+    background: var(--ok);
+    color: #fff;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .card-med .thermo-right .badge-off {
+    display: inline-block;
+    background: var(--off);
+    color: #777;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .card-med .thermo-right .target {
+    font-size: 0.6rem;
+    color: var(--dim);
+    margin-top: 0.15rem;
+  }
+
+  .buffer-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--border);
+  }
+  .buffer-head {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.6rem;
+  }
+  .buffer-head .icon {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  .buffer-label {
+    font-size: 0.72rem;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .buffer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    flex: 1;
+    min-width: 0;
+  }
+  .buffer-body {
+    display: flex;
+    align-items: stretch;
+    gap: 0.9rem;
+  }
+  .buffer-line {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    padding: 0.1rem 0;
+    border-top: 1px solid rgba(0,0,0,0.05);
+  }
+  .buffer-line:first-child { border-top: none; }
+  .buffer-line.muted { color: var(--off); }
+  .buffer-line.cold { color: #1c73d0; }
+  .buffer-line.warm { color: #f4b400; }
+  .buffer-line.hot { color: var(--accent); }
+  .buffer-level {
+    min-width: 4.8rem;
+    padding-left: 0.9rem;
+    border-left: 1px solid rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .buffer-level-value {
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .buffer-level-label {
+    margin-top: 0.25rem;
+    font-size: 0.58rem;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .buffer-level.live .buffer-level-value { color: var(--accent); }
+  .buffer-level.muted .buffer-level-value { color: var(--off); }
+
+  /* The kiosk canvas is useful on a wall display, but unreadable on a phone. */
+  html.phone-layout { font-size: clamp(13px, 1.9dvh, 16px); }
+  html.phone-layout body { overflow: auto; }
+  html.phone-layout .screen-frame {
+    position: relative;
+    display: block;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  html.phone-layout .screen-canvas {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  html.phone-layout .dashboard-content {
+    position: relative;
+    left: auto;
+    width: 100%;
+    padding: 0.75rem 1rem 0;
+  }
+  #phone-title { display: none; }
+  html.phone-layout #phone-title:not([hidden]) {
+    display: block;
+    margin: 0 44px 0.32rem;
+  }
+  html.phone-layout .conn-bar {
+    padding: 0;
+  }
+  html.phone-layout .status {
+    font-size: clamp(12px, 3.5vw, 15px);
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    color: #555;
+    white-space: nowrap;
+  }
+  html.phone-layout .offline-inline:not([hidden]) {
+    display: inline;
+    margin-left: 0.35rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  html.phone-layout .carousel {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  html.phone-layout .carousel::-webkit-scrollbar { display: none; }
+  html.phone-layout .panel {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: start;
+  }
+  html.phone-layout .carousel .panel-header { display: none; }
+  .dots { display: none; }
+  html.phone-layout .dots:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 3px;
+  }
+  html.phone-layout .dots[hidden] + .carousel { margin-top: 0.5rem; }
+  .nav-dot {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 36px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .nav-dot::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 20px;
+    background: var(--off);
+  }
+  .nav-dot.active::after {
+    width: 17px;
+    background: var(--accent);
+  }
+  .nav-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  html.phone-layout .offline-notice { display: none; }
+  html.phone-layout .stats-bubble {
+    position: absolute;
+    top: 0.9rem;
+    bottom: auto;
+    right: 1rem;
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+  @media (max-height: 670px) {
+    html.phone-layout { --gap: 0.2rem; }
+    html.phone-layout .card { padding-top: 0.9rem; padding-bottom: 0.9rem; }
+  }
+</style>
+<script src="site.js"></script>
+<script defer src="mode.js"></script>
+</head>
+<body>
+
+<div class="screen-frame" id="screen-frame">
+  <div class="screen-canvas" id="screen-canvas">
+    <main class="dashboard-content" id="dashboard-content">
+      <header class="panel-header" id="phone-title" hidden><h2></h2><div class="sub"></div></header>
+      <div class="conn-bar">
+        <a class="hardware-link" href="hardware/">Hardware 3D</a>
+        <div class="status">
+          <span class="dot" id="dot"></span>
+          <span id="status-text">connecting…</span>
+          <span id="ext-temp" style="margin-left:0.6rem; display:none">🌡️ <span id="ext-temp-val"></span></span>
+          <span class="offline-inline" id="offline-inline" role="status" hidden></span>
+        </div>
+      </div>
+
+      <nav class="dots" id="dots" aria-label="Boiler pages" hidden></nav>
+      <div class="row-headings" hidden aria-hidden="true">
+        <div class="temperature-headings"><b>🔥 Boiler</b><b>🏭 Flue gas</b></div>
+        <b>⚙️ Equipment</b>
+        <div class="room-headings"><b>🌡️ Room</b><span>Actual</span><span>Target</span><span>Relay</span></div>
+      </div>
+      <div class="carousel" id="carousel"></div>
+    </main>
+
+    <div class="offline-notice" id="offline-notice" role="status" hidden></div>
+    <a class="stats-bubble" href="stats.html" aria-label="Stats">📊</a>
+  </div>
+</div>
+
+<dialog id="push-prompt" class="push-prompt" aria-labelledby="push-heading" aria-describedby="push-description">
+  <section id="push-controls">
+    <h2 id="push-heading">Get boiler alarm notifications?</h2>
+    <p id="push-description">Get a notification when any boiler reports a new alarm or an unrecognized state.</p>
+    <div class="push-actions">
+      <button id="push-enable" disabled>Allow notifications</button>
+      <button id="push-later">Not now</button>
+    </div>
+    <p id="push-status" role="status"></p>
+  </section>
+</dialog>
+<script src="notifications.js"></script>
+<script src="time.js"></script>
+<script src="boiler-rows.js"></script>
+<script src="alarms.js"></script>
+<script src="vendor/mqtt.js"></script>
+<script>
+(function () {
+  var PAGE_PARAMS = new URLSearchParams(location.search);
+
+  var barMode = PAGE_PARAMS.get("view") === "bar";
+  var rowMode = barMode || PAGE_PARAMS.get("view") === "rows";
+  document.documentElement.classList.toggle("boiler-bar", barMode);
+  document.documentElement.classList.toggle("boiler-rows", rowMode);
+
+  function getScreenDimension(name) {
+    var raw = PAGE_PARAMS.get(name);
+    if (raw === null || String(raw).trim() === "") return null;
+
+    var value = Number(raw);
+    if (!isFinite(value) || value <= 0 || value > 16384) return null;
+    return Math.max(1, Math.round(value));
+  }
+
+  // width/height define a logical kiosk canvas. If the real browser viewport
+  // differs, the canvas is letterboxed and scaled without changing its layout.
+  var requestedScreenWidth = getScreenDimension("width");
+  var requestedScreenHeight = getScreenDimension("height");
+  var logicalScreenWidth = requestedScreenWidth || window.innerWidth;
+  var logicalScreenHeight = requestedScreenHeight || window.innerHeight;
+  var screenCanvas = document.getElementById("screen-canvas");
+  var dashboardContent = document.getElementById("dashboard-content");
+  var offlineNotice = document.getElementById("offline-notice");
+  var offlineInline = document.getElementById("offline-inline");
+  var fitRequest = null;
+
+  function fitDashboard() {
+    fitRequest = null;
+
+    var viewportWidth = Math.max(1, window.innerWidth);
+    var viewportHeight = Math.max(1, window.innerHeight);
+    if (rowMode) {
+      // Match the physical pane width, even when the kiosk scales the iframe.
+      // Allow extra vertical space for alarms before fitting the canvas.
+      var rowsWidth = barMode ? 298 : 853;
+      var rowsHeight = Math.round(rowsWidth * viewportHeight / viewportWidth);
+      screenCanvas.style.width = rowsWidth + "px";
+      screenCanvas.style.height = rowsHeight + "px";
+      rowsHeight = Math.max(rowsHeight, screenCanvas.scrollHeight);
+      screenCanvas.style.height = rowsHeight + "px";
+      screenCanvas.style.transform = "scale(" + Math.min(viewportWidth / rowsWidth, viewportHeight / rowsHeight) + ")";
+      return;
+    }
+    if (!requestedScreenWidth && !requestedScreenHeight && viewportWidth <= 600) {
+      document.documentElement.classList.add("phone-layout");
+      if (carousel) layoutColumns(0);
+      screenCanvas.style.width = "100%";
+      screenCanvas.style.height = "auto";
+      screenCanvas.style.minHeight = "100dvh";
+      screenCanvas.style.transform = "none";
+      dashboardContent.style.top = "auto";
+      dashboardContent.style.transform = "none";
+      return;
+    }
+    document.documentElement.classList.remove("phone-layout");
+    screenCanvas.style.minHeight = "";
+    logicalScreenWidth = requestedScreenWidth || viewportWidth;
+    logicalScreenHeight = requestedScreenHeight || viewportHeight;
+
+    screenCanvas.style.width = logicalScreenWidth + "px";
+    screenCanvas.style.height = logicalScreenHeight + "px";
+    var canvasScale = Math.min(
+      viewportWidth / logicalScreenWidth,
+      viewportHeight / logicalScreenHeight
+    );
+    screenCanvas.style.transform = "scale(" + canvasScale + ")";
+
+    // Measure the natural dashboard, then scale it uniformly so neither its width
+    // nor its height can overflow the requested screen. One row of boilers is the
+    // normal layout. Where the screen is tall and narrow for that row (the office
+    // kiosk's side panel), fewer columns with the shorter cards sharing one let every
+    // card be larger; they are used when they gain at least a tenth.
+    var noticeVisible = !offlineNotice.hidden;
+    var topSpace = 12;
+    var bottomSpace = noticeVisible ? offlineNotice.offsetHeight + 36 : 76;
+    var availableWidth = Math.max(1, logicalScreenWidth - 32);
+    var availableHeight = Math.max(1, logicalScreenHeight - topSpace - bottomSpace);
+    var naturalWidth, naturalHeight;
+    function scaleWithColumns(columns) {
+      layoutColumns(columns);
+      dashboardContent.style.transform = "translateX(-50%) scale(1)";
+      naturalWidth = Math.max(1, dashboardContent.offsetWidth);
+      naturalHeight = Math.max(1, dashboardContent.offsetHeight);
+      return Math.min(availableWidth / naturalWidth, availableHeight / naturalHeight);
+    }
+    var boilerCount = carousel.querySelectorAll(".panel:not(.offline)").length;
+    var rowScale = scaleWithColumns(0), bestColumns = 0, bestScale = rowScale * 1.1;
+    for (var columns = 2; columns < boilerCount; columns++) {
+      var stackedScale = scaleWithColumns(columns);
+      if (stackedScale >= bestScale) { bestScale = stackedScale; bestColumns = columns; }
+    }
+    var contentScale = scaleWithColumns(bestColumns);
+    if (carousel.querySelectorAll(".panel:not(.offline)").length === 0) {
+      contentScale = Math.min(contentScale, 1);
+    }
+    var scaledHeight = naturalHeight * contentScale;
+    var contentTop = topSpace + Math.max(0, (availableHeight - scaledHeight) / 2);
+
+    dashboardContent.style.top = contentTop + "px";
+    dashboardContent.style.transform =
+      "translateX(-50%) scale(" + contentScale + ")";
+  }
+
+  // Lays the boilers out in one row (0), or in that many columns, which the browser
+  // fills in the boilers' usual order and balances, so short cards end up sharing one.
+  function layoutColumns(columns) {
+    var first = carousel.querySelector(".panel:not(.offline)");
+    carousel.classList.toggle("stacked", columns > 0 && !!first);
+    carousel.style.columnCount = "";
+    carousel.style.width = "";
+    if (!columns || !first) return;
+    var style = getComputedStyle(carousel);
+    var gap = parseFloat(style.columnGap) || 0;
+    var padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    carousel.style.columnCount = String(columns);
+    carousel.style.width = Math.ceil(columns * first.offsetWidth + (columns - 1) * gap + padding) + "px";
+  }
+
+  function scheduleDashboardFit() {
+    if (fitRequest !== null) cancelAnimationFrame(fitRequest);
+    fitRequest = requestAnimationFrame(fitDashboard);
+  }
+
+  window.addEventListener("resize", scheduleDashboardFit);
+
+  // =========================================================================
+  // BOILER CONFIG — edit this to add/remove/reorder boilers
+  // =========================================================================
+  var BOILERS = [
+    {
+      id: "agro",
+      name: "Agro",
+      sub: "Defro Agro 35 kW",
+      prefix: "defro/agro",
+      big: [
+        { key: "157d", icon: "\uD83D\uDD25", label: "Boiler",   unit: " \u00B0C", round: true },
+        { key: "15b7", icon: "\uD83C\uDFED", label: "Flue gas", unit: " \u00B0C", round: true, hideWhenMissing: true },
+      ],
+      buffer: {
+        label: "Buffer",
+        prefix: "defro/agro-buffer",
+        blueMax: 39,
+        yellowMax: 65,
+        level: {
+          usefulMin: 33,
+          usefulMax: 71,
+          sensorHeights: { bottom: 0.25, mid: 0.50, top: 0.75 },
+          topics: { top: "_buffer_top", mid: "_buffer_mid", bottom: "_buffer_bottom" },
+        },
+        rows: [
+          { key: "_buffer_top" },
+          { key: "_buffer_mid" },
+          { key: "_buffer_bottom" },
+        ],
+      },
+      small: [
+        { key: "1589", icon: "\uD83C\uDF00", label: "Pump",     isPump: true },
+        { key: "1614", icon: "\uD83C\uDF21\uFE0F", label: "4-way valve", subLabel: "\u2192 buffer", unit: "\u00B0C", round: true },
+        { key: "15ac", icon: "\uD83D\uDD04", label: "4-way valve", subLabel: "\u2192 buffer", unit: "%" },
+      ],
+    },
+    {
+      id: "sigma",
+      name: "Sigma",
+      sub: "Defro Sigma 24 kW",
+      prefix: "defro/sigma",
+      big: [
+        { key: "157d", icon: "\uD83D\uDD25", label: "Boiler",   unit: " \u00B0C", round: true },
+        { key: "15b7", icon: "\uD83C\uDFED", label: "Flue gas", unit: " \u00B0C", round: true, hideWhenMissing: true },
+      ],
+      small: [
+        { key: "1589", icon: "\uD83C\uDF00", label: "Pump",     isPump: true },
+        // Sigma has no buffer: its 4-way valve feeds the central-heating circuit (controller valve type 1).
+        { key: "1614", icon: "\uD83C\uDF21\uFE0F", label: "4-way valve", subLabel: "\u2192 heating", unit: "\u00B0C", round: true },
+        { key: "15ac", icon: "\uD83D\uDD04", label: "4-way valve", subLabel: "\u2192 heating", unit: "%" },
+      ],
+    },
+    {
+      id: "duo-uni",
+      name: "Duo Uni",
+      sub: "Defro Duo Uni 50 kW",
+      prefix: "defro/duo-uni",
+      big: [
+        { key: "157d", icon: "\uD83D\uDD25", label: "Boiler",   unit: " \u00B0C", round: true },
+        { key: "15b7", icon: "\uD83C\uDFED", label: "Flue gas", unit: " \u00B0C", round: true, hideWhenMissing: true },
+      ],
+      small: [
+        { key: "1589", icon: "\uD83C\uDF00", label: "Pump", isPump: true },
+        { key: "166e", icon: "\uD83D\uDEB0", label: "DHW", unit: " \u00B0C", round: true },
+      ],
+    },
+    {
+      id: "peltec",
+      name: "PelTec",
+      sub: "Centrometal PelTec 24 kW",
+      prefix: "defro/peltec",
+      // Hidden, and not reported offline, until its bridge has sent a first reading.
+      quietUntilSeen: OpenBoiler.profiles.length > 1,
+      // The controller's own names, lowered (B_Tk1 -> _b_tk1). They are the ones the
+      // Centrometal portal uses for PelTec boilers; which of them this boiler sends is
+      // confirmed by its first full read-out. Stage codes from the PelTec manual.
+      big: [
+        { key: "_b_tk1",   icon: "\uD83D\uDD25", label: "Boiler",   unit: " \u00B0C", round: true },
+        { key: "_b_tdpl1", icon: "\uD83C\uDFED", label: "Flue gas", unit: " \u00B0C", round: true, hideWhenMissing: true },
+      ],
+      // The tank's level in percent, the figure on the boiler's own screen. The controller
+      // also sends a coarse state (_b_razina: 0 empty, 1 reserve, 2 full), which reads
+      // "full" for anything above the reserve.
+      fuelKey: "_b_razp",
+      small: [
+        { key: "_b_p1",     icon: "\uD83C\uDF00", label: "Pump", isPump: true },
+        { key: "_b_state",  icon: "\u2699\uFE0F", label: "State", labels: {
+          OFF: "Off", S0: "Pre-purge", S2: "Pellet feed", S3: "Waiting for flame", "S3-1": "Waiting for flame",
+          "S3-2": "Waiting for flame", S4: "Igniting", S5: "Flame building", S6: "Flame building",
+          SP1: "Stabilising", SP2: "Stabilising", SP3: "Stabilising", SP4: "Stabilising", SP5: "Stabilising",
+          D0: "Running D0", D1: "Running D1", D2: "Running D2", D3: "Running D3", D4: "Running D4",
+          D5: "Running D5", D6: "Running D6", S7: "Shutting down", "S7-1": "Standby", "S7-2": "Standby",
+          "S7-3": "Standby", C0: "Cleaning grate", PF0: "Power-cut restart", PF1: "Power-cut restart",
+          PF2: "Power-cut restart", PF3: "Power-cut restart", PF4: "Power-cut restart" } },
+      ],
+    },
+    {
+      id: "onyx",
+      name: "Onyx",
+      sub: "Mareli Onyx Hydro 24 kW",
+      prefix: "defro/onyx",
+      // Tiemme datapoints read by the ESP32-C6 bridge. Boiler and flue were checked
+      // against the stove's own screen. The state names follow other Tiemme boards
+      // and still need checking against a real ignition.
+      big: [
+        { key: "_30017", icon: "\uD83D\uDD25", label: "Boiler",   unit: " \u00B0C", round: true },
+        { key: "_30005", icon: "\uD83C\uDFED", label: "Flue gas", unit: " \u00B0C", round: true },
+      ],
+      // One card for how hard the stove burns: the step the auger works at as bars, the
+      // level selected on the stove, and the auger's working time (hundredths of a second).
+      power: { step: "_30011", set: "_20364", feed: "_50010", steps: 5 },
+      small: [
+        // Flag datapoints: one flag per digit, counted from the right. On this stove the
+        // pump is the 5th digit of the output flags (it stayed on in standby with hot
+        // water while the auger's 2nd digit went off, 4 December 2026); the thermostat
+        // contact is the 3rd digit of the input flags, 0 meaning the thermostat calls for heat.
+        { key: "_40016", icon: "\uD83C\uDF00", label: "Pump", isPump: true, digit: 5, onWhen: "1" },
+        { key: "_40007", icon: "\u2668\uFE0F", label: "Heat demand", isPump: true, digit: 3, onWhen: "0" },
+        { key: "_30001", icon: "\u2699\uFE0F", label: "State", labels: {
+          "0": "Off", "1": "Check-up", "2": "Ignition", "3": "Stabilising", "4": "Ignition",
+          "5": "Running", "6": "Modulating", "7": "Shutting down", "8": "Safety", "9": "Blocked",
+          "10": "Re-ignition", "11": "Standby",
+          "30": "Ignition", "31": "Ignition", "32": "Ignition", "33": "Ignition", "34": "Ignition" } },
+      ],
+    },
+  ];
+
+  BOILERS = BOILERS.filter(b => OpenBoiler.profiles.includes(b.id));
+  BOILERS.forEach(b => {
+    b.thermostats = OpenBoiler.rooms.filter(room => room.boiler === b.id);
+  });
+  var ALL_BOILERS = BOILERS.slice();
+  var boilerSelectorActive = false;
+
+  function normBoilerName(value) {
+    return String(value || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+  }
+
+  function getRequestedBoilers() {
+    var values = PAGE_PARAMS.getAll("boiler").concat(PAGE_PARAMS.getAll("boilers"));
+    var requested = [];
+
+    values.forEach(function (value) {
+      String(value || "").split(",").forEach(function (part) {
+        var normalized = normBoilerName(part);
+        if (normalized) requested.push(normalized);
+      });
+    });
+
+    return requested;
+  }
+
+  var requestedBoilers = barMode ? ["duo-uni", "onyx"] : getRequestedBoilers();
+  if (requestedBoilers.length) {
+    var boilerAliases = {};
+    ALL_BOILERS.forEach(function (b) {
+      boilerAliases[normBoilerName(b.id)] = b.id;
+      boilerAliases[normBoilerName(b.name)] = b.id;
+      boilerAliases[normBoilerName(b.sub)] = b.id;
+    });
+
+    var requestedIds = [];
+    requestedBoilers.forEach(function (name) {
+      var id = boilerAliases[name];
+      if (id && requestedIds.indexOf(id) === -1) requestedIds.push(id);
+    });
+
+    if (requestedIds.length) {
+      BOILERS = ALL_BOILERS.filter(function (b) {
+        return requestedIds.indexOf(b.id) !== -1;
+      });
+      boilerSelectorActive = true;
+    }
+  }
+
+  var visibleBoilerIds = {};
+  BOILERS.forEach(function (b) { visibleBoilerIds[b.id] = true; });
+
+  if (boilerSelectorActive) {
+    var statsBubble = document.querySelector(".stats-bubble");
+    if (statsBubble) statsBubble.style.display = "none";
+    offlineNotice.classList.add("full-width");
+  }
+
+  // =========================================================================
+  // Build DOM from config
+  // =========================================================================
+  var carousel = document.getElementById("carousel");
+  var dotsEl = document.getElementById("dots");
+  var phoneTitle = document.getElementById("phone-title");
+  var activePanelId = null;
+  var alarmContainers = {};
+  var elMap = {}; // "prefix/key" -> DOM element for value updates
+  var optionalFreshMetricTs = {}; // topic -> last fresh timestamp for hideWhenMissing cards
+  var bufferElMap = {}; // "prefix/custom" -> DOM element for stacked buffer values
+  var bufferState = {}; // topic -> { value, fresh, ts }
+  var bufferThresholds = {}; // prefix -> { blueMax, yellowMax }
+  var powerMap = {}; // topic -> { id, part } for the power card
+  var bufferThresholdTopicMap = {}; // topic -> { prefix, key }
+  var bufferLevelElMap = {}; // prefix -> DOM element for derived buffer percentage
+  var bufferLevelConfigMap = {}; // prefix -> derived buffer calculation config
+
+  BOILERS.forEach(function (b) {
+    // --- panel ---
+    var panel = document.createElement("div");
+    panel.className = "panel";
+    panel.id = "panel-" + b.id;
+
+    // header
+    panel.innerHTML =
+      '<div class="panel-header">' +
+        '<h2>' + b.name + '</h2>' +
+        '<div class="sub">' + b.sub + '</div>' +
+      '</div>';
+
+    // big cards
+    var cardsDiv = document.createElement("div");
+    cardsDiv.className = "cards";
+    b.big.forEach(function (c) {
+      var elId = b.id + "-" + c.key;
+      var cardId = elId + "-card";
+      cardsDiv.innerHTML +=
+        '<div class="card" id="' + cardId + '"' + (c.hideWhenMissing ? ' style="display:none"' : "") + '>' +
+          '<div class="icon">' + c.icon + '</div>' +
+          '<div>' +
+            '<div class="value" id="' + elId + '">\u2014<span class="unit">' + (c.unit || '') + '</span></div>' +
+            '<div class="label">' + c.label + '</div>' +
+          '</div>' +
+        '</div>';
+      elMap[b.prefix + "/" + c.key] = {
+        id: elId,
+        cardId: cardId,
+        primaryTemperature: true,
+        unit: c.unit || "",
+        isPump: false,
+        round: !!c.round,
+        boilerId: b.id,
+        hideWhenMissing: !!c.hideWhenMissing
+      };
+    });
+    if (b.power) {
+      var powerId = b.id + "-power", barsHtml = "";
+      for (var step = 0; step < b.power.steps; step++) barsHtml += '<i style="height:' + (8 + 4 * step) + 'px"></i>';
+      cardsDiv.innerHTML +=
+        '<div class="card-med">' +
+          '<div class="icon">\uD83D\uDD29</div>' +
+          '<div>' +
+            '<div class="power-steps" id="' + powerId + '-steps">' + barsHtml + '<span id="' + powerId + '-level">\u2014</span></div>' +
+            '<div class="label" id="' + powerId + '-label">Power</div>' +
+          '</div>' +
+          '<div class="thermo-right">' +
+            '<div class="feed-value" id="' + powerId + '-feed">\u2014</div>' +
+            '<div class="target">Auger time</div>' +
+          '</div>' +
+        '</div>';
+      powerMap[b.prefix + "/" + b.power.step] = { id: powerId, part: "step", steps: b.power.steps };
+      powerMap[b.prefix + "/" + b.power.set] = { id: powerId, part: "set" };
+      powerMap[b.prefix + "/" + b.power.feed] = { id: powerId, part: "feed" };
+    }
+    // fuel level card — hidden until a fresh value arrives, links to fuel.html
+    var fuelId = b.id + "-fuel";
+    cardsDiv.innerHTML +=
+      '<a href="fuel.html" class="card-med" id="' + fuelId + '-card" style="display:none; text-decoration:none; color:inherit; cursor:pointer">' +
+        '<div class="icon">\uD83E\uDEB5</div>' +
+        '<div>' +
+          '<div class="value" id="' + fuelId + '">\u2014<span class="unit"> %</span></div>' +
+          '<div class="label">Fuel level</div>' +
+        '</div>' +
+      '</a>';
+    // The same card on every boiler; only the reading that carries the level differs.
+    elMap[b.prefix + "/" + (b.fuelKey || "16f1")] = { id: fuelId, unit: " %", isPump: false, boilerId: b.id, fuelCard: fuelId + "-card" };
+    // thermostat cards (fed from external temp API, not MQTT)
+    if (b.thermostats && b.thermostats.length) {
+      b.thermostats.forEach(function (t) {
+        var elId = "thermo-" + t.deviceId;
+        cardsDiv.innerHTML +=
+          '<div class="card-med" id="' + elId + '-card">' +
+            '<div class="icon">' + t.icon + '</div>' +
+            '<div>' +
+              '<div class="value" id="' + elId + '">\u2014<span class="unit"> \u00B0C</span></div>' +
+              '<div class="label">' + t.label + '</div>' +
+            '</div>' +
+            '<div class="thermo-right" id="' + elId + '-status"></div>' +
+          '</div>';
+      });
+    }
+
+    if (b.buffer) {
+      bufferThresholds[b.buffer.prefix] = {
+        blueMax: b.buffer.blueMax,
+        yellowMax: b.buffer.yellowMax,
+      };
+      if (b.buffer.level) {
+        bufferLevelConfigMap[b.buffer.prefix] = b.buffer.level;
+      }
+      bufferThresholdTopicMap[b.buffer.prefix + "/_blue_max"] = {
+        prefix: b.buffer.prefix,
+        key: "blueMax",
+      };
+      bufferThresholdTopicMap[b.buffer.prefix + "/_yellow_max"] = {
+        prefix: b.buffer.prefix,
+        key: "yellowMax",
+      };
+
+      var bufferCard = document.createElement("div");
+      bufferCard.className = "buffer-card";
+
+      var bufferHead = document.createElement("div");
+      bufferHead.className = "buffer-head";
+      bufferHead.innerHTML =
+        '<div class="icon">\uD83C\uDF21\uFE0F</div>' +
+        '<div class="buffer-label">' + b.buffer.label + '</div>';
+      bufferCard.appendChild(bufferHead);
+
+      var bufferBody = document.createElement("div");
+      bufferBody.className = "buffer-body";
+
+      var bufferStack = document.createElement("div");
+      bufferStack.className = "buffer-stack";
+      b.buffer.rows.forEach(function (row, rowIdx) {
+        var rowId = b.id + "-buffer-" + rowIdx;
+        var line = document.createElement("div");
+        line.className = "buffer-line muted";
+        line.id = rowId;
+        line.textContent = "\u2014";
+        bufferStack.appendChild(line);
+        bufferElMap[b.buffer.prefix + "/" + row.key] = { id: rowId, prefix: b.buffer.prefix };
+      });
+      bufferBody.appendChild(bufferStack);
+
+      if (b.buffer.level) {
+        var levelWrap = document.createElement("div");
+        levelWrap.className = "buffer-level muted";
+
+        var levelId = b.id + "-buffer-level";
+        var levelValue = document.createElement("div");
+        levelValue.className = "buffer-level-value";
+        levelValue.id = levelId;
+        levelValue.textContent = "\u2014";
+        levelWrap.appendChild(levelValue);
+
+        var levelLabel = document.createElement("div");
+        levelLabel.className = "buffer-level-label";
+        levelLabel.textContent = "Level";
+        levelWrap.appendChild(levelLabel);
+
+        bufferLevelElMap[b.buffer.prefix] = { id: levelId };
+        bufferBody.appendChild(levelWrap);
+      }
+
+      bufferCard.appendChild(bufferBody);
+      cardsDiv.appendChild(bufferCard);
+    }
+    alarmContainers[b.id] = cardsDiv;
+    panel.appendChild(cardsDiv);
+
+    // small cards
+    if (b.small && b.small.length) {
+      var smallsDiv = document.createElement("div");
+      var colClass = "smalls-" + Math.min(b.small.length, 4);
+      smallsDiv.className = "smalls " + colClass;
+      b.small.forEach(function (c) {
+        var elId = b.id + "-" + c.key;
+        var labelHtml = c.label;
+        if (c.subLabel) labelHtml += '<span class="sub-label">' + c.subLabel + '</span>';
+        if (c.isPump) {
+          smallsDiv.innerHTML +=
+            '<div class="small-card">' +
+              '<div class="icon">' + c.icon + '</div>' +
+              '<div class="value" id="' + elId + '"><span class="pump-badge off">\u2014</span></div>' +
+              '<div class="label">' + labelHtml + '</div>' +
+            '</div>';
+        } else {
+          smallsDiv.innerHTML +=
+            '<div class="small-card">' +
+              '<div class="icon">' + c.icon + '</div>' +
+              '<div class="value' + (c.labels ? ' named' : '') + '" id="' + elId + '">\u2014<span class="unit">' + (c.unit || '') + '</span></div>' +
+              '<div class="label">' + labelHtml + '</div>' +
+            '</div>';
+        }
+        elMap[b.prefix + "/" + c.key] = { id: elId, unit: c.unit || "", isPump: !!c.isPump, digit: c.digit, onWhen: c.onWhen, round: !!c.round, boilerId: b.id, labels: c.labels, name: c.label };
+      });
+      panel.appendChild(smallsDiv);
+    }
+
+    // stale-data overlay
+    var overlay = document.createElement("div");
+    overlay.className = "stale-overlay visible";
+    overlay.id = "stale-" + b.id;
+    overlay.innerHTML = '<div class="stale-spinner"></div><div class="stale-label">Waiting for data\u2026</div>';
+    panel.appendChild(overlay);
+
+    // per-boiler footer
+    var footerDiv = document.createElement("div");
+    footerDiv.className = "panel-footer";
+    footerDiv.id = "footer-" + b.id;
+    footerDiv.textContent = barMode ? "—" : "last update: \u2014";
+    panel.appendChild(footerDiv);
+
+    carousel.appendChild(panel);
+    if (rowMode) alarmContainers[b.id] = buildBoilerRow(b, panel, barMode);
+  });
+
+  function visiblePanels() {
+    return Array.from(carousel.querySelectorAll(".panel:not(.offline)"));
+  }
+
+  function markActivePanel(panel) {
+    if (activePanelId !== panel.id) {
+      phoneTitle.querySelector("h2").textContent = panel.querySelector("h2").textContent;
+      phoneTitle.querySelector(".sub").textContent = panel.querySelector(".panel-header .sub").textContent;
+      phoneTitle.hidden = false;
+    }
+    activePanelId = panel.id;
+    dotsEl.querySelectorAll(".nav-dot").forEach(function (dot) {
+      var active = dot.dataset.panel === activePanelId;
+      dot.classList.toggle("active", active);
+      if (active) dot.setAttribute("aria-current", "page");
+      else dot.removeAttribute("aria-current");
+    });
+  }
+
+  function scrollToPanel(panel, smooth) {
+    if (!panel) return;
+    var left = panel.getBoundingClientRect().left - carousel.getBoundingClientRect().left + carousel.scrollLeft;
+    carousel.scrollTo({ left: left, behavior: smooth ? "smooth" : "instant" });
+    markActivePanel(panel);
+  }
+
+  function syncCarouselNavigation() {
+    var panels = visiblePanels();
+    dotsEl.replaceChildren();
+    dotsEl.hidden = panels.length < 2;
+    if (!panels.length) {
+      activePanelId = null;
+      phoneTitle.hidden = true;
+      return;
+    }
+    var active = panels.find(function (panel) { return panel.id === activePanelId; }) || panels[0];
+    panels.forEach(function (panel) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "nav-dot";
+      dot.dataset.panel = panel.id;
+      dot.setAttribute("aria-label", panel.querySelector("h2").textContent);
+      dot.addEventListener("click", function () { scrollToPanel(panel, true); });
+      dotsEl.appendChild(dot);
+    });
+    markActivePanel(active);
+    requestAnimationFrame(function () {
+      if (document.documentElement.classList.contains("phone-layout")) scrollToPanel(active, false);
+    });
+  }
+
+  var scrollUpdate = null;
+  carousel.addEventListener("scroll", function () {
+    if (scrollUpdate !== null) cancelAnimationFrame(scrollUpdate);
+    scrollUpdate = requestAnimationFrame(function () {
+      scrollUpdate = null;
+      var left = carousel.getBoundingClientRect().left;
+      var panels = visiblePanels();
+      var nearest = panels.reduce(function (best, panel) {
+        return !best || Math.abs(panel.getBoundingClientRect().left - left) <
+          Math.abs(best.getBoundingClientRect().left - left) ? panel : best;
+      }, null);
+      if (nearest) markActivePanel(nearest);
+    });
+  });
+
+  if (barMode) {
+    // Refitting also covers longer state labels and stale thermostat messages.
+    new ResizeObserver(scheduleDashboardFit).observe(dashboardContent);
+  }
+  syncCarouselNavigation();
+  BoilerAlarms.mountBubbles(alarmContainers, { onLayout: scheduleDashboardFit });
+  scheduleDashboardFit();
+
+  // =========================================================================
+  // MQTT
+  // =========================================================================
+  var dotEl = document.getElementById("dot");
+  var statusText = document.getElementById("status-text");
+
+  // Per-boiler last-message timestamps (epoch ms)
+  var lastMsg = {};
+  BOILERS.forEach(function (b) { lastMsg[b.id] = 0; });
+  var pageStartedAt = Date.now();
+  var activitySnapshotLoaded = false;
+  var STALE_MS = 2 * 60 * 1000; // 2 minutes
+  var OFFLINE_MS = 10 * 60 * 1000; // 10 minutes
+
+  function formatTimeMs(epochMs) {
+    return BoilerTime.clock(epochMs);
+  }
+
+  function updateOfflineNotice(offlineBoilers) {
+    if (offlineBoilers.length === 0) {
+      offlineNotice.hidden = true;
+      offlineNotice.textContent = "";
+      offlineInline.hidden = true;
+      offlineInline.textContent = "";
+      offlineInline.removeAttribute("aria-label");
+    } else {
+      offlineNotice.hidden = false;
+      offlineNotice.textContent = "\u26A0 Offline for 10+ min: " +
+        offlineBoilers.map(function (b) { return b.name; }).join(", ");
+      offlineInline.hidden = false;
+      offlineInline.textContent = "\u26A0 " +
+        (offlineBoilers.length === 1 ? offlineBoilers[0].name : offlineBoilers.length + " boilers") +
+        " offline";
+      offlineInline.setAttribute("aria-label", offlineNotice.textContent);
+    }
+  }
+
+  function refreshBoilerVisibility(now) {
+    var offlineBoilers = [];
+    var layoutChanged = false;
+    var panelsChanged = false;
+    var externalTemperatureChanged = false;
+
+    BOILERS.forEach(function (b) {
+      var panel = document.getElementById("panel-" + b.id);
+      var overlay = document.getElementById("stale-" + b.id);
+      if (!panel || !overlay) return;
+
+      var lastActivity = lastMsg[b.id] || pageStartedAt;
+      var ageMs = now - lastActivity;
+      var isOffline = lastMsg[b.id] === 0
+        ? activitySnapshotLoaded || ageMs > OFFLINE_MS
+        : ageMs > OFFLINE_MS;
+      var wasOffline = panel.classList.contains("offline");
+
+      panel.classList.toggle("offline", isOffline);
+      if (wasOffline !== isOffline) { layoutChanged = true; panelsChanged = true; }
+
+      if (isOffline) {
+        if (!b.quietUntilSeen || lastMsg[b.id] > 0) offlineBoilers.push(b);
+        if (Object.prototype.hasOwnProperty.call(extTemps, b.id)) {
+          delete extTemps[b.id];
+          externalTemperatureChanged = true;
+        }
+        return;
+      }
+
+      if (lastMsg[b.id] === 0 || ageMs > STALE_MS) {
+        overlay.classList.add("visible");
+        overlay.querySelector(".stale-label").textContent =
+          lastMsg[b.id] === 0 ? "Waiting for data\u2026" : "No data for 2+ min";
+      } else {
+        overlay.classList.remove("visible");
+      }
+    });
+
+    var noticeWasHidden = offlineNotice.hidden;
+    var previousNotice = offlineNotice.textContent;
+    updateOfflineNotice(offlineBoilers);
+    if (noticeWasHidden !== offlineNotice.hidden || previousNotice !== offlineNotice.textContent) {
+      layoutChanged = true;
+    }
+    if (externalTemperatureChanged) updateExtTemp();
+    if (panelsChanged) syncCarouselNavigation();
+    if (layoutChanged) scheduleDashboardFit();
+  }
+
+  function showLastUpdate(boilerId) {
+    var footer = document.getElementById("footer-" + boilerId);
+    if (footer) footer.textContent = (barMode ? "" : "last update: ") + formatTimeMs(lastMsg[boilerId]);
+  }
+
+  function recordBoilerActivity(boilerId, timestampMs) {
+    if (!visibleBoilerIds[boilerId]) return;
+
+    lastMsg[boilerId] = Math.max(lastMsg[boilerId] || 0, timestampMs);
+    showLastUpdate(boilerId);
+    refreshBoilerVisibility(timestampMs);
+  }
+
+  // External temperature — average of 1681 across all boilers
+  var extTemps = {};  // boilerId -> number
+  var extTempEl = document.getElementById("ext-temp");
+  var extTempValEl = document.getElementById("ext-temp-val");
+  function updateExtTemp() {
+    var vals = Object.values(extTemps);
+    if (vals.length === 0) {
+      extTempEl.style.display = "none";
+      return;
+    }
+    var avg = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    extTempValEl.textContent = avg.toFixed(1) + " \u00B0C";
+    extTempEl.style.display = "";
+  }
+
+  var proto = location.protocol === "https:" ? "wss:" : "ws:";
+  var wsUrl = proto + "//" + location.host + location.pathname.replace(/\/$/, "") + "/mqtt";
+
+  var client = mqtt.connect(wsUrl, {
+    username: "",
+    password: "",
+    reconnectPeriod: 5000,
+  });
+
+  client.on("connect", function () {
+    dotEl.classList.add("on");
+    statusText.textContent = OpenBoiler.demo ? "Demo" : "live";
+    client.subscribe("defro/#");
+  });
+
+  client.on("offline", function () {
+    dotEl.classList.remove("on");
+    statusText.textContent = "offline";
+  });
+
+  client.on("error", function () {
+    dotEl.classList.remove("on");
+    statusText.textContent = "error";
+  });
+
+  function flash(el) {
+    el.classList.remove("flash");
+    void el.offsetWidth;
+    el.classList.add("flash");
+  }
+
+  // A named value (a state), a rounded number or the reported text, with its unit.
+  function displayText(mapping, value) {
+    if (mapping.labels) {
+      return Object.prototype.hasOwnProperty.call(mapping.labels, value) ? mapping.labels[value] : mapping.name + " " + value;
+    }
+    if (mapping.round) { var n = parseFloat(value); if (!isNaN(n)) return String(Math.round(n)) + mapping.unit; }
+    return value + mapping.unit;
+  }
+
+  function setMetricValue(el, mapping, value) {
+    var text = displayText(mapping, value);
+    if (rowMode && mapping.primaryTemperature) {
+      var unit = document.createElement("span");
+      unit.className = "unit";
+      unit.textContent = mapping.unit;
+      el.replaceChildren(text.slice(0, -mapping.unit.length), unit);
+    } else {
+      el.textContent = text;
+    }
+  }
+
+  // Power card: lit bars for the working step, the level set on the stove in the label,
+  // and the auger time. Anything that is not a step (off, ignition) lights no bar.
+  function updatePower(mapping, value) {
+    var n = parseFloat(value);
+    if (mapping.part === "step") {
+      var level = n >= 1 && n <= mapping.steps ? Math.round(n) : 0;
+      var bars = document.querySelectorAll("#" + mapping.id + "-steps i");
+      for (var bar = 0; bar < bars.length; bar++) bars[bar].className = bar < level ? "on" : "";
+      document.getElementById(mapping.id + "-level").textContent = level ? String(level) : "\u2014";
+    } else if (mapping.part === "set") {
+      document.getElementById(mapping.id + "-label").textContent = isNaN(n) ? "Power" : "Power \u00B7 set " + n;
+    } else {
+      var feed = document.getElementById(mapping.id + "-feed");
+      feed.textContent = n > 0 ? (n / 100).toFixed(1) : "\u2014";
+      if (n > 0) {
+        var unit = document.createElement("span");
+        unit.className = "unit";
+        unit.textContent = " s";
+        feed.appendChild(unit);
+      }
+    }
+  }
+
+  // A flag datapoint carries one flag per decimal digit; read the mapping's digit.
+  function flagValue(mapping, value) {
+    if (!mapping.digit) return value;
+    var s = String(value);
+    if (!/^\d+$/.test(s)) return "\u2014";
+    var d = mapping.digit <= s.length ? s.charAt(s.length - mapping.digit) : "0";
+    return d === mapping.onWhen ? "ON" : "OFF";
+  }
+
+  // The Defro controllers report ON/OFF; the Onyx reports 1/0.
+  function setPumpBadge(el, value) {
+    var badge = document.createElement("span");
+    if (value === "1") value = "ON";
+    else if (value === "0") value = "OFF";
+    badge.className = "pump-badge " + (value === "ON" ? "on" : "off");
+    badge.textContent = value;
+    el.replaceChildren(badge);
+  }
+
+  function setMetricCardVisible(topic, visible) {
+    var mapping = elMap[topic];
+    if (!mapping || !mapping.hideWhenMissing || !mapping.cardId) return;
+
+    var cardEl = document.getElementById(mapping.cardId);
+    if (cardEl) {
+      if (barMode) {
+        cardEl.classList.toggle("missing", !visible);
+        return;
+      }
+      var nextDisplay = visible ? "" : "none";
+      if (cardEl.style.display !== nextDisplay) {
+        cardEl.style.display = nextDisplay;
+        scheduleDashboardFit();
+      }
+    }
+  }
+
+  function getBufferThresholds(prefix) {
+    if (!bufferThresholds[prefix]) {
+      bufferThresholds[prefix] = { blueMax: 39, yellowMax: 65 };
+    }
+    return bufferThresholds[prefix];
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function usefulBufferFraction(tempC, config) {
+    return clamp(
+      (tempC - config.usefulMin) / (config.usefulMax - config.usefulMin),
+      0,
+      1
+    );
+  }
+
+  function bufferLevelPercent(topTemp, midTemp, bottomTemp, config) {
+    var heights = config.sensorHeights;
+    var nodes = [
+      { h: 0.0, value: usefulBufferFraction(bottomTemp, config) },
+      { h: heights.bottom, value: usefulBufferFraction(bottomTemp, config) },
+      { h: heights.mid, value: usefulBufferFraction(midTemp, config) },
+      { h: heights.top, value: usefulBufferFraction(topTemp, config) },
+      { h: 1.0, value: usefulBufferFraction(topTemp, config) },
+    ];
+
+    var area = 0;
+    for (var i = 1; i < nodes.length; i++) {
+      var prev = nodes[i - 1];
+      var next = nodes[i];
+      area += ((prev.value + next.value) / 2) * (next.h - prev.h);
+    }
+
+    return area * 100;
+  }
+
+  function renderBufferLevel(prefix) {
+    var mapping = bufferLevelElMap[prefix];
+    var config = bufferLevelConfigMap[prefix];
+    if (!mapping || !config) return;
+
+    var valueEl = document.getElementById(mapping.id);
+    if (!valueEl || !valueEl.parentElement) return;
+
+    var topState = bufferState[prefix + "/" + config.topics.top];
+    var midState = bufferState[prefix + "/" + config.topics.mid];
+    var bottomState = bufferState[prefix + "/" + config.topics.bottom];
+
+    var topTemp = topState ? parseFloat(topState.value) : NaN;
+    var midTemp = midState ? parseFloat(midState.value) : NaN;
+    var bottomTemp = bottomState ? parseFloat(bottomState.value) : NaN;
+
+    if (isNaN(topTemp) || isNaN(midTemp) || isNaN(bottomTemp)) {
+      valueEl.parentElement.className = "buffer-level muted";
+      valueEl.textContent = "\u2014";
+      return;
+    }
+
+    var levelPct = Math.round(bufferLevelPercent(topTemp, midTemp, bottomTemp, config));
+    var fresh = !!(topState && topState.fresh && midState && midState.fresh && bottomState && bottomState.fresh);
+
+    valueEl.parentElement.className = "buffer-level " + (fresh ? "live" : "muted");
+    valueEl.textContent = levelPct + "%";
+  }
+
+  function tempBandClass(prefix, value) {
+    var thresholds = getBufferThresholds(prefix);
+    if (value > thresholds.yellowMax) return "hot";
+    if (value > thresholds.blueMax) return "warm";
+    return "cold";
+  }
+
+  function renderBufferState(topic) {
+    var mapping = bufferElMap[topic];
+    var state = bufferState[topic];
+    if (!mapping || !state) return;
+
+    var el = document.getElementById(mapping.id);
+    if (!el) return;
+
+    var value = Math.round(parseFloat(state.value));
+    if (isNaN(value)) {
+      el.className = "buffer-line muted";
+      el.textContent = "\u2014";
+      return;
+    }
+
+    if (!state.fresh) {
+      el.className = "buffer-line muted";
+      el.textContent = String(value);
+      return;
+    }
+
+    el.className = "buffer-line " + tempBandClass(mapping.prefix, value);
+    el.textContent = String(value);
+  }
+
+  function setBufferState(topic, rawValue, fresh, tsMs) {
+    bufferState[topic] = {
+      value: rawValue,
+      fresh: !!fresh,
+      ts: tsMs || null,
+    };
+    renderBufferState(topic);
+    var mapping = bufferElMap[topic];
+    if (mapping) renderBufferLevel(mapping.prefix);
+  }
+
+  function updateBufferThreshold(topic, rawValue) {
+    var mapping = bufferThresholdTopicMap[topic];
+    if (!mapping) return false;
+
+    var value = Math.round(parseFloat(rawValue));
+    if (!isNaN(value)) {
+      getBufferThresholds(mapping.prefix)[mapping.key] = value;
+      Object.keys(bufferElMap).forEach(function (bufferTopic) {
+        if (bufferElMap[bufferTopic].prefix === mapping.prefix) {
+          renderBufferState(bufferTopic);
+        }
+      });
+      renderBufferLevel(mapping.prefix);
+    }
+    return true;
+  }
+
+  client.on("message", function (topic, message, packet) {
+    var val = message.toString();
+    var topicParts = topic.split("/");
+    var activityBoilerId = topicParts.length === 3 ? topicParts[1] : null;
+
+    // Any non-retained MQTT message from a selected boiler counts as activity,
+    // even when that particular command is not displayed on the dashboard.
+    if (!(packet && packet.retain) && visibleBoilerIds[activityBoilerId]) {
+      recordBoilerActivity(activityBoilerId, Date.now());
+    }
+
+    // Track external temperature (1681) for the header average
+    if (topic.match(/^defro\/[^/]+\/1681$/)) {
+      var boilerId = topic.split("/")[1];
+      var parsed = parseFloat(val);
+      if (visibleBoilerIds[boilerId] && !isNaN(parsed)) {
+        extTemps[boilerId] = parsed;
+        updateExtTemp();
+      }
+    }
+
+    if (updateBufferThreshold(topic, val)) return;
+
+    var bufferMapping = bufferElMap[topic];
+    if (bufferMapping) {
+      if (packet && packet.retain) {
+        if (!bufferState[topic]) {
+          setBufferState(topic, val, false, null);
+        }
+        return;
+      }
+      setBufferState(topic, val, true, Date.now());
+      return;
+    }
+
+    if (powerMap[topic]) updatePower(powerMap[topic], val);
+
+    var mapping = elMap[topic];
+    if (mapping) {
+      var el = document.getElementById(mapping.id);
+      if (!el) return;
+      if (mapping.isPump) {
+        setPumpBadge(el, flagValue(mapping, val));
+      } else {
+        setMetricValue(el, mapping, val);
+      }
+      if (mapping.fuelCard) {
+        var fuelCard = document.getElementById(mapping.fuelCard);
+        if (fuelCard && fuelCard.style.display !== "") {
+          fuelCard.style.display = "";
+          scheduleDashboardFit();
+        }
+      }
+
+      // Retained messages populate values but don't count as fresh data
+      if (packet && packet.retain) return;
+
+      if (mapping.hideWhenMissing) {
+        optionalFreshMetricTs[topic] = Date.now();
+        setMetricCardVisible(topic, true);
+      }
+
+      flash(el);
+    }
+  });
+
+  // =========================================================================
+  // Pre-populate from database (avoids "waiting for data" on fresh values)
+  // =========================================================================
+  var FRESH_MS = 60 * 1000; // 60 seconds
+
+  var apiBase = location.pathname.replace(/\/$/, "");
+  fetch(apiBase + "/api/latest")
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var now = Date.now();
+      // Track the most recent ts per boiler to decide if overlay should clear
+      var boilerLatest = {}; // boilerId -> { ts: epoch_sec }
+
+      if (data.boilerActivity && typeof data.boilerActivity === "object") {
+        activitySnapshotLoaded = true;
+        BOILERS.forEach(function (b) {
+          var lastSeen = Number(data.boilerActivity[b.id]);
+          if (isFinite(lastSeen) && lastSeen > 0) {
+            lastMsg[b.id] = Math.max(lastMsg[b.id] || 0, lastSeen * 1000);
+          }
+        });
+      }
+
+      Object.keys(data.topics).forEach(function (topic) {
+        var entry = data.topics[topic];
+        var topicParts = topic.split("/");
+        var topicBoilerId = topicParts.length === 3 ? topicParts[1] : null;
+
+        // Keep the latest timestamp even when the value itself is too old to
+        // render. This lets a summer shutdown disappear immediately instead
+        // of waiting another ten minutes after every page load.
+        if (visibleBoilerIds[topicBoilerId] &&
+            (!boilerLatest[topicBoilerId] || entry.ts > boilerLatest[topicBoilerId].ts)) {
+          boilerLatest[topicBoilerId] = { ts: entry.ts };
+        }
+
+        // Seed external temperature from DB
+        var ageMs = now - entry.ts * 1000;
+        if (ageMs <= FRESH_MS && topic.match(/^defro\/[^/]+\/1681$/)) {
+          var parsed = parseFloat(entry.value);
+          var boilerId = topic.split("/")[1];
+          if (visibleBoilerIds[boilerId] && !isNaN(parsed)) {
+            extTemps[boilerId] = parsed;
+          }
+        }
+
+        if (updateBufferThreshold(topic, entry.value)) return;
+
+        var bufferMapping = bufferElMap[topic];
+        if (bufferMapping) {
+          setBufferState(topic, entry.value, ageMs <= FRESH_MS, entry.ts * 1000);
+          return;
+        }
+
+        if (powerMap[topic] && ageMs <= FRESH_MS) updatePower(powerMap[topic], entry.value);
+
+        var mapping = elMap[topic];
+        if (!mapping) return;
+
+        // Skip topics that are individually stale
+        if (ageMs > FRESH_MS) return;
+
+        var el = document.getElementById(mapping.id);
+        if (!el) return;
+        if (mapping.isPump) {
+          setPumpBadge(el, flagValue(mapping, entry.value));
+        } else {
+          setMetricValue(el, mapping, entry.value);
+        }
+        if (mapping.fuelCard) {
+          var fuelCard = document.getElementById(mapping.fuelCard);
+          if (fuelCard) fuelCard.style.display = "";
+        }
+        if (mapping.hideWhenMissing) {
+          optionalFreshMetricTs[topic] = entry.ts * 1000;
+          setMetricCardVisible(topic, true);
+        }
+      });
+
+      updateExtTemp();
+
+      // Apply the latest known activity for each boiler. The visibility check
+      // below removes panels whose newest database reading is over 10 min old.
+      Object.keys(boilerLatest).forEach(function (boilerId) {
+        lastMsg[boilerId] = Math.max(
+          lastMsg[boilerId] || 0,
+          boilerLatest[boilerId].ts * 1000
+        );
+      });
+      BOILERS.forEach(function (b) {
+        if (!lastMsg[b.id]) return;
+        showLastUpdate(b.id);
+      });
+      refreshBoilerVisibility(now);
+      scheduleDashboardFit();
+    })
+    .catch(function (err) {
+      console.error("[latest] fetch failed:", err);
+    });
+
+  // Periodic staleness check — show overlay when no data for 2 min
+  setInterval(function () {
+    var now = Date.now();
+    Object.keys(bufferState).forEach(function (topic) {
+      var state = bufferState[topic];
+      if (!state || !state.fresh || !state.ts) return;
+      if (now - state.ts > FRESH_MS) {
+        state.fresh = false;
+        renderBufferState(topic);
+        if (bufferElMap[topic]) renderBufferLevel(bufferElMap[topic].prefix);
+      }
+    });
+    Object.keys(elMap).forEach(function (topic) {
+      var mapping = elMap[topic];
+      if (!mapping.hideWhenMissing) return;
+
+      var lastFreshTs = optionalFreshMetricTs[topic];
+      setMetricCardVisible(topic, !!lastFreshTs && now - lastFreshTs <= FRESH_MS);
+    });
+    refreshBoilerVisibility(now);
+  }, 5000);
+
+  // =========================================================================
+  // Thermostat tiles — fetched from external temp API via proxy
+  // =========================================================================
+  var THERMO_IDS = {};  // deviceId -> { label, elId }
+  BOILERS.forEach(function (b) {
+    if (!b.thermostats) return;
+    b.thermostats.forEach(function (t) {
+      THERMO_IDS[t.deviceId] = { label: t.label, elId: "thermo-" + t.deviceId };
+    });
+  });
+
+  var lastThermostatData = [];
+  function updateThermostats(data) {
+    if (!Array.isArray(data)) return;
+    lastThermostatData = data;
+    data.forEach(function (device) {
+      device = Object.assign({}, device);
+      [["temperature", "observedAt"], ["relay_on", "relayObservedAt"], ["target_temp", "targetObservedAt"]].forEach(function (pair) {
+        if (!Number.isFinite(device[pair[1]]) || Date.now() - device[pair[1]] > 45 * 60000) device[pair[0]] = null;
+      });
+      var info = THERMO_IDS[device.id];
+      if (!info) return;
+
+      var valEl = document.getElementById(info.elId);
+      if (!valEl) return;
+
+      // Temperature
+      var temp = device.temperature;
+      var hasReading = temp !== null && temp !== undefined;
+      var reading = hasReading ? Number(temp).toFixed(1) : "—";
+      valEl.innerHTML = rowMode
+        ? reading + (hasReading ? "°" : "")
+        : reading + '<span class="unit"> °C</span>';
+
+      // On/off + target temp shown below the label
+      var cardEl = document.getElementById(info.elId + "-card");
+      if (!cardEl) return;
+
+      var statusEl = document.getElementById(info.elId + "-status");
+      if (!statusEl) return;
+
+      var parts = [];
+      var targetLabel = rowMode ? "" : "Target ";
+      var relayLabel = rowMode ? "" : "Relay ";
+      if (device.hasThermostat === true) {
+        if (Number.isFinite(device.target_temp)) {
+          parts.push('<div class="target">' + targetLabel + device.target_temp.toFixed(1) + (rowMode ? '°' : ' °C') +
+            (device.targetFreshness === "stale" ? ' · stale' : '') + '</div>');
+        } else {
+          parts.push('<div class="target">' + targetLabel + '—</div>');
+        }
+        var relay = device.relay_on;
+        parts.push('<span class="' + (relay === true ? 'badge-on' : 'badge-off') + '">' + relayLabel +
+          (relay === true ? 'ON' : relay === false ? 'OFF' : 'unknown') +
+          (device.relayFreshness === "stale" ? ' · stale' : '') + '</span>');
+      }
+      if (device.sourceUnavailable || device.freshness === "stale") parts.push('<div class="reading-stale">Stale data</div>');
+      statusEl.innerHTML = parts.join('');
+      cardEl.title = device.observedAt ? 'Temperature observed ' + BoilerTime.dateTime(device.observedAt) : 'No temperature observation';
+    });
+  }
+
+  function fetchThermostats() {
+    fetch(apiBase + "/api/thermostats")
+      .then(function (r) { if (!r.ok) throw new Error("Thermostat source unavailable"); return r.json(); })
+      .then(updateThermostats)
+      .catch(function (e) {
+        updateThermostats(lastThermostatData.map(function (d) { return Object.assign({}, d, {sourceUnavailable:true}); }));
+        console.warn("[thermostats] fetch failed:", e);
+      });
+  }
+
+  if (Object.keys(THERMO_IDS).length > 0) {
+    fetchThermostats();
+    setInterval(fetchThermostats, 30000);
+  }
+})();
+</script>
+</body>
+</html>

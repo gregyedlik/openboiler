@@ -1,0 +1,67 @@
+# OpenBoiler
+
+Self-hosted monitoring for pellet and biomass boilers. Track temperatures, fuel use and alarms. The public demo uses simulated data.
+
+[Dashboard demo](https://openboiler.com/demo/) · [3D viewer](https://openboiler.com/demo/hardware/) · [Wiring and print files](docs/hardware.md#enclosures) · [Firmware](firmware/) · [Server setup](docs/setup.md)
+
+![Five boilers with simulated temperatures, fuel levels, room readings and pump states](docs/dashboard.png)
+
+## Run the demo locally
+
+With Git and Docker Compose installed, run the following commands. Skip the first two if you already have this directory open.
+
+```sh
+git clone https://github.com/gregyedlik/openboiler.git
+cd openboiler
+docker compose up --build
+```
+
+Open [the home page](http://127.0.0.1:3000/) for the hardware and software links, or go straight to [the dashboard](http://127.0.0.1:3000/boilers/). Pick a fuel tile to see the last twelve hours, or open [alarm history](http://127.0.0.1:3000/boilers/alarms.html) to find a simulated ignition failure. On a phone, swipe between boilers or tap the dots. [See the mobile view](docs/mobile.png).
+
+Press Ctrl+C to stop. Demo readings refresh every five seconds. The demo uses a temporary SQLite directory, disables notifications and leaves the device MQTT port closed.
+
+### Run directly with Node.js
+
+Use Node.js 24 and npm. These commands install pinned dependencies and start the same demo.
+
+```sh
+cd server
+npm ci --ignore-scripts
+npm run demo
+```
+
+## Explore the hardware
+
+[Open the interactive 3D viewer](http://127.0.0.1:3000/boilers/hardware/) with the demo running. Explore Onyx, [DEFRO](http://127.0.0.1:3000/boilers/hardware/?model=defro) and [PelTec](http://127.0.0.1:3000/boilers/hardware/?model=peltec). Lift the lid, trace individual wires, isolate a board or download the print files. DEFRO and PelTec share a cover design with a single UTP entry and raised feet. The [PelTec print guide](docs/hardware.md#peltec-enclosure) includes the editable tray design and fit checks for the enclosed USB-C port. [Wiring diagrams, dimensions and firmware builds](docs/hardware.md) are also available offline.
+
+[![DEFRO bridge with its UTP cable, strain relief, Pico 2 W, Mini 560 PRO and MAX3232](docs/hardware.png)](docs/hardware.md)
+
+## What works today
+
+The dashboard uses five controller profiles. The server accepts device readings over MQTT, decodes them, stores them in SQLite and streams updates to the browser. The protocol notes distinguish checked readings from inferred labels.
+
+| Boiler | Profile | Included in this preview |
+| --- | --- | --- |
+| DEFRO Agro 35 kW | `agro` | TECH RS parser, Pico 2 W firmware and dashboard with buffer tank |
+| DEFRO Sigma 24 kW | `sigma` | TECH RS parser, Pico 2 W firmware and dashboard |
+| DEFRO Duo Uni 50 kW | `duo-uni` | TECH RS parser, Pico 2 W firmware and hot water readings |
+| Centrometal PelTec 24 | `peltec` | ESP32-C6 firmware, MQTT dashboard and a C frame codec with a host test |
+| Mareli Onyx Hydro 24 kW | `onyx` | ESP32-C6 firmware, MQTT dashboard and the Tiemme query list |
+
+The ESP32 bridges use private local settings. Remote administration and automatic firmware updates are excluded. The Agro buffer publisher is separate. This release has been tested with simulated data and compiled for the ESP32-C6. It has not been validated on physical boilers.
+
+## Connecting equipment
+
+Read the [setup guide](docs/setup.md) and [protocol notes](docs/protocols.md) before starting hardware mode. OpenBoiler is for observation. It cannot certify safe operation. A missing report can mean lost connectivity, and a repeated reading may be cached. Keep the controller's alarms and protection systems independent.
+
+## Development
+
+Run `npm test` from `server/` for the HTTP, MQTT, storage, notifications, demo and decoder tests. The protocol notes include the Python and C test commands. To contribute a controller mapping, include the model, controller revision, a synthetic example and how you checked the units. Keep site identifiers, configuration files and real telemetry out of submissions.
+
+## Credits
+
+[OpenBoiler](https://openboiler.com/) · [MIT license](LICENSE)
+
+Greg Marton created the OpenBoiler app icons and enclosure designs. The 3D viewer uses [Three.js](https://threejs.org/) under its MIT license.
+
+The Pico uses [Holdfast](https://github.com/gregyedlik/micropython-holdfast) under its [own MIT notice](firmware/pico/holdfast/LICENSE). Charts use [TradingView Lightweight Charts™](https://www.tradingview.com/) © 2025 TradingView, Inc., under Apache 2.0. Controller and product names identify compatible equipment. This is an independent project.

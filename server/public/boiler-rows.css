@@ -1,0 +1,182 @@
+/* Dedicated view for the office-cams iframe. Normal dashboard and phone
+   layouts continue to use their existing cards and carousel. */
+.boiler-rows .screen-canvas {
+  --row-columns: 224px 203px minmax(0, 1fr);
+  --room-columns: minmax(0, 1fr) 63px 48px 45px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.boiler-rows .dashboard-content { position: static; width: auto; flex: 1; display: flex; flex-direction: column; }
+.boiler-rows .conn-bar { height: 36px; display: grid; place-items: center; padding: 0; }
+.boiler-rows .status { background: white; border: 1px solid #e5e5e5; border-radius: 20px; padding: 4px 11px; font-size: 13px; color: #555; }
+.boiler-rows .stats-bubble { top: 8px; right: 14px; bottom: auto; width: 32px; height: 32px; font-size: 16px; }
+.boiler-rows .offline-notice { position: static; margin-top: 6px; }
+.boiler-rows .row-headings, .boiler-rows .panel {
+  display: grid;
+  grid-template-columns: var(--row-columns);
+  column-gap: 13px;
+  padding-inline: 14px;
+}
+.boiler-rows .row-headings {
+  align-items: end;
+  min-height: 36px;
+  margin: 5px 0;
+  color: #545454;
+  font-size: 14px;
+}
+.boiler-rows .carousel { flex: 1; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 6px; width: auto; }
+.boiler-rows .panel {
+  flex: 1 0 auto;
+  width: 100%;
+  align-items: center;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #e5e5e5;
+  padding-block: 7px;
+}
+.boiler-rows .panel.offline { display: none; }
+.boiler-rows .panel-header, .boiler-rows .panel-footer { text-align: left; margin: 0; }
+.boiler-rows .panel-header h2 { font-size: 25px; line-height: 1.05; letter-spacing: -.7px; }
+.boiler-rows .panel-header .sub { margin-top: 3px; font-size: 11px; color: #6b6b6b; }
+.boiler-rows .panel-footer { font-size: 10px; }
+.temperature-headings, .row-temperatures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.row-temperatures { margin: 6px 0; align-items: center; }
+.row-temperatures .card { padding: 0; border: 0; }
+.row-temperatures .icon, .row-temperatures .label, .row-equipment .sub-label, .row-equipment .buffer-level-label { display: none; }
+.row-temperatures .card .value, .row-temperatures::after { font-size: 38px; font-weight: 700; line-height: 1.1; letter-spacing: -1.6px; white-space: nowrap; }
+.row-temperatures .card .unit { font-size: 16px; font-weight: 700; color: inherit; letter-spacing: -.4px; }
+.row-temperatures:has(> .card:last-child[style*="none"])::after { content: "—"; }
+
+.row-equipment { border-right: 1px solid #e8e8e8; padding-right: 10px; }
+.equipment-reading { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; padding: 4px 0; border: 0; color: inherit; text-decoration: none; line-height: 1.15; }
+.equipment-reading > :first-child { color: #535353; font-size: 14px; }
+.equipment-reading > :last-child { font-size: 16px; font-weight: 650; text-align: right; white-space: nowrap; }
+.equipment-reading .valve-readings, .equipment-reading .buffer-stack { display: flex; flex: none; flex-direction: row; align-items: baseline; gap: 0; }
+.equipment-reading .valve-readings > * + *::before { content: " · "; }
+.equipment-reading .buffer-line { padding: 0; border: 0; font-size: 16px; }
+.equipment-reading .buffer-line + .buffer-line::before { content: " / "; color: #777; }
+.equipment-reading .buffer-level { border: 0; padding: 0; min-width: 0; }
+.equipment-reading .buffer-level-value { font-size: 16px; }
+.row-identity .alarm-bubble { margin-top: 4px; padding: 6px; gap: 4px; }
+.row-identity .alarm-bubble .icon { font-size: 16px; }
+
+.room-headings, .room-reading { display: grid; grid-template-columns: var(--room-columns); gap: 5px; align-items: center; }
+.room-headings span { text-align: right; font-size: 12px; }
+.room-reading { min-height: 34px; padding: 4px 0; border-bottom: 1px solid #eee; }
+.room-reading:last-child { border: 0; }
+.room-reading .label { font-size: 16px; }
+.room-reading .value { font-size: 23px; font-weight: 700; text-align: right; letter-spacing: -.6px; }
+.room-reading .unit { font-size: 11px; }
+.room-reading .thermo-right { display: contents; }
+.room-reading .target { text-align: right; font-size: 14px; color: #666; }
+.room-reading .thermo-right > span { justify-self: end; overflow-wrap: anywhere; max-width: 100%; }
+.row-equipment .pump-badge, .room-reading .badge-on, .room-reading .badge-off { padding: 2px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+.row-equipment .pump-badge.off, .room-reading .badge-off { background: none; color: #727272; padding-right: 0; }
+.row-equipment .pump-badge.on, .room-reading .badge-on { background: #267a3a; color: white; }
+.room-reading .reading-stale { grid-column: 1 / -1; color: #875300; font-size: 11px; }
+
+/* Bar kiosk: two compact panels in the 298 × 539 space beside the calendar. */
+.boiler-bar .screen-canvas {
+  --room-columns: minmax(0, 1fr) 46px 42px 38px;
+  padding: 7px;
+  font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.boiler-bar .row-headings, .boiler-bar .panel-header .sub,
+.boiler-bar .conn-bar:has(.dot.on) { display: none; }
+.boiler-bar .conn-bar { height: 26px; }
+.boiler-bar .status { padding: 2px 8px; font-size: 11px; }
+.boiler-bar .carousel { gap: 7px; }
+.boiler-bar .panel:not(.offline) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  flex: 1 0 0;
+  min-height: min-content;
+  border-radius: 13px;
+  padding: 10px 12px;
+}
+.boiler-bar .carousel:has(.offline) { justify-content: center; }
+.boiler-bar .carousel:has(.offline) .panel:not(.offline) { flex: 0 0 285px; }
+.boiler-bar .panel-header { display: flex; align-items: center; justify-content: space-between; }
+.boiler-bar .panel-header h2 { font-size: 20px; font-weight: 700; letter-spacing: -.6px; }
+.boiler-bar .panel-footer, .boiler-bar #ext-temp { font-size: 10px; color: #656565; }
+.boiler-bar .panel-footer::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin: 0 4px 1px 0;
+  background: #aaa;
+}
+.boiler-bar .dashboard-content:has(.dot.on) .panel:not(:has(.stale-overlay.visible)) .panel-footer::before {
+  background: var(--ok);
+}
+.boiler-bar .row-temperatures { margin: 6px 0 8px; gap: 0; }
+.boiler-bar .row-temperatures .card { display: block; text-align: center; border-radius: 0; }
+.boiler-bar .row-temperatures .card + .card { border-left: 1px solid #eee; }
+.boiler-bar .row-temperatures .label, .boiler-bar .row-temperatures .icon {
+  display: inline;
+  font-size: 10px;
+  color: #656565;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 550;
+}
+.boiler-bar .row-temperatures .card .value, .boiler-bar .row-temperatures::after {
+  font-size: 32px;
+  line-height: 1.04;
+  margin-top: 3px;
+}
+/* Keep the flue label and suppress the old value when telemetry expires. */
+.boiler-bar .row-temperatures .card.missing .value { display: none; }
+.boiler-bar .row-temperatures .card.missing::after {
+  content: "—";
+  display: block;
+  font-size: 32px;
+  line-height: 1.04;
+  margin-top: 3px;
+}
+.boiler-bar .row-temperatures .unit { margin-left: -2px; }
+.boiler-bar .room-headings, .boiler-bar .room-reading { gap: 0; }
+.boiler-bar .room-headings, .boiler-bar .room-headings > * {
+  font-size: 10px;
+  color: #656565;
+  font-weight: 550;
+  min-height: 19px;
+  line-height: 19px;
+}
+.boiler-bar .room-reading { min-height: 28px; border: 0; border-top: 1px solid #eee; }
+.boiler-bar .room-reading .label { font-size: 12px; letter-spacing: -.22px; }
+.boiler-bar .room-reading .value { font-size: 15px; }
+.boiler-bar .room-reading .target { font-size: 11px; }
+.boiler-bar .room-reading .thermo-right > span {
+  font-size: 10px;
+  padding: 0;
+  color: #686868;
+  background: none;
+  text-align: right;
+}
+.boiler-bar .room-reading .thermo-right .badge-on { color: #197639; }
+.boiler-bar .row-equipment {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 7px 10px;
+  margin-top: 3px;
+  border: 0;
+  border-top: 1px solid #e5e5e5;
+  padding: 7px 0 0;
+}
+.boiler-bar .equipment-reading { padding: 0; gap: 6px; justify-content: flex-start; }
+.boiler-bar .equipment-reading:nth-child(even) { justify-self: end; }
+.boiler-bar .equipment-reading > :first-child, .boiler-bar .equipment-reading > :last-child {
+  font-size: 12px;
+  white-space: normal;
+}
+.boiler-bar .equipment-reading .pump-badge { font-size: 10px; padding: 0; }
+.boiler-bar .equipment-reading .pump-badge.on { color: #197639; background: #e2f5e6; padding: 2px 5px; }

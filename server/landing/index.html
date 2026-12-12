@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenBoiler · Pellet and biomass boiler monitoring</title>
+<meta name="description" content="Self-hosted boiler monitoring. Try the dashboard, get the source and firmware, or download wiring diagrams and printable enclosures for DEFRO, Onyx and PelTec.">
+<link rel="icon" href="{{base}}/icon-192.png">
+<link rel="stylesheet" href="/welcome/styles.css">
+<script type="module" src="/welcome/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#software">Skip to software</a>
+<header><nav class="wrap" aria-label="Main">
+  <h1><img src="{{base}}/icon-192.png" alt="" width="44" height="44">OpenBoiler</h1>
+  <a href="#software">Software</a>
+  <a href="#hardware">Hardware</a>
+  <a class="source" href="https://github.com/gregyedlik/openboiler">GitHub <span aria-hidden="true">↗</span></a>
+</nav></header>
+<main class="wrap">
+<p class="intro">Self-hosted monitoring for pellet and biomass boilers.</p>
+<div class="columns">
+<section id="software" aria-labelledby="software-heading">
+ <div class="head"><h2 id="software-heading">Software</h2>
+  <a class="primary" id="dashboard" href="{{base}}/">Open demo <span aria-hidden="true">↗</span></a>
+ </div>
+ <div class="surface readings">
+  <div class="line"><strong>Simulated readings</strong><span id="sample">Loading…</span></div>
+  <table>
+   <caption class="sr">Demo boiler temperatures and water temperature history</caption>
+   <thead><tr><th scope="col">Boiler</th><th scope="col" class="chart">Water · 2 h</th><th scope="col">Water</th><th scope="col">Flue gas</th></tr></thead>
+   <tbody id="fleet"></tbody>
+  </table>
+  <noscript>Enable JavaScript for the demo. You can still download the code and hardware files.</noscript>
+ </div>
+ <nav class="links" aria-label="Demo pages">
+   <a href="{{base}}/stats.html">History</a><a href="{{base}}/fuel.html">Fuel</a>
+   <a href="{{base}}/alarms.html">Alarms</a><a href="{{base}}/detail.html">Raw data</a>
+ </nav>
+ <div class="resources">
+  <h3>Run it locally</h3>
+  <div class="links">
+    <a href="https://github.com/gregyedlik/openboiler">Source code ↗</a>
+    <a href="https://github.com/gregyedlik/openboiler/blob/main/docs/setup.md">Setup guide ↗</a>
+    <a href="https://github.com/gregyedlik/openboiler/tree/main/firmware">Firmware ↗</a>
+  </div>
+  <details><summary>Start the demo with Docker</summary>
+   <pre tabindex="0"><code>git clone https://github.com/gregyedlik/openboiler.git
+cd openboiler
+docker compose up --build</code></pre>
+   <div class="copy"><button hidden id="copy">Copy commands</button><span>Open <a href="http://127.0.0.1:3000/">localhost:3000</a> once it starts.</span></div>
+  </details>
+ </div>
+</section>
+<section id="hardware" aria-labelledby="hardware-heading">
+ <div class="head"><h2 id="hardware-heading">Hardware</h2>
+  <a class="primary" id="explore" href="{{base}}/hardware/?model=defro">3D viewer <span aria-hidden="true">↗</span></a>
+ </div>
+ <div class="surface model">
+  <nav class="choices" aria-label="Choose a bridge">
+    <a href="{{base}}/hardware/?model=defro" data-id="defro" aria-current="true">DEFRO</a>
+    <a href="{{base}}/hardware/?model=onyx" data-id="onyx">Onyx</a>
+    <a href="{{base}}/hardware/?model=peltec" data-id="peltec">PelTec</a>
+  </nav>
+  <iframe src="{{base}}/hardware/?model=defro&amp;embed=1" title="DEFRO bridge in 3D"></iframe>
+  <span id="gesture">Drag to rotate</span>
+ </div>
+ <nav class="links" aria-label="Selected bridge files">
+  <a id="wiring" href="{{base}}/hardware/?model=defro#wiring">Wiring diagram</a>
+  <a href="{{base}}/hardware/defro.3mf" download data-file=".3mf">Enclosure 3MF</a>
+  <a href="{{base}}/hardware/defro-tray.stl" download data-file="-tray.stl">Tray STL</a>
+  <a href="{{base}}/hardware/defro-lid.stl" download data-file="-lid.stl">Lid STL</a>
+ </nav>
+ <div class="resources" aria-live="polite">
+   <h3 id="fits">DEFRO Agro, Sigma and Duo Uni</h3>
+   <p id="parts">Pico 2 W · MAX3232 · Mini 560 PRO</p>
+   <p class="note" id="supply">One UTP cable carries RS-232 data and power.</p>
+   <div class="links">
+    <a id="firmware" href="https://github.com/gregyedlik/openboiler/tree/main/firmware/pico">Pico firmware ↗</a>
+    <a href="https://github.com/gregyedlik/openboiler/blob/main/docs/hardware.md">Build guide ↗</a>
+   </div>
+ </div>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><span>Preview · Verify wiring and fit on your hardware. Keep boiler safety controls independent.</span>
+<a href="https://github.com/gregyedlik/openboiler/blob/main/LICENSE">MIT license</a><a href="/welcome/notices.txt">Credits</a></div></footer>
+</body></html>

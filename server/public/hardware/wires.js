@@ -1,0 +1,102 @@
+// Millimetres in assembly space, Z up. These are illustrative paths, not PCB
+// footprints. The labels follow the reference harnesses in the SVG drawings.
+import {CatmullRomCurve3, Vector3} from 'three';
+
+// Position the print meshes around the wiring with the lid seated.
+export const assemblyOffsets={
+  onyx:{tray:[-86.5,-106,0],lid:[159.5,-106,23]},
+  defro:{tray:[-40.5,-46,0],lid:[42,-18.5,29.2]},
+  peltec:{tray:[-78.5,-107,0],lid:[170.5,-92,29.2]},
+};
+
+const rx=0x218ed4, tx=0xf58a28, ground=0x292f39, vcc=0xd32240, five=0x9b54cf;
+const signal='signal', power='power', gnd='ground';
+function wire(kind,color,label,...points){
+  return {kind,color,label,radius:.52,path:new CatmullRomCurve3(points.map(p=>new Vector3(...p)))};
+}
+function input(...args){return {...wire(...args),external:true,radius:.4}}
+
+// Onyx has two separate jacketed cables. Its 6P6C supply is unused.
+function onyx(){
+  const wires=[
+    input(signal,tx,'DE-9 2 → MB250 3',[18,-22.3,7.1],[15,-20,8],[9,-18,8],[7.8,-15,7.6],[7.8,-13.6,7.6]),
+    input(signal,rx,'MB250 4 → DE-9 3',[19,-22.3,5.95],[16,-19.5,6.3],[12,-17,6.7],[11,-15,7.6],[11,-13.6,7.6]),
+    input(gnd,ground,'MB250 2 → DE-9 5',[20.3,-22.3,6.3],[19.4,-19,8],[17.4,-16,8],[17.4,-13.6,7.6]),
+  ];
+  // Turn over the rear end of the central divider.
+  const pins=[
+    [gnd,ground,'HW-044 GND → C6 GND'],
+    [power,vcc,'C6 3V3 → HW-044 VCC'],
+    [signal,tx,'GPIO 19 → HW-044 TXD'],
+    [signal,rx,'HW-044 RXD → GPIO 18'],
+  ];
+  pins.forEach(([kind,color,label],i)=>{
+    const x=7.19+i*2.54,y=10.6+i*1.65;
+    const dest=[13.16,5.54,10.62,8.08][i];
+    // Drop the ground lead first to leave room for the other three above it.
+    const bend=[10,12.6,11.2,9.8][i], approach=[8,10.9,9.3,7.7][i];
+    wires.push(wire(kind,color,label,[x,18,10.6],[x,18,13.3],
+      [x-2,14.4+i*1.65,14.3+i*1.4],[1,y+1.6,13+i*1.4],[-5,12+i*1.65,14-i*1.3],
+      [-7.55-i*2.15,11+i*1.65,bend],[-8.25-i*2.25,dest,approach],[-8.25,dest,6.6],[-8.25,dest,4.82]));
+  });
+  return wires;
+}
+
+function defro(){
+  const wires=[
+    input(signal,tx,'DE-9 2 → K1Pv4 1',[-16.9,-13.5,9.65],[-20,-12.95,12.2],[-25.95,-11.6,11.8],[-25.95,-9.6,11.8]),
+    input(signal,rx,'K1Pv4 3 → DE-9 3',[-16.35,-13.5,8.15],[-19.5,-12.8,9.1],[-22.75,-11.8,11.3],[-22.75,-9.6,11.8]),
+    input(gnd,ground,'K1Pv4 2 → DE-9 5',[-15.3,-13.5,8.8],[-15.7,-12.8,10.4],[-16.35,-11.2,11.8],[-16.35,-9.6,11.8]),
+    input(power,five,'K1Pv4 5 or 6 → IN+',[-14.3,-13.5,9.1],[-10,-11,11],[-3,-11,9],[-.58,-11.5,5],[-.58,-11.5,2.2]),
+    input(gnd,ground,'K1Pv4 2 or 4 → IN−',[-14,-13.5,8.1],[-9,-13.3,9],[4,-13,10],[9.58,-11.5,6],[9.58,-11.5,2.2]),
+    wire(power,five,'Mini 560 OUT+ → VSYS',[-.58,17.5,2.2],[-.58,17.5,7],[6,14,9],[11.5,6,10.5],[13.2,-7,11],[17.75,-9.84,10.5],[17.75,-9.84,8.02]),
+    wire(gnd,ground,'Mini 560 OUT− → Pico GND',[9.58,17.5,2.2],[9.58,17.5,7.5],[12.5,12,10],[14.5,4,10.5],[15,-5,11],[17.75,-7.3,10],[17.75,-7.3,8.02]),
+  ];
+  // With the USB connector toward the tongue, GP0 and GP1 are on the right.
+  const pins=[
+    [signal,rx,'MAX3232 TTL out → GP1',[36.25,-9.84,8.02]],
+    [signal,tx,'GP0 → MAX3232 TTL in',[36.25,-12.38,8.02]],
+    [gnd,ground,'MAX3232 GND → Pico GND',[17.75,18.1,8.02]],
+    [power,vcc,'Pico 3V3 → MAX3232 VCC',[17.75,-2.22,8.02]],
+  ];
+  pins.forEach(([kind,color,label],i)=>{
+    const x=-26.56+2.54*i,y=20.6-1.7*i;
+    const [ex,ey]=pins[i][3];
+    const end=i<2?[[20,y-3,17],[31-i*3,8,15],[34-i*3,-4-i*3,13]]
+      :i===2?[[14,18,14]]:[[14,10,14],[16,.5,13]];
+    wires.push(wire(kind,color,label,[x,24,14.9],[x,24,17.5],
+      [x+1,24-i*1.95,21.5-i*1.4],[-11,y+1.6,21.5-i*1.4],[-2,y,17],[8,y,16],
+      ...end,[ex,ey,10.5],pins[i][3]));
+  });
+  return wires;
+}
+
+function peltec(){
+  const wires=[
+    input(signal,rx,'RJ45 1 ↔ PRG232 A+',[-16.9,-11.5,9.65],[-21,-8,11],[-28,-5,10],[-31.08,-3.6,8.5],[-31.08,-3.6,5.95]),
+    input(signal,tx,'RJ45 2 ↔ PRG232 B−',[-16.35,-11.5,8.15],[-20,-8,9],[-24,-6,9],[-26,-3.6,8],[-26,-3.6,5.95]),
+    input(gnd,ground,'RJ45 3 → PRG232 GND',[-15.4,-11.5,9.15],[-17,-8,10],[-20.92,-3.6,8.7],[-20.92,-3.6,5.95]),
+    input(power,five,'RJ45 4 or 5 via fuse → IN+',[-14.35,-11.5,9.3],[-11,-8,11],[-6,-8,10],[-5.08,-9,8],[-5.08,-9,5.95]),
+    input(gnd,ground,'RJ45 3 GND → IN−',[-14.1,-11.5,8.1],[-10,-10.7,9],[1,-10.7,9],[5.08,-9,8],[5.08,-9,5.95]),
+    wire(power,five,'Mini 560 OUT+ → C6 5 V',[-5.08,20,5.95],[-5.08,20,8],[1,21,10],[8,26,10],[12,28.5,10],[17,27.2,10],[19.5,22,10],[17.75,16.12,8.5],[17.75,16.12,6.07]),
+    wire(gnd,ground,'Mini 560 OUT− → C6 GND',[5.08,20,5.95],[5.08,20,8],[7,22,9],[10.5,27,9],[14.5,27.4,9],[16.4,24,9],[16.6,16,10],[17.75,13.58,8.5],[17.75,13.58,6.07]),
+  ];
+  // Snake around the rear of both 28 mm walls and in front of the screw post.
+  const pins=[
+    [gnd,ground,'PRG232 GND → C6 GND'],
+    [signal,rx,'PRG232 RXD → GPIO 19'],
+    [signal,tx,'GPIO 18 → PRG232 TXD'],
+    [power,vcc,'C6 3V3 → PRG232 VCC'],
+  ];
+  pins.forEach(([kind,color,label],i)=>{
+    const x=-29.81+i*2.54, outer=34.3-i*1.55, inner=22.6-i*1.55;
+    const z=16.8-i*1.1, dest=18.66-i*2.54;
+    wires.push(wire(kind,color,label,[x,35.4,5.95],[x,35.4,9.5],
+      [x+3,outer+1.7,z],[-15,outer,z],[-11,outer-1,z],
+      [-7,inner+2,z],[-3,inner,z],[3,inner,z],[7,inner+2,z],
+      [11,outer-1,z],[15,outer,z],[22,outer-1,z],[28-i*1.6,outer-4,z],
+      [32-i*1.55,dest+4,z-1],[33.25,dest,9],[33.25,dest,6.07]));
+  });
+  return wires;
+}
+export const routes={onyx,defro,peltec};

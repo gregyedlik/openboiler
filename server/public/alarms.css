@@ -1,0 +1,20 @@
+.card.alarm-bubble { text-decoration: none; background: #fff0f0; border-color: #ce6666; color: #941b1b; }
+.card.alarm-bubble[hidden] { display: none; }
+.card.alarm-bubble.unknown { background: #fff8e8; border-color: #d6ad55; color: #754a00; }
+.alarm-bubble-content { min-width: 0; }
+.alarm-bubble-content strong, .alarm-bubble-content span { display: block; }
+.alarm-bubble-content strong { font-size: 1.1rem; margin-bottom: .25rem; }
+.alarm-bubble-content span { font-size: .85rem; line-height: 1.35; }
+.alarm-bubble:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.push-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0; }
+.push-actions button { border: 1px solid #ccc; border-radius: 7px; padding: .7rem 1rem; font: inherit; font-size: .85rem; cursor: pointer; background: white; }
+.push-actions #push-enable { color: white; background: #c8102e; border-color: #c8102e; }
+.push-actions button:disabled { opacity: .5; cursor: default; }
+.push-actions [hidden] { display: none; }
+.push-prompt { margin: auto; width: min(420px, calc(100% - 2rem)); box-sizing: border-box; padding: 1.5rem; border: 0; border-radius: 16px; background: white; color: #222; box-shadow: 0 12px 48px #0003; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.push-prompt::backdrop { background: #0005; }
+.push-prompt h2 { font-size: 1.25rem; margin: 0 0 .7rem; }
+.push-prompt p { font-size: .9rem; line-height: 1.5; }
+.push-prompt .push-actions { margin-bottom: 0; }
+.push-prompt #push-status:empty { display: none; }
+.push-prompt #push-status { margin-top: .8rem; }

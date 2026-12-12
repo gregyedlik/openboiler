@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alarms · OpenBoiler</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="alarm-page.css">
+<script src="time.js" defer></script>
+<script src="alarms.js" defer></script>
+<script src="notifications.js" defer></script>
+<script src="site.js"></script>
+<script defer src="mode.js"></script>
+</head>
+<body>
+<main id="alarms">
+  <nav><a class="back" href="./">← Boilers</a></nav>
+  <header class="page-header">
+    <h1>Alarms</h1>
+    <details class="notification-menu" id="push-controls">
+      <summary>Notifications <span class="notification-state" id="push-device-state">Checking…</span></summary>
+      <div class="notification-panel">
+        <strong>Notifications on this device</strong>
+        <p>Get a notification when any boiler reports a new alarm or an unrecognized state.</p>
+        <div class="notification-actions">
+          <button class="plain-button primary-button" id="push-enable" disabled>Enable on this device</button>
+          <button class="plain-button" id="push-test" hidden disabled>Send test notification</button>
+        </div>
+        <p class="feedback" id="push-status" role="status">Checking notification support…</p>
+      </div>
+    </details>
+  </header>
+
+  <section aria-labelledby="status-heading">
+    <h2 class="status-heading" id="status-heading">Latest boiler reports</h2>
+    <div class="boiler-list" id="boiler-reports"></div>
+    <p class="alarm-notice" id="report-notice" role="status">Loading boiler reports…</p>
+  </section>
+
+  <section class="history" aria-labelledby="history-heading">
+    <header class="history-heading">
+      <h2 id="history-heading" tabindex="-1">Alarm history</h2>
+      <div class="filter" role="group" aria-label="Filter history">
+        <button id="alerts" aria-pressed="true">Alerts only</button>
+        <button id="all" aria-pressed="false">All reports</button>
+      </div>
+    </header>
+    <div class="history-list" id="history-list"></div>
+    <div class="history-footer">
+      <div class="navigation">
+        <button class="plain-button" id="latest" hidden>Latest reports</button>
+        <button class="plain-button" id="older" hidden>Older reports</button>
+      </div>
+      <details class="about">
+        <summary>About these reports</summary>
+        <p>Times show when the server received reports in Central European time. A row groups consecutive reports of the same state. Open it for the first and last receipt times and the controller code.</p>
+        <p>A boiler's box can repeat a saved reading. An out-of-date report keeps any last reported alarm visible. Acknowledge or reset alarms on the boiler controller.</p>
+        <p>History covers 90 days. The server also keeps the latest report for each boiler.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

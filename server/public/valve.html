@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f5f5">
+<title>Valve — Agro — OpenBoiler</title>
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --accent: #c8102e;
+    --text: #1a1a1a;
+    --dim: #888;
+    --border: rgba(0,0,0,0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.2rem;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1.2rem);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    text-decoration: none;
+    padding: 0.45rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 0.6rem;
+    transition: opacity 0.15s;
+  }
+  .back-btn:hover { opacity: 0.85; }
+
+  .header { text-align: center; margin-bottom: 0.6rem; }
+  .header h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+  }
+  .header .sub {
+    font-size: 0.75rem;
+    color: var(--dim);
+    margin-top: 0.1rem;
+  }
+
+  /* Toggle chips */
+  .toggles {
+    display: flex;
+    gap: 0.35rem;
+    margin-bottom: 0.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .toggle-chip {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    opacity: 0.5;
+    user-select: none;
+  }
+  .toggle-chip.active {
+    opacity: 1;
+    border-color: currentColor;
+  }
+
+  /* Crosshair legend */
+  .chart-wrap { position: relative; }
+  .chart-legend {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2;
+    pointer-events: none;
+    font-size: 0.7rem;
+    line-height: 1.6;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .chart-legend.show { opacity: 1; }
+  .chart-legend span {
+    display: inline-block;
+    margin-right: 0.6rem;
+    white-space: nowrap;
+  }
+
+  /* Chart container */
+  .chart-wrap {
+    width: 100%;
+    max-width: 1400px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.6rem;
+    overflow: hidden;
+  }
+  #chart {
+    width: 100%;
+    height: 350px;
+  }
+  @media (max-width: 699px) {
+    body { padding-left: 0; padding-right: 0; }
+    .chart-wrap { border-radius: 0; border-left: none; border-right: none; padding: 0.3rem 0; }
+  }
+  @media (min-width: 700px) {
+    #chart { height: 600px; }
+  }
+
+  .loading {
+    text-align: center;
+    color: var(--dim);
+    font-size: 0.8rem;
+    padding: 2rem 0;
+  }
+</style>
+<script src="site.js"></script>
+<script defer src="mode.js"></script>
+</head>
+<body>
+
+<a class="back-btn" href="./">&#x2B05;&#xFE0F; Dashboard</a>
+
+<div class="header">
+  <h1>Agro Valve</h1>
+  <div class="sub">4-way valve &middot; 7 days</div>
+</div>
+
+<div class="toggles" id="toggles"></div>
+
+<div class="chart-wrap">
+  <div class="chart-legend" id="chart-legend"></div>
+  <div id="chart"></div>
+  <div class="loading" id="loading">Loading data&hellip;</div>
+</div>
+
+<script src="time.js"></script>
+<script src="vendor/charts.js"></script>
+<script>
+(function () {
+  var HOURS = 168; // 7 days
+
+  var PARAMS = [
+    { key: "157d", label: "Boiler",       emoji: "\uD83D\uDD25", color: "#c8102e", scale: "right", min: 5, max: 100, on: true, z: 5 },
+    { key: "1614", label: "Valve temp",   emoji: "\uD83C\uDF21\uFE0F", color: "#6a4fc8", scale: "right", on: true, z: 4 },
+    { key: "16c1", label: "Return temp",  emoji: "\uD83D\uDD35", color: "#0288d1", scale: "right", on: true, z: 3 },
+    { key: "15ac", label: "Valve open",   emoji: "\uD83D\uDD04", color: "#2196f3", scale: "right", min: 0, max: 100, on: true, z: 2 },
+    { key: "1589", label: "Pump",         emoji: "\uD83C\uDF00", color: "#34a853", isPump: true, on: true, z: 1 },
+  ];
+
+  var PREFIX = "defro/agro";
+
+  // =========================================================================
+  // State
+  // =========================================================================
+  var chartObj = null;
+  var seriesMap = {};
+  var dataMap = {};
+  var activeParams = {};
+  var resizeObserver = null;
+
+  var togglesEl = document.getElementById("toggles");
+
+  // Init active state & build toggle chips
+  PARAMS.forEach(function (p) {
+    activeParams[p.key] = !!p.on;
+
+    var chip = document.createElement("button");
+    chip.className = "toggle-chip" + (activeParams[p.key] ? " active" : "");
+    chip.style.color = p.color;
+    chip.style.borderColor = activeParams[p.key] ? p.color : "";
+    chip.textContent = p.emoji + " " + p.label;
+    chip.addEventListener("click", function () {
+      activeParams[p.key] = !activeParams[p.key];
+      chip.classList.toggle("active", activeParams[p.key]);
+      chip.style.borderColor = activeParams[p.key] ? p.color : "";
+      if (seriesMap[p.key]) {
+        seriesMap[p.key].applyOptions({ visible: activeParams[p.key] });
+      }
+    });
+    togglesEl.appendChild(chip);
+  });
+
+  // =========================================================================
+  // Create chart
+  // =========================================================================
+  function createChart() {
+    var container = document.getElementById("chart");
+    container.innerHTML = "";
+    seriesMap = {};
+
+    if (resizeObserver) resizeObserver.disconnect();
+
+    var chartHeight = container.clientHeight || 350;
+    var narrow = window.innerWidth < 700;
+
+    chartObj = LightweightCharts.createChart(container, {
+      width: container.clientWidth,
+      height: chartHeight,
+      layout: {
+        background: { type: "solid", color: "#ffffff" },
+        textColor: "#888",
+        fontSize: 11,
+      },
+      grid: {
+        vertLines: { color: "rgba(0,0,0,0.04)" },
+        horzLines: { color: "rgba(0,0,0,0.04)" },
+      },
+      rightPriceScale: {
+        visible: !narrow,
+        borderColor: "rgba(0,0,0,0.08)",
+        scaleMargins: { top: 0.08, bottom: 0.08 },
+      },
+      leftPriceScale: {
+        visible: false,
+        borderColor: "rgba(0,0,0,0.08)",
+        scaleMargins: { top: 0.08, bottom: 0.08 },
+      },
+      localization: { locale: "en-GB", timeFormatter: BoilerTime.chartLabel },
+      timeScale: {
+        borderColor: "rgba(0,0,0,0.08)",
+        timeVisible: true,
+        secondsVisible: false,
+        fixLeftEdge: true,
+        fixRightEdge: true,
+        tickMarkFormatter: function (time) {
+          return BoilerTime.chartDay(time);
+        },
+      },
+      crosshair: {
+        mode: LightweightCharts.CrosshairMode.Normal,
+      },
+      handleScroll: { vertTouchDrag: false },
+    });
+
+    // Sort by z so lower-z series render behind
+    var sorted = PARAMS.slice().sort(function (a, b) { return (a.z || 0) - (b.z || 0); });
+    sorted.forEach(function (p) {
+      if (p.isPump) {
+        seriesMap[p.key] = chartObj.addAreaSeries({
+          lineColor: "rgba(52,168,83,0.25)",
+          topColor: "rgba(52,168,83,0.08)",
+          bottomColor: "rgba(52,168,83,0.02)",
+          lineWidth: 1,
+          visible: activeParams[p.key],
+          title: p.emoji + " " + p.label,
+          priceScaleId: "pump",
+          lastValueVisible: true,
+          priceLineVisible: false,
+          lineType: LightweightCharts.LineType.WithSteps,
+          priceFormat: { type: "custom", formatter: function (v) { return v >= 1 ? "ON" : "OFF"; } },
+          autoscaleInfoProvider: function () { return { priceRange: { minValue: 0, maxValue: 1 } }; },
+        });
+        chartObj.priceScale("pump").applyOptions({
+          scaleMargins: { top: 0.08, bottom: 0.08 },
+          visible: !narrow,
+        });
+      } else {
+        var lineOpts = {
+          color: p.color,
+          lineWidth: 2,
+          visible: activeParams[p.key],
+          title: p.emoji + " " + p.label,
+          priceScaleId: p.scale || "right",
+          lastValueVisible: true,
+          priceLineVisible: false,
+        };
+        if (p.min !== undefined && p.max !== undefined) {
+          lineOpts.autoscaleInfoProvider = (function (mn, mx) {
+            return function () { return { priceRange: { minValue: mn, maxValue: mx } }; };
+          })(p.min, p.max);
+        }
+        seriesMap[p.key] = chartObj.addLineSeries(lineOpts);
+      }
+    });
+
+    resizeObserver = new ResizeObserver(function () {
+      chartObj.applyOptions({ width: container.clientWidth });
+    });
+    resizeObserver.observe(container);
+
+    // Crosshair legend
+    var legendEl = document.getElementById("chart-legend");
+
+    function closestIdx(arr, t) {
+      if (!arr.length) return -1;
+      var lo = 0, hi = arr.length - 1;
+      while (lo < hi) {
+        var mid = (lo + hi) >> 1;
+        if (arr[mid].time < t) lo = mid + 1; else hi = mid;
+      }
+      if (lo > 0 && Math.abs(arr[lo - 1].time - t) <= Math.abs(arr[lo].time - t)) lo--;
+      return lo;
+    }
+
+    chartObj.subscribeCrosshairMove(function (param) {
+      if (!param.time) {
+        legendEl.classList.remove("show");
+        return;
+      }
+      var t = param.time;
+      var parts = [];
+      PARAMS.forEach(function (p) {
+        if (p.isPump) return;
+        if (!activeParams[p.key]) return;
+        var pts = dataMap[p.key];
+        if (!pts || !pts.length) return;
+        var idx = closestIdx(pts, t);
+        if (idx < 0) return;
+        var v = pts[idx].value;
+        if (typeof v === "number") v = v.toFixed(1);
+        parts.push('<span style="color:' + p.color + '">' + p.emoji + ' ' + v + '</span>');
+      });
+      if (parts.length) {
+        legendEl.innerHTML = parts.join("");
+        legendEl.classList.add("show");
+      } else {
+        legendEl.classList.remove("show");
+      }
+    });
+  }
+
+  // =========================================================================
+  // Fetch data & render
+  // =========================================================================
+  function fetchAndRender() {
+    var loadingEl = document.getElementById("loading");
+    loadingEl.style.display = "block";
+    loadingEl.textContent = "Loading data\u2026";
+
+    var apiUrl = "api/readings?hours=" + HOURS + "&boiler=agro&topics=" + PARAMS.map(function (p) { return p.key; }).join(",");
+
+    fetch(apiUrl)
+      .then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "History unavailable"); return data; }); })
+      .then(function (data) {
+        loadingEl.style.display = "none";
+
+        PARAMS.forEach(function (p) {
+          var topic = PREFIX + "/" + p.key;
+          var raw = data.series[topic] || [];
+          var points = raw.map(function (d) {
+            var t = d.time;
+            if (p.isPump) {
+              var isOn = (d.value === "ON" || d.value === "1");
+              return { time: t, value: isOn ? 1 : 0 };
+            }
+            var v = parseFloat(d.value);
+            return { time: t, value: isNaN(v) ? 0 : v };
+          });
+
+          // Gap detection
+          if (points.length > 2) {
+            var intervals = [];
+            for (var j = 1; j < points.length; j++) intervals.push(points[j].time - points[j - 1].time);
+            intervals.sort(function (a, b) { return a - b; });
+            var median = intervals[Math.floor(intervals.length / 2)];
+            var gapThreshold = median * 3;
+            var withGaps = [points[0]];
+            for (var j = 1; j < points.length; j++) {
+              var gap = points[j].time - points[j - 1].time;
+              if (gap > gapThreshold && median > 0) {
+                for (var t = points[j - 1].time + median; t < points[j].time; t += Math.max(median, Math.ceil(HOURS * 3600 / 2000))) {
+                  withGaps.push({ time: t });
+                }
+              }
+              withGaps.push(points[j]);
+            }
+            points = withGaps;
+          }
+
+          dataMap[p.key] = points.filter(function (pt) { return pt.value !== undefined; });
+          seriesMap[p.key].setData(points);
+        });
+
+        var nowUtc = Math.floor(Date.now() / 1000);
+        var fromUtc = nowUtc - HOURS * 3600;
+        chartObj.timeScale().setVisibleRange({ from: fromUtc, to: nowUtc });
+      })
+      .catch(function (err) {
+        loadingEl.style.display = "block";
+        loadingEl.textContent = err.message || "Error loading data";
+        console.error(err);
+      });
+  }
+
+  // =========================================================================
+  // Init
+  // =========================================================================
+  createChart();
+  fetchAndRender();
+})();
+</script>
+<footer style="text-align:center;font:12px/1.6 system-ui;color:#555;margin:12px">Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a> © 2025 TradingView, Inc.</footer>
+</body>
+</html>

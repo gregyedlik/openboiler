@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware · OpenBoiler</title>
+<link rel="icon" href="../icon-192.png">
+<script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embed')</script>
+<link rel="stylesheet" href="hardware.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script defer src="../site.js"></script>
+<script type="module" src="viewer.js"></script>
+</head>
+<body>
+<header><nav><a href="../" class="brand"><img width="34" height="34" alt="" src="../icon-192.png">OpenBoiler</a><span>Hardware</span><a class="back" href="../">Dashboard ↗</a></nav></header>
+<main>
+<section class="assembly" aria-labelledby="model">
+  <div class="stage">
+    <div id="canvas" tabindex="0" role="group" aria-label="Onyx assembly. Drag to rotate, scroll or pinch to zoom. Keyboard arrows rotate and plus or minus zoom."></div>
+    <select id="wires" aria-label="Show wiring" hidden>
+      <option value="all">All wires</option>
+      <option value="signal">Signals</option>
+      <option value="power">Power</option>
+      <option value="ground">Ground</option>
+      <option value="off">Hide wiring</option>
+      <optgroup id="connections" label="Trace one connection"></optgroup>
+    </select>
+    <div class="tools" aria-label="View controls">
+      <button id="reset" title="Reset view" aria-label="Reset view">↺</button>
+      <button id="plus" title="Zoom in" aria-label="Zoom in">+</button>
+      <button id="minus" title="Zoom out" aria-label="Zoom out">−</button>
+    </div>
+    <div class="views" aria-label="Assembly view">
+      <button data-view="closed">Closed</button><button data-view="open" aria-pressed="true">Inside</button><button data-view="split">Exploded</button>
+    </div>
+    <small id="hint" role="status">Loading the print files…</small>
+  </div>
+  <div class="panel">
+    <div class="tabs models" aria-label="Bridge"><button data-model="onyx" aria-pressed="true">Onyx</button><button data-model="defro">DEFRO</button><button data-model="peltec">PelTec</button></div>
+    <div class="eyebrow">Mareli Onyx Hydro · 24 kW</div>
+    <h1 id="model">Onyx bridge</h1>
+    <p id="description">A single screw holds the lid and tray against the wall. Two cable ties take the strain off the boards.</p>
+    <div class="parts"><button data-part="c6"><i></i>ESP32-C6 <span>Wi-Fi</span></button>
+      <button data-part="hw"><i></i>HW-044 <span>RS-232</span></button>
+      <button data-part="power" hidden><i></i>Mini 560 PRO <span>5 V buck</span></button>
+      <button data-part="case"><i></i>Enclosure <span>PETG</span></button></div>
+    <div id="note" aria-live="polite">The tray and lid use the actual print geometry. The boards illustrate component placement.</div>
+    <a class="download" href="onyx.3mf" download>Download print plate <span>3MF ↓</span></a>
+    <div class="links"><a id="tray" href="onyx-tray.stl" download>Tray STL</a> <a id="lid" href="onyx-lid.stl" download>Lid STL</a> <a href="#wiring">View wiring ↓</a></div>
+  </div>
+</section>
+<section id="wiring">
+  <div class="whead"><h2>Wiring diagrams</h2>
+  <div class="tabs"><button data-board="onyx" aria-pressed="true">Onyx</button><button data-board="defro">DEFRO</button><button data-board="peltec">PelTec</button></div></div>
+  <div class="diagram"><a id="full" href="onyx.svg" target="_blank"><picture><source media="(max-width:820px)" id="compact" srcset="onyx-mobile.svg"><img src="onyx.svg" id="drawing" alt="Mareli Onyx signal and supply connections"></picture></a></div>
+  <div class="legend"><a id="sheet" href="onyx.svg" download>Download SVG ↓</a><span>Check the actual controller revision and converter markings with a qualified installer. Power connections vary by controller revision.</span></div>
+</section>
+<footer>OpenBoiler · openboiler.com</footer>
+</main>
+<script>
+for(const button of document.querySelectorAll('[data-board]')) button.onclick=()=>{
+  for(const tab of document.querySelectorAll('[data-board]')) tab.setAttribute('aria-pressed',String(tab===button));
+  const file=button.dataset.board+'.svg';
+  const picture=document.getElementById('drawing');
+  document.getElementById('full').href=file;
+  document.getElementById('compact').srcset=button.dataset.board+'-mobile.svg';
+  picture.src=file;picture.alt=button.textContent+' signal and supply connections';
+  document.getElementById('sheet').href=file;
+};
+</script>
+</body></html>

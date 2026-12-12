@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f5">
+<title>Detail — OpenBoiler</title>
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --accent: #c8102e;
+    --text: #1a1a1a;
+    --dim: #888;
+    --ok: #34a853;
+    --off: #ccc;
+    --border: rgba(0,0,0,0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    padding: 1.2rem;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1.2rem);
+  }
+
+  .page-nav { max-width: 1100px; margin: 0 auto 0.8rem; }
+  .page-nav a { color: var(--accent); font-size: 0.85rem; text-underline-offset: 3px; }
+  .header { text-align: center; margin-bottom: 1rem; }
+  .header h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+  }
+
+  .conn-bar { text-align: center; margin-bottom: 0.8rem; }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.7rem;
+    color: var(--dim);
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--off);
+    transition: background 0.3s;
+  }
+  .dot.on { background: var(--ok); }
+
+  .table-wrap.onyx-table { margin-top: 1rem; }
+  .table-wrap {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    overflow-x: auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    text-align: left;
+    padding: 0.7rem 0.8rem;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+    border-bottom: 2px solid var(--border);
+  }
+
+  tbody td {
+    padding: 0.45rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* Command column */
+  .cmd-hex {
+    font-family: "SF Mono", "Menlo", "Monaco", "Consolas", monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cmd-name {
+    font-size: 0.72rem;
+    color: var(--dim);
+    margin-left: 0.4rem;
+  }
+
+  /* Value cells */
+  .val { font-weight: 600; }
+  .val-unit { font-weight: 400; color: var(--dim); }
+  .val-none { color: var(--off); }
+  .val-bool-on { color: var(--ok); font-weight: 700; }
+  .val-bool-off { color: var(--off); font-weight: 600; }
+  .val-unknown { opacity: 0.5; font-style: italic; }
+
+  @keyframes flash-bg {
+    0% { background: rgba(200,16,46,0.08); }
+    100% { background: transparent; }
+  }
+  .flash-row { animation: flash-bg 0.6s ease; }
+
+  .footer {
+    text-align: center;
+    font-size: 0.65rem;
+    color: var(--dim);
+    padding: 0.8rem 0;
+  }
+
+  /* ── Uptime status ── */
+  .uptime-section {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto 1.2rem;
+  }
+  .uptime-section h2 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+    margin-bottom: 0.6rem;
+  }
+  .uptime-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .uptime-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .uptime-label .pct {
+    font-weight: 600;
+    font-size: 0.7rem;
+  }
+  .uptime-label .pct.good { color: var(--ok); }
+  .uptime-label .pct.warn { color: #f9a825; }
+  .uptime-label .pct.bad  { color: var(--accent); }
+  .uptime-bars {
+    position: relative;
+    height: 22px;
+    overflow: hidden;
+  }
+  .uptime-bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    transition: opacity 0.15s;
+    cursor: default;
+  }
+  .uptime-bar.up   { background: var(--ok); }
+  .uptime-bar.down { background: var(--accent); }
+  .uptime-bar.none { background: var(--off); opacity: 0.4; }
+  .uptime-bar:hover { opacity: 0.7; }
+  .uptime-days {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    color: var(--dim);
+    margin-top: 0.2rem;
+    padding: 0 1px;
+  }
+  .uptime-tooltip {
+    display: none;
+    position: fixed;
+    background: var(--text);
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 100;
+  }
+  .uptime-loading {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--dim);
+    padding: 1rem 0;
+  }
+
+  /* ── Clickable rows ── */
+  tbody tr { cursor: pointer; transition: background 0.12s; }
+  tbody tr:hover { background: rgba(200,16,46,0.03); }
+  tbody tr.selected-row { background: rgba(200,16,46,0.06); }
+
+  /* ── Chart panel ── */
+  .chart-panel {
+    display: none;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0.8rem auto 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+  .chart-panel.open { display: block; }
+  .chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .chart-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .chart-title .cmd-hex { margin-right: 0.4rem; }
+  .chart-close {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--dim);
+    padding: 0.25rem 0.6rem;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .chart-close:hover { border-color: var(--accent); color: var(--accent); }
+  .chart-range-bar {
+    display: flex;
+    gap: 0.35rem;
+    padding: 0.5rem 0.8rem;
+    flex-wrap: wrap;
+  }
+  .chart-range-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--dim);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .chart-range-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .chart-range-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .chart-legend-bar {
+    display: flex;
+    gap: 0.8rem;
+    padding: 0 0.8rem 0.3rem;
+    flex-wrap: wrap;
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+  .chart-legend-bar span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 0.3rem;
+    vertical-align: middle;
+  }
+  #chart-container {
+    width: 100%;
+    height: 300px;
+    padding: 0 0.4rem;
+  }
+  @media (min-width: 700px) {
+    #chart-container { height: 400px; }
+  }
+  .chart-loading {
+    text-align: center;
+    color: var(--dim);
+    font-size: 0.75rem;
+    padding: 2rem 0;
+  }
+</style>
+<script src="site.js"></script>
+<script defer src="mode.js"></script>
+</head>
+<body>
+
+<nav class="page-nav" aria-label="Main navigation"><a href="./">← Boilers</a></nav>
+<div class="header"><h1>All Topics</h1></div>
+<p style="max-width:1100px;margin:.4rem auto;color:#888;font-size:.75rem;text-align:center">Select a command for its meaning and source. “?” marks an inference; numbers remain available. The Onyx has its own readings, in the second table.</p>
+
+<div class="uptime-section" id="uptime-section">
+  <h2>7-Day Uptime</h2>
+  <div class="uptime-loading" id="uptime-loading">Loading uptime data&hellip;</div>
+</div>
+<div class="uptime-tooltip" id="uptime-tooltip"></div>
+
+<div class="conn-bar">
+  <div class="status">
+    <span class="dot" id="dot"></span>
+    <span id="status-text">connecting&hellip;</span>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Agro</th>
+        <th>Sigma</th>
+        <th>Duo Uni</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="table-wrap onyx-table">
+  <table>
+    <thead>
+      <tr>
+        <th>Onyx reading</th>
+        <th>Onyx</th>
+      </tr>
+    </thead>
+    <tbody id="tbody-onyx"></tbody>
+  </table>
+</div>
+
+<div class="chart-panel" id="chart-panel">
+  <div class="chart-header">
+    <span class="chart-title" id="chart-title"></span>
+    <button class="chart-close" id="chart-close">Close</button>
+  </div>
+  <p id="command-evidence" style="padding:.6rem .8rem;font-size:.8rem;line-height:1.5;color:#666"></p>
+  <div class="chart-range-bar" id="chart-range-bar">
+    <button class="chart-range-btn" data-hours="6">6 h</button>
+    <button class="chart-range-btn active" data-hours="24">24 h</button>
+    <button class="chart-range-btn" data-hours="168">7 d</button>
+  </div>
+  <div class="chart-legend-bar" id="chart-legend-bar"></div>
+  <div id="chart-container"></div>
+  <div class="chart-loading" id="chart-loading" style="display:none">Loading history&hellip;</div>
+</div>
+
+<div class="footer" id="footer">Waiting for data&hellip;</div>
+
+<script src="time.js"></script>
+<script src="command-evidence.js"></script>
+<script>
+// =========================================================================
+// Uptime status bars
+// =========================================================================
+(function () {
+  var BOILER_LABELS = {
+    agro: "Agro",
+    "agro-buffer": "Agro Buffer",
+    sigma: "Sigma",
+    "duo-uni": "Duo Uni",
+    onyx: "Onyx",
+  };
+  var BOILER_ORDER = ["agro", "agro-buffer", "sigma", "duo-uni", "onyx"];
+  var section = document.getElementById("uptime-section");
+  var loading = document.getElementById("uptime-loading");
+  var tooltip = document.getElementById("uptime-tooltip");
+
+  var apiBase = location.pathname.replace(/\/[^/]*$/, "");
+
+  function formatHour(epochSec) {
+    return BoilerTime.dateTime(epochSec * 1000);
+  }
+
+  function formatDay(epochSec) {
+    return BoilerTime.day(epochSec * 1000);
+  }
+
+  function layoutBars(bars) {
+    var count = bars.children.length;
+    if (!count) return;
+    var rect = bars.getBoundingClientRect();
+    var scale = window.devicePixelRatio || 1;
+    var start = Math.round(rect.left * scale);
+    var end = Math.round(rect.right * scale);
+    var width = end - start;
+    // Use one constant physical-pixel gap. On narrow screens, reduce the gap
+    // before sacrificing a visible pixel for an hourly segment.
+    var gap = Math.max(0, Math.min(Math.round(scale), Math.floor(width / count) - 1));
+    var segmentPixels = width - gap * (count - 1);
+    for (var i = 0; i < count; i++) {
+      var left = start + Math.round(segmentPixels * i / count) + gap * i;
+      var right = start + Math.round(segmentPixels * (i + 1) / count) + gap * i;
+      var bar = bars.children[i];
+      bar.style.left = (left / scale - rect.left) + 'px';
+      bar.style.width = Math.max(0, right - left) / scale + 'px';
+    }
+  }
+
+  var barObserver = new ResizeObserver(function (entries) {
+    entries.forEach(function (entry) { layoutBars(entry.target); });
+  });
+  window.addEventListener('resize', function () {
+    section.querySelectorAll('.uptime-bars').forEach(layoutBars);
+  });
+
+  function renderBoiler(id, hours, online) {
+    var row = document.createElement("div");
+    row.className = "uptime-row";
+
+    // Calculate uptime percentage (exclude "none" — hours with no possible data yet)
+    var total = online.length;
+    var upCount = 0;
+    for (var i = 0; i < online.length; i++) {
+      if (online[i]) upCount++;
+    }
+    var pct = total > 0 ? Math.round((upCount / total) * 1000) / 10 : 0;
+    var pctClass = pct >= 99 ? "good" : pct >= 90 ? "warn" : "bad";
+
+    var label = document.createElement("div");
+    label.className = "uptime-label";
+    label.innerHTML = '<span>' + (BOILER_LABELS[id] || id) + '</span>' +
+      '<span class="pct ' + pctClass + '">' + pct.toFixed(1) + '% uptime</span>';
+    row.appendChild(label);
+
+    var bars = document.createElement("div");
+    bars.className = "uptime-bars";
+
+    for (var i = 0; i < hours.length; i++) {
+      var bar = document.createElement("div");
+      bar.className = "uptime-bar " + (online[i] ? "up" : "down");
+      bar.dataset.hour = formatHour(hours[i]);
+      bar.dataset.state = online[i] ? "Online" : "Offline";
+      bars.appendChild(bar);
+    }
+    row.appendChild(bars);
+
+    // Day labels below bars
+    var dayLabels = document.createElement("div");
+    dayLabels.className = "uptime-days";
+    // Show a label at the start of each day
+    var prevDay = -1;
+    var labelPositions = [];
+    for (var i = 0; i < hours.length; i++) {
+      var dayNum = BoilerTime.dayKey(hours[i] * 1000);
+      if (dayNum !== prevDay) {
+        labelPositions.push({ idx: i, text: formatDay(hours[i]) });
+        prevDay = dayNum;
+      }
+    }
+    // Only show ~7 labels (one per day)
+    for (var j = 0; j < labelPositions.length; j++) {
+      var sp = document.createElement("span");
+      sp.textContent = labelPositions[j].text;
+      dayLabels.appendChild(sp);
+    }
+    row.appendChild(dayLabels);
+
+    return row;
+  }
+
+  // Tooltip handling
+  section.addEventListener("mouseover", function (e) {
+    var bar = e.target.closest(".uptime-bar");
+    if (!bar) return;
+    tooltip.textContent = bar.dataset.hour + " — " + bar.dataset.state;
+    tooltip.style.display = "block";
+  });
+  section.addEventListener("mouseout", function (e) {
+    if (e.target.classList.contains("uptime-bar")) {
+      tooltip.style.display = "none";
+    }
+  });
+  section.addEventListener("mousemove", function (e) {
+    if (tooltip.style.display === "block") {
+      tooltip.style.left = (e.clientX + 10) + "px";
+      tooltip.style.top = (e.clientY - 28) + "px";
+    }
+  });
+
+  // Fetch and render
+  fetch(apiBase + "/api/uptime?days=7")
+    .then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "History unavailable"); return data; }); })
+    .then(function (data) {
+      loading.remove();
+      if (!data.hours || data.hours.length === 0) {
+        var msg = document.createElement("div");
+        msg.className = "uptime-loading";
+        msg.textContent = "No uptime data available yet.";
+        section.appendChild(msg);
+        return;
+      }
+      BOILER_ORDER.forEach(function (id) {
+        var online = data.boilers[id] || [];
+        // If boiler has no data at all, show all-down
+        if (online.length === 0) {
+          online = data.hours.map(function () { return false; });
+        }
+        var row = renderBoiler(id, data.hours, online);
+        section.appendChild(row);
+        var bars = row.querySelector('.uptime-bars');
+        layoutBars(bars);
+        barObserver.observe(bars);
+      });
+    })
+    .catch(function (err) {
+      loading.textContent = "Failed to load uptime data.";
+      console.error("[uptime]", err);
+    });
+})();
+</script>
+
+<script src="vendor/mqtt.js"></script>
+<script src="vendor/charts.js"></script>
+<script>
+(function () {
+  // =========================================================================
+  // Command info (mirrors COMMAND_INFO in index.js)
+  // =========================================================================
+  // Exposed on window so the chart script can access them.
+  var COMMAND_INFO = window.COMMAND_INFO = {
+    "_version": { name: "Firmware Version", unit: "" },
+    "15a7": { name: "Device Type",     unit: "" },
+    "1620": { name: "Device Time",     unit: "" },
+    "1621": { name: "Device Day",      unit: "" },
+    "16ff": { name: "Device Model",    unit: "" },
+    "157c": { name: "Device State",    unit: "" },
+    "15b7": { name: "Fumes Temp",      unit: "\u00B0C" },
+    "1681": { name: "External Temp",   unit: "\u00B0C" },
+    "157d": { name: "CO Temp",         unit: "\u00B0C" },
+    "16c1": { name: "CO Return Temp",  unit: "\u00B0C" },
+    "157e": { name: "CO Temp Setpoint",unit: "\u00B0C" },
+    "1684": { name: "CO Temp Adj.",    unit: "" },
+    "169e": { name: "CO Min/Max",      unit: "\u00B0C" },
+    "166e": { name: "DHW Temp",        unit: "\u00B0C" },
+    "1616": { name: "DHW Setpoint",    unit: "\u00B0C" },
+    "169f": { name: "DHW Min/Max",     unit: "\u00B0C" },
+    "15cd": { name: "Pump Mode",       unit: "" },
+    "1589": { name: "CO Pump",         unit: "" },
+    "158b": { name: "DHW Pump",        unit: "" },
+    "1588": { name: "Fan State",       unit: "" },
+    "159b": { name: "Fan Speed",       unit: "%" },
+    "1587": { name: "Feeder State",    unit: "" },
+    "16f8": { name: "Feeder Temp",     unit: "\u00B0C" },
+    "16f1": { name: "Fuel Level",      unit: "%" },
+    "16f2": { name: "Time Until Empty", unit: "h" },
+    "16ef": { name: "Valve Data Set",  unit: "" },
+    "16c2": { name: "Valve Address",   unit: "" },
+    "167f": { name: "Valve Temp Set",  unit: "\u00B0C" },
+    "1680": { name: "Valve State",     unit: "" },
+    "15ac": { name: "Valve Open",      unit: "%" },
+    "1624": { name: "Valve Type",      unit: "" },
+    "1614": { name: "Valve Temp",      unit: "\u00B0C" },
+    "16c3": { name: "Valve Min/Max",   unit: "\u00B0C" },
+    "16b9": { name: "Valve Pump",      unit: "" },
+    "170a": { name: "CO Valve Adj.",   unit: "" },
+    "0405": { name: "Set Room Temp",   unit: "\u00B0C" },
+    "01f6": { name: "Set CO Temp",     unit: "\u00B0C" },
+    "028e": { name: "Set DHW Temp",    unit: "\u00B0C" },
+    "0298": { name: "Set Time",        unit: "" },
+    "0299": { name: "Set Day",         unit: "" },
+    "0245": { name: "Set Pump Mode",   unit: "" },
+  };
+
+  Object.keys(BoilerCommandEvidence.notes).forEach(function (code) {
+    var note = BoilerCommandEvidence.notes[code];
+    var info = COMMAND_INFO[code] || (COMMAND_INFO[code] = { name:'Unknown', unit:'' });
+    if (note.name) info.name = note.name;
+    if (note.unit !== undefined) info.unit = note.unit;
+    info.evidence = note;
+  });
+
+  // The Defro boilers share one set of commands and one table. The Onyx has a different
+  // controller with its own readings, so it gets its own table.
+  var TABLES = [
+    { body: document.getElementById("tbody"), order: [], boilers: [
+      { id: "agro",    prefix: "defro/agro" },
+      { id: "sigma",   prefix: "defro/sigma" },
+      { id: "duo-uni", prefix: "defro/duo-uni" },
+    ] },
+    { body: document.getElementById("tbody-onyx"), order: [], boilers: [
+      { id: "onyx",    prefix: "defro/onyx" },
+    ] },
+  ];
+  function tableFor(boilerId) {
+    for (var i = 0; i < TABLES.length; i++) {
+      if (TABLES[i].boilers.some(function (b) { return b.id === boilerId; })) return TABLES[i];
+    }
+    return null;
+  }
+  function topicCount() { return TABLES.reduce(function (sum, table) { return sum + table.order.length; }, 0); }
+
+  // =========================================================================
+  // State: cmdHex -> { agro: val, sigma: val, "duo-uni": val }
+  // =========================================================================
+  var values = {};     // cmdHex -> { boilerId: decodedValue }
+  var rowEls = window.rowEls = {};     // cmdHex -> <tr> element
+  var cellEls = {};    // "cmdHex/boilerId" -> <td> element
+
+  var footer = document.getElementById("footer");
+  var msgCount = 0;
+
+  function ensureRow(cmdHex, table) {
+    if (rowEls[cmdHex]) return;
+    var cmdOrder = table.order, tbody = table.body, BOILERS = table.boilers;
+
+    // Insert in sorted order
+    var insertIdx = cmdOrder.length;
+    for (var i = 0; i < cmdOrder.length; i++) {
+      if (cmdHex < cmdOrder[i]) { insertIdx = i; break; }
+    }
+    cmdOrder.splice(insertIdx, 0, cmdHex);
+
+    var tr = document.createElement("tr");
+
+    // Command cell
+    var info = COMMAND_INFO[cmdHex];
+    var cmdTd = document.createElement("td");
+    if (info && info.evidence) cmdTd.title = info.evidence.note;
+    var codeSpan = document.createElement('span'); codeSpan.className = 'cmd-hex';
+    codeSpan.textContent = (cmdHex.startsWith('_') ? '' : '0x') + cmdHex;
+    var nameSpan = document.createElement('span');
+    nameSpan.className = 'cmd-name' + (!info || info.name === 'Unknown' ? ' val-unknown' : '');
+    nameSpan.textContent = info ? info.name : 'unknown';
+    cmdTd.append(codeSpan, nameSpan);
+    tr.appendChild(cmdTd);
+
+    // Boiler value cells
+    BOILERS.forEach(function (b) {
+      var td = document.createElement("td");
+      td.className = "val val-none";
+      td.textContent = "\u2014";
+      tr.appendChild(td);
+      cellEls[cmdHex + "/" + b.id] = td;
+    });
+
+    // Insert at correct position
+    var refRow = insertIdx < cmdOrder.length - 1 ? rowEls[cmdOrder[insertIdx + 1]] : null;
+    if (refRow) {
+      tbody.insertBefore(tr, refRow);
+    } else {
+      tbody.appendChild(tr);
+    }
+
+    rowEls[cmdHex] = tr;
+  }
+
+  function formatCell(td, val, cmdHex) {
+    var info = COMMAND_INFO[cmdHex];
+    td.className = "val";
+    var annotation = BoilerCommandEvidence.annotation(cmdHex, val);
+    if (annotation) {
+      td.textContent = annotation + ' (' + val + ')';
+      if (BoilerCommandEvidence.unavailable(cmdHex, val)) td.className = 'val val-none';
+      return;
+    }
+
+    if (val === "ON") {
+      td.className = "val val-bool-on";
+      td.textContent = "ON";
+    } else if (val === "OFF") {
+      td.className = "val val-bool-off";
+      td.textContent = "OFF";
+    } else if (info && info.unit) {
+      td.textContent = val + ' ';
+      var unit = document.createElement('span'); unit.className = 'val-unit'; unit.textContent = info.unit; td.appendChild(unit);
+    } else if (!info) {
+      td.className = "val val-unknown";
+      td.textContent = val;
+    } else {
+      td.textContent = val;
+    }
+  }
+
+  // =========================================================================
+  // MQTT
+  // =========================================================================
+  var dotEl = document.getElementById("dot");
+  var statusText = document.getElementById("status-text");
+
+  var proto = location.protocol === "https:" ? "wss:" : "ws:";
+  var wsUrl = proto + "//" + location.host + location.pathname.replace(/\/[^/]*$/, "") + "/mqtt";
+
+  var client = mqtt.connect(wsUrl, {
+    username: "",
+    password: "",
+    reconnectPeriod: 5000,
+  });
+
+  client.on("connect", function () {
+    dotEl.classList.add("on");
+    statusText.textContent = "live";
+    client.subscribe("defro/#");
+  });
+
+  client.on("offline", function () {
+    dotEl.classList.remove("on");
+    statusText.textContent = "offline";
+  });
+
+  client.on("error", function () {
+    dotEl.classList.remove("on");
+    statusText.textContent = "error";
+  });
+
+  // =========================================================================
+  // Pre-populate from database (avoids "waiting" when data is fresh)
+  // =========================================================================
+  var FRESH_MS = 60000;
+  fetch(location.pathname.replace(/\/[^\/]*$/, "") + "/api/latest")
+    .then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "History unavailable"); return data; }); })
+    .then(function (data) {
+      var topics = data.topics || {};
+      var latestTs = 0;
+      var topicCount = 0;
+
+      Object.keys(topics).forEach(function (topic) {
+        var parts = topic.split("/");
+        if (parts.length !== 3 || parts[0] !== "defro") return;
+
+        var boilerId = parts[1];
+        var cmdHex = parts[2].toLowerCase();
+        var entry = topics[topic];
+        var val = String(entry.value);
+        var ts = entry.ts * 1000; // epoch seconds -> ms
+
+        // Only use if fresh
+        if (Date.now() - ts > FRESH_MS) return;
+
+        var table = tableFor(boilerId);
+        if (!table) return;
+
+        ensureRow(cmdHex, table);
+        if (!values[cmdHex]) values[cmdHex] = {};
+        values[cmdHex][boilerId] = val;
+
+        var td = cellEls[cmdHex + "/" + boilerId];
+        formatCell(td, val, cmdHex);
+
+        if (ts > latestTs) latestTs = ts;
+        topicCount++;
+      });
+
+      if (topicCount > 0) {
+        footer.textContent = "Last update: " + BoilerTime.clock(latestTs) + "  \u00B7  " + topicCount() + " topics (from DB)";
+      }
+    })
+    .catch(function (e) { console.warn("[detail] /api/latest fetch failed:", e); });
+
+  client.on("message", function (topic, message) {
+    var parts = topic.split("/");
+    if (parts.length !== 3 || parts[0] !== "defro") return;
+
+    var boilerId = parts[1];
+    var cmdHex = parts[2].toLowerCase();
+    var val = message.toString();
+
+    var table = tableFor(boilerId);
+    if (!table) return;
+
+    ensureRow(cmdHex, table);
+
+    // Update value
+    if (!values[cmdHex]) values[cmdHex] = {};
+    values[cmdHex][boilerId] = val;
+
+    var td = cellEls[cmdHex + "/" + boilerId];
+    formatCell(td, val, cmdHex);
+
+    // Flash row
+    var tr = rowEls[cmdHex];
+    tr.classList.remove("flash-row");
+    void tr.offsetWidth;
+    tr.classList.add("flash-row");
+
+    msgCount++;
+    footer.textContent = "Last update: " + BoilerTime.clock(Date.now()) + "  \u00B7  " + topicCount() + " topics  \u00B7  " + msgCount + " messages";
+  });
+})();
+
+// =========================================================================
+// History chart — click any row to see its time series
+// =========================================================================
+(function () {
+  var BOILER_COLORS = {
+    agro:     "#c8102e",
+    sigma:    "#2196f3",
+    "duo-uni": "#e88c30",
+    onyx:     "#0b7285",
+  };
+  var BOILER_LABELS = { agro: "Agro", sigma: "Sigma", "duo-uni": "Duo Uni", onyx: "Onyx" };
+
+  var panel     = document.getElementById("chart-panel");
+  var titleEl   = document.getElementById("chart-title");
+  var legendBar = document.getElementById("chart-legend-bar");
+  var container = document.getElementById("chart-container");
+  var loadingEl = document.getElementById("chart-loading");
+  var closeBtn  = document.getElementById("chart-close");
+  var rangeBar  = document.getElementById("chart-range-bar");
+  var tbodies   = [document.getElementById("tbody"), document.getElementById("tbody-onyx")];
+  var apiBase   = location.pathname.replace(/\/[^\/]*$/, "");
+
+  var chartObj = null;
+  var seriesArr = [];   // array of { boilerId, series }
+  var resizeObs = null;
+  var activeCmdHex = null;
+  var activeHours  = 24;
+
+  // ── Build / destroy chart ─────────────────────────────────────────────
+  function destroyChart() {
+    if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
+    if (chartObj)  { chartObj.remove(); chartObj = null; }
+    seriesArr = [];
+    container.innerHTML = "";
+  }
+
+  function createChart() {
+    destroyChart();
+    var narrow = window.innerWidth < 700;
+    chartObj = LightweightCharts.createChart(container, {
+      width: container.clientWidth,
+      height: container.clientHeight || 300,
+      layout: {
+        background: { type: "solid", color: "#ffffff" },
+        textColor: "#888",
+        fontSize: 11,
+      },
+      grid: {
+        vertLines: { color: "rgba(0,0,0,0.04)" },
+        horzLines: { color: "rgba(0,0,0,0.04)" },
+      },
+      rightPriceScale: {
+        visible: !narrow,
+        borderColor: "rgba(0,0,0,0.08)",
+        scaleMargins: { top: 0.08, bottom: 0.08 },
+      },
+      localization: { locale: "en-GB", timeFormatter: BoilerTime.chartLabel },
+      timeScale: {
+        borderColor: "rgba(0,0,0,0.08)",
+        timeVisible: true,
+        secondsVisible: false,
+        fixLeftEdge: true,
+        fixRightEdge: true,
+        tickMarkFormatter: function (time) {
+          return activeHours > 24 ? BoilerTime.chartDay(time) : BoilerTime.chartTime(time);
+        },
+      },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      handleScroll: { vertTouchDrag: false },
+    });
+
+    resizeObs = new ResizeObserver(function () {
+      chartObj.applyOptions({ width: container.clientWidth });
+    });
+    resizeObs.observe(container);
+  }
+
+  // ── Fetch data & render lines ─────────────────────────────────────────
+  function fetchAndRender(cmdHex, hours) {
+    loadingEl.style.display = "block";
+    container.style.opacity = "0.4";
+
+    fetch(apiBase + "/api/readings?hours=" + hours + "&topic=" + cmdHex)
+      .then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "History unavailable"); return data; }); })
+      .then(function (data) {
+        loadingEl.style.display = "none";
+        container.style.opacity = "1";
+        createChart();
+
+        // Build legend
+        legendBar.innerHTML = "";
+
+        ["agro", "sigma", "duo-uni", "onyx"].forEach(function (boilerId) {
+          var topic = "defro/" + boilerId + "/" + cmdHex;
+          var raw = data.series[topic];
+          if (!raw || raw.length === 0) return;
+
+          var color = BOILER_COLORS[boilerId];
+
+          // Check if this looks like boolean data (ON/OFF)
+          var isBool = raw.some(function (d) { return d.value === "ON" || d.value === "OFF"; });
+
+          var points = raw.map(function (d) {
+            var t = d.time;
+            var v = BoilerCommandEvidence.chartValue(cmdHex, d.value);
+            return v === null ? { time:t } : { time:t, value:v };
+          });
+
+          // Gap detection — break line where data is missing
+          if (points.length > 2) {
+            var intervals = [];
+            for (var j = 1; j < points.length; j++) intervals.push(points[j].time - points[j - 1].time);
+            intervals.sort(function (a, b) { return a - b; });
+            var median = intervals[Math.floor(intervals.length / 2)];
+            var gapThreshold = median * 3;
+            var withGaps = [points[0]];
+            for (var j = 1; j < points.length; j++) {
+              var gap = points[j].time - points[j - 1].time;
+              if (gap > gapThreshold && median > 0) {
+                for (var t = points[j - 1].time + median; t < points[j].time; t += Math.max(median, Math.ceil(hours * 3600 / 2000))) {
+                  withGaps.push({ time: t });
+                }
+              }
+              withGaps.push(points[j]);
+            }
+            points = withGaps;
+          }
+          if (!points.some(function (point) { return point.value !== undefined; })) return;
+
+          var series;
+          if (isBool) {
+            series = chartObj.addAreaSeries({
+              lineColor: color,
+              topColor: color.replace(")", ",0.12)").replace("rgb", "rgba"),
+              bottomColor: "rgba(0,0,0,0)",
+              lineWidth: 2,
+              title: BOILER_LABELS[boilerId],
+              lastValueVisible: true,
+              priceLineVisible: false,
+              lineType: LightweightCharts.LineType.WithSteps,
+              priceFormat: { type: "custom", formatter: function (v) { return v >= 1 ? "ON" : "OFF"; } },
+              autoscaleInfoProvider: function () { return { priceRange: { minValue: 0, maxValue: 1 } }; },
+            });
+          } else {
+            series = chartObj.addLineSeries({
+              color: color,
+              lineWidth: 2,
+              title: BOILER_LABELS[boilerId],
+              lastValueVisible: true,
+              priceLineVisible: false,
+            });
+          }
+
+          series.setData(points);
+          seriesArr.push({ boilerId: boilerId, series: series });
+
+          // Legend chip
+          var span = document.createElement("span");
+          span.style.color = color;
+          span.style.cssText = "color:" + color;
+          span.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + color + ';margin-right:0.3rem;vertical-align:middle"></span>' + BOILER_LABELS[boilerId];
+          legendBar.appendChild(span);
+        });
+
+        if (seriesArr.length === 0) {
+          loadingEl.textContent = "No historical data for this topic.";
+          loadingEl.style.display = "block";
+        }
+
+        var nowUtc = Math.floor(Date.now() / 1000);
+        var fromUtc = nowUtc - activeHours * 3600;
+        chartObj.timeScale().setVisibleRange({ from: fromUtc, to: nowUtc });
+      })
+      .catch(function (err) {
+        loadingEl.textContent = err.message || "Error loading data.";
+        loadingEl.style.display = "block";
+        container.style.opacity = "1";
+        console.error("[chart]", err);
+      });
+  }
+
+  // ── Open chart for a command ──────────────────────────────────────────
+  function openChart(cmdHex) {
+    activeCmdHex = cmdHex;
+    var info = COMMAND_INFO[cmdHex];
+    titleEl.textContent = (cmdHex.startsWith('_') ? '' : '0x') + cmdHex + ' ' +
+      (info ? info.name : 'Unknown') + (info && info.unit ? ' (' + info.unit + ')' : '');
+    var evidence = document.getElementById('command-evidence');
+    var note = info && info.evidence;
+    evidence.textContent = note ? note.note : 'No supported interpretation yet. Values are kept for further decoding.';
+    if (note && note.confidence !== 'local') {
+      evidence.appendChild(document.createTextNode(' ' + (note.confidence === 'inferred' ? 'Hypothesis.' : note.confidence === 'unresolved' ? 'Unresolved.'
+        : note.confidence === 'checked' ? 'Checked against the stove\u2019s own screen.'
+        : note.confidence === 'tiemme' ? 'From other Tiemme boards; not verified on this stove.'
+        : 'Related TECH evidence; not fully verified on K1Pv4.')));
+    }
+    if (note && note.source) {
+      var link = document.createElement('a'); link.href = note.source; link.textContent = ' Source';
+      link.target = '_blank'; link.rel = 'noopener noreferrer'; evidence.appendChild(link);
+    }
+
+    // Highlight selected row
+    tbodies.forEach(function (tbody) { tbody.querySelectorAll("tr").forEach(function (tr) { tr.classList.remove("selected-row"); }); });
+    if (rowEls[cmdHex]) rowEls[cmdHex].classList.add("selected-row");
+
+    panel.classList.add("open");
+    fetchAndRender(cmdHex, activeHours);
+
+    // Scroll chart into view
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  // ── Close ─────────────────────────────────────────────────────────────
+  closeBtn.addEventListener("click", function () {
+    panel.classList.remove("open");
+    destroyChart();
+    activeCmdHex = null;
+    tbodies.forEach(function (tbody) { tbody.querySelectorAll("tr").forEach(function (tr) { tr.classList.remove("selected-row"); }); });
+  });
+
+  // ── Range buttons ─────────────────────────────────────────────────────
+  rangeBar.addEventListener("click", function (e) {
+    var btn = e.target.closest(".chart-range-btn");
+    if (!btn || !activeCmdHex) return;
+    rangeBar.querySelectorAll(".chart-range-btn").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    activeHours = parseInt(btn.dataset.hours, 10);
+    fetchAndRender(activeCmdHex, activeHours);
+  });
+
+  // ── Row clicks ────────────────────────────────────────────────────────
+  tbodies.forEach(function (tbody) { tbody.addEventListener("click", function (e) {
+    var tr = e.target.closest("tr");
+    if (!tr) return;
+    // Find which cmdHex this row belongs to
+    for (var hex in rowEls) {
+      if (rowEls[hex] === tr) {
+        openChart(hex);
+        return;
+      }
+    }
+  }); });
+})();
+</script>
+<footer style="text-align:center;font:12px/1.6 system-ui;color:#555;margin:12px">Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a> © 2025 TradingView, Inc.</footer>
+</body>
+</html>
