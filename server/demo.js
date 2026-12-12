@@ -1,3 +1,5 @@
+import { recording, minuteAt, cycleMinutes } from './landing/recording.js';
+
 // Values use the dashboard's decoded MQTT representation. Never open a device
 // connection or send a notification for a simulated reading.
 export const demoRooms = [
@@ -19,36 +21,47 @@ export function roomReadings() {
 }
 export function sample(seconds, minutesAgo = 0) {
   const values = {};
-  const wave = offset => Math.sin(seconds / 720 + offset);
+  // The replay and the preview use the same minute of the same recording.
+  const minute = minuteAt(seconds);
+  for (const [channel, series] of Object.entries(recording)) {
+    values['defro/' + channel] = String(series[minute]);
+  }
+  // The remaining channels are illustrative. Tie their variation to the
+  // recorded water temperature so the simulated equipment follows the cycle.
+  const loadFor = id => Math.max(-1, Math.min(1, (recording[id + '/157d'][minute] - 68) / 12));
   const fuel = initial => Math.min(100, initial + Math.floor(minutesAgo / 60) * 2);
   function put(id, fields) {
     for (const [key, value] of Object.entries(fields)) values['defro/' + id + '/' + key] = String(value);
   }
   ['agro','sigma','duo-uni'].forEach((id, i) => {
-    const load = wave(i * 2);
+    const load = loadFor(id);
     put(id, {
-      '157d': (64 + i * 3 + load * 6).toFixed(1), '157e': 72, '15b7': Math.round(124 + load * 35),
+      '157e': 72,
       '1589': load > -0.75 ? 'ON' : 'OFF', '15ac': Math.round(55 + 23 * load),
       '1614': (44 + load * 5).toFixed(1), '16f1': fuel(72 - i * 16),
       '157c': i === 1 && minutesAgo > 40 && minutesAgo <= 44 ? 17 : 0,
       '16f8': (26 + load * 2).toFixed(1), '159b': Math.round(49 + 24 * load),
     });
   });
-  put('duo-uni', { '166e': (51 + wave(1) * 4).toFixed(1), '1681': '4.5' });
-  put('agro-buffer', { _buffer_top: 68, _buffer_mid: Math.round(51 + wave(2)*6), _buffer_bottom: 35 });
-  put('peltec', { _b_tk1: (71 + wave(4)*3).toFixed(1), _b_tdpl1: Math.round(119 + wave(4)*23),
-    _b_p1: 'ON', _b_state: 'D3', _b_razp: fuel(58), _alarm: '0' });
-  put('onyx', { _30017: Math.round(57 + wave(3)*4), _30005: Math.round(106 + wave(3)*12),
-    _30011: 3, _20364: 4, _50010: 135, _40016: 10110, _40007: 0, _30001: 5, _30002: 0 });
+  put('duo-uni', { '166e': (51 + loadFor('duo-uni') * 4).toFixed(1), '1681': '4.5' });
+  put('agro-buffer', { _buffer_top: 68, _buffer_mid: Math.round(51 + loadFor('agro')*6), _buffer_bottom: 35 });
+  // PelTec cools throughout this recording. Onyx has both hot and cold stretches.
+  put('peltec', { _b_p1: 'OFF', _b_state: 'OFF', _b_razp: 58, _alarm: '0' });
+  const hot = recording['onyx/_30005'][minute] >= 60;
+  put('onyx', {
+    _30011: hot ? 3 : 0, _20364: 4, _50010: 135,
+    _40016: hot ? 10110 : 0, _40007: hot ? 0 : 100,
+    _30001: hot ? 5 : 0, _30002: 0,
+  });
   return values;
 }
 
 export function startDemo(storage, broker) {
   const now = Math.floor(Date.now() / 1000);
-  for (let minutes = 720; minutes > 0; minutes -= 2) {
+  for (let minutes = cycleMinutes; minutes > 0; minutes--) {
     const ts = now - minutes * 60;
     for (const [topic,value] of Object.entries(sample(ts,minutes))) storage.record(topic,value,ts);
-    if (minutes % 20 === 0 && !storage.flush()) throw new Error('Cannot seed demo history');
+    if (minutes % 10 === 0 && !storage.flush()) throw new Error('Cannot seed demo history');
   }
   function tick() {
     for (const [topic,value] of Object.entries(sample(Math.floor(Date.now()/1000)))) {

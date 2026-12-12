@@ -716,6 +716,17 @@
           // Store only real data points (with values) for crosshair lookup
           dataMap[p.key] = points.filter(function (pt) { return pt.value !== undefined; });
           seriesMap[p.key].setData(points);
+          // Flag the first water reading after each wrap, including in downsampled views.
+          if (OpenBoiler.replaySeconds && p.label === "Boiler") {
+            var cycle = function (point) { return Math.floor(point.time / OpenBoiler.replaySeconds); };
+            var restarts = dataMap[p.key].filter(function (point, i, series) {
+              return i > 0 && cycle(point) !== cycle(series[i - 1]);
+            });
+            seriesMap[p.key].setMarkers(restarts.map(function (point) {
+              return { time: point.time, position: "aboveBar", color: "#52595e",
+                shape: "circle", size: 0.6, text: currentHours <= 24 ? "Replay start" : "↻" };
+            }));
+          }
         });
 
         // Set the visible range to exactly the selected time window so all

@@ -25,10 +25,10 @@
   <a class="primary" id="dashboard" href="{{base}}/">Open demo <span aria-hidden="true">↗</span></a>
  </div>
  <div class="surface readings">
-  <div class="line"><strong>Simulated readings</strong><span id="sample">Loading…</span></div>
+  <div class="line"><strong>Recorded temperatures</strong><span id="sample">Loading…</span></div>
   <table>
-   <caption class="sr">Demo boiler temperatures and water temperature history</caption>
-   <thead><tr><th scope="col">Boiler</th><th scope="col" class="chart">Water · 2 h</th><th scope="col">Water</th><th scope="col">Flue gas</th></tr></thead>
+   <caption class="sr">Recorded boiler temperatures and 12 hours of water temperature history. The dot marks the replay position.</caption>
+   <thead><tr><th scope="col">Boiler</th><th scope="col" class="chart">Water · 12 h</th><th scope="col">Water</th><th scope="col">Flue gas</th></tr></thead>
    <tbody id="fleet"></tbody>
   </table>
   <noscript>Enable JavaScript for the demo. You can still download the code and hardware files.</noscript>
@@ -83,6 +83,7 @@ docker compose up --build</code></pre>
 </section>
 </div>
 <section id="author" aria-labelledby="byline">
+ {{portrait}}
  <div>
   <h2 id="byline">Built by <a href="https://gregmarton.com/en">Greg Marton</a></h2>
   <p>I built the bridges, firmware and dashboard to monitor five boilers in one place. I also help businesses connect their equipment to custom software.</p>

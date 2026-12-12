@@ -1,3 +1,5 @@
+import {recording, minuteAt, cycleMinutes} from './recording.js';
+
 const dashboard=document.querySelector('#dashboard').href;
 const status=document.querySelector('#sample');
 const fleet=document.querySelector('#fleet');
@@ -5,57 +7,42 @@ const profiles=[
   ['DEFRO Agro','agro/157d','15b7'],['DEFRO Sigma','sigma/157d','15b7'],['DEFRO Duo Uni','duo-uni/157d','15b7'],
   ['PelTec 24','peltec/_b_tk1','_b_tdpl1'],['Mareli Onyx','onyx/_30017','_30005'],
 ];
+
+// Draw the entire recording once. Moving a marker avoids drawing a false
+// temperature change between the end of one cycle and the start of the next.
 const readings=profiles.map(([label,topic,flue],index)=>{
+  const water=recording[topic];
+  const gas=recording[topic.split('/')[0]+'/'+flue];
+  const low=Math.min(...water),span=Math.max(10,Math.max(...water)-low);
+  const x=i=>i*200/(cycleMinutes-1);
+  const y=value=>46-(value-low)*42/span;
+  const line=water.map((value,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(value).toFixed(2)).join('');
   const row=document.createElement('tr');
   row.innerHTML=`<th scope="row">${label}</th><td class="chart">
-    <svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true">
+    <div class="trace" aria-hidden="true"><svg viewBox="0 0 200 50" preserveAspectRatio="none">
       <defs><linearGradient id="t${index}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
-      <path fill="url(#t${index})"/><path fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
-    </svg></td><td class="water">—</td><td class="flue">—</td>`;
+      <path d="${line}L200 50H0Z" fill="url(#t${index})"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    </svg><i></i></div></td><td class="water"></td><td class="flue"></td>`;
   fleet.append(row);
-  return {key:'defro/'+topic,gas:'defro/'+topic.split('/')[0]+'/'+flue,water:row.querySelector('.water'),flue:row.querySelector('.flue'),paths:row.querySelectorAll('path')};
+  const marker=row.querySelector('i');
+  const current=row.querySelector('.water');
+  const exhaust=row.querySelector('.flue');
+  if(!gas)exhaust.title='No flue gas recording';
+  return minute=>{
+    current.textContent=water[minute].toFixed(1)+' °C';
+    exhaust.textContent=gas ? gas[minute].toFixed(0)+' °C' : '—';
+    marker.style.left=x(minute)/2+'%';
+    marker.style.top=y(water[minute])*2+'%';
+  };
 });
-function plot(paths,points){
-  if(points.length<2)return;
-  const start=points[0].time,range=points.at(-1).time-start;
-  if(range<=0)return;
-  const values=points.map(p=>Number(p.value));
-  const min=Math.min(...values),span=Math.max(1,Math.max(...values)-min);
-  const line=points.map(({time,value},i)=>(i?'L':'M')+((time-start)*200/range).toFixed(1)+' '+(46-(value-min)*42/span).toFixed(1)).join('');
-  paths[0].setAttribute('d',line+'L200 50H0Z');
-  paths[1].setAttribute('d',line);
-}
-async function get(path){
-  const res=await fetch(dashboard+'api/'+path,{cache:'no-store',signal:AbortSignal.timeout(8000)});
-  if(!res.ok)throw Error('Demo unavailable');
-  return res.json();
-}
-let refreshHistory=0;
-async function refresh(){
-  try{
-    if(document.hidden)return;
-    const {topics}=await get('latest');
-    const now=Date.now();
-    const latest=Math.max(...readings.map(r=>topics[r.key]?.ts||0));
-    const display=(entry,precision)=>entry&&Number.isFinite(+entry.value)
-      ? Number(entry.value).toFixed(precision)+' °C' : '—';
-    for(const {key,gas,water,flue} of readings){
-      water.textContent=display(topics[key],1);
-      flue.textContent=display(topics[gas],0);
-    }
-    status.textContent='Updated '+new Date(latest*1000).toLocaleTimeString('en-GB');
-    status.className='ready';
-    if(now>refreshHistory){
-      const {series}=await get('readings?topics=157d,_b_tk1,_30017&hours=2');
-      for(const {key,paths} of readings)plot(paths,series[key]||[]);
-      refreshHistory=now+60000;
-    }
-  }catch{
-    status.textContent='Simulation paused · Retrying…';
-    status.className='';
-  }finally{setTimeout(refresh,5000)}
+function refresh(){
+  const minute=minuteAt(Date.now()/1000);
+  for(const draw of readings)draw(minute);
+  status.textContent='Replay · '+Math.floor(minute/60)+'h '+String(minute%60).padStart(2,'0')+'m';
 }
 refresh();
+document.addEventListener('visibilitychange',refresh);
+setInterval(refresh,5000);
 
 const bridges={
   defro:['DEFRO K1Pv4 controller · TECH RS','Raspberry Pi Pico 2 W · MAX3232 · Mini 560 PRO',

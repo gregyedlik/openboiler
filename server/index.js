@@ -13,6 +13,7 @@ import { Storage, BOILER_IDS } from "./storage.js";
 import { createThermostatCache } from "./thermostats.js";
 import { PushService, installPushRoutes } from './push.js';
 import { PeltecAlarms, PELTEC_ALARM_TOPIC } from './alarms.js';
+import { cycleMinutes } from './landing/recording.js';
 import { startDemo, demoRooms, roomReadings } from './demo.js';
 import os from 'node:os';
 
@@ -294,7 +295,7 @@ async function main() {
   const stopDemo = demo ? startDemo(storage, aedes) : null;
   app.get(BASE_PATH + '/site.js', (req, res) => {
     res.set('Cache-Control', 'no-store').type('js').send('window.OpenBoiler = ' +
-      JSON.stringify({demo, profiles, rooms:publicRooms, push: Boolean(push)}) + ';');
+      JSON.stringify({demo, profiles, rooms:publicRooms, push: Boolean(push), replaySeconds: demo ? cycleMinutes*60 : undefined}) + ';');
   });
   for (const [file, bundle] of Object.entries({
     'three.module.min.js': 'three/build/three.module.min.js',
@@ -353,13 +354,18 @@ async function main() {
 
   if (demo) {
     const dir = path.join(__dirname, 'landing');
+    // The hosted portrait is optional so a source checkout works offline.
+    const portrait = fs.existsSync(path.join(dir, 'greg.jpg'));
     const page = fs.readFileSync(path.join(dir, 'index.html'), 'utf8')
+      .replace('{{portrait}}', portrait
+        ? '<span class="portrait"><img src="/welcome/greg.jpg" width="768" height="1024" alt="Greg Marton" loading="lazy"></span>'
+        : '')
       .replaceAll('{{base}}', BASE_PATH);
     app.get('/', (req, res) => res.type('html').send(page));
     const notices = ['mqtt', 'lightweight-charts', 'three'].map(project =>
       project + '\n' + fs.readFileSync(path.join(__dirname, 'node_modules', project, project==='mqtt'?'LICENSE.md':'LICENSE'), 'utf8'));
     app.get('/welcome/notices.txt', (req, res) => res.type('text').send(notices.join('\n\n')));
-    for (const file of ['styles.css', 'home.js']) {
+    for (const file of ['styles.css', 'home.js', 'recording.js', ...(portrait ? ['greg.jpg'] : [])]) {
       app.get('/welcome/' + file, (req, res) => res.sendFile(path.join(dir, file)));
     }
   }

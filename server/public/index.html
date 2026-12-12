@@ -1366,7 +1366,7 @@
 
   client.on("connect", function () {
     dotEl.classList.add("on");
-    statusText.textContent = OpenBoiler.demo ? "Demo" : "live";
+    statusText.textContent = OpenBoiler.demo ? "Demo replay" : "live";
     client.subscribe("defro/#");
   });
 

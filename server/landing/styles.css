@@ -29,7 +29,8 @@ h2{font-size:clamp(30px,3vw,40px);line-height:1.15;letter-spacing:-.035em;font-w
 .readings{padding:0 24px;display:flex;flex-direction:column}
 .line{min-height:62px;gap:6px;flex-wrap:wrap;font-size:15px}
 #sample{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-#sample.ready:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#148752;margin:0 7px 1px 0}
+.trace{position:relative}
+.trace i{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px white}
 table{width:100%;height:100%;border-collapse:collapse;font-size:15px;margin-bottom:9px}
 th,td{text-align:right;font-weight:500;padding:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 th:first-child{text-align:left}
@@ -61,8 +62,11 @@ button{color:var(--ink);background:white;border:1px solid #c9cdca;border-radius:
 button:hover{border-color:var(--ink)}
 .copy a{text-decoration:underline}
 #author,#credits{padding:32px 0;border-top:1px solid var(--line)}
-#author{display:flex;align-items:center;justify-content:space-between;gap:18px 36px;flex-wrap:wrap}
-#author div{flex:1 1 540px;max-width:740px}
+#author{display:flex;align-items:center;gap:18px 26px;flex-wrap:wrap}
+.portrait{display:block;width:112px;aspect-ratio:1;overflow:hidden;border-radius:50%;flex:none}
+.portrait img{display:block;width:184%;height:auto;transform:translate(-9%,-13%)}
+#author .primary{margin-left:auto}
+#author div{flex:1 1 420px;max-width:740px}
 #author h2,#credits h2{font-size:24px}
 #author p,#credits p{margin-top:8px;color:var(--muted)}
 #author h2 a,#credits a{color:var(--accent)}
@@ -80,6 +84,11 @@ footer span{margin-right:auto}
  .links{font-size:14px;column-gap:16px}
 }
 @media(max-width:900px){
+ #author{display:grid;grid-template-columns:auto 1fr;gap:10px 18px}
+ #author div{display:contents}
+ .portrait{width:72px}
+ #author div:first-child #byline,#author p,#author .primary{grid-column:1/-1}
+ #author .primary{justify-self:start;margin:5px 0 0}
  #credits>div{grid-template-columns:1fr}
  .columns{grid-template-columns:minmax(0,1fr);gap:38px;margin-bottom:30px}
  .wrap{max-width:640px}
@@ -103,6 +112,7 @@ footer span{margin-right:auto}
  thead{font-size:12px}
  td.water{font-size:15px}
  .chart svg{height:24px}
+ #author h2 a{white-space:nowrap}
  #sample{font-size:12px}
  .links{gap:2px 14px}
  .links a{min-height:44px}
@@ -111,6 +121,8 @@ footer span{margin-right:auto}
 }
 @media(max-width:380px){
  .chart{display:none}
+ .portrait{width:60px}
+ #author h2{font-size:21px}
  .choices a{min-width:70px}
  .line{min-height:60px}
  .line strong{font-size:13px}
