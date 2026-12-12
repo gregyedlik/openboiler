@@ -368,7 +368,7 @@ async function main() {
     const notices = ['mqtt', 'lightweight-charts', 'three'].map(project =>
       project + '\n' + fs.readFileSync(path.join(__dirname, 'node_modules', project, project==='mqtt'?'LICENSE.md':'LICENSE'), 'utf8'));
     app.get('/welcome/notices.txt', (req, res) => res.type('text').send(notices.join('\n\n')));
-    for (const file of ['styles.css', 'home.js', 'recording.js', ...(hasPortrait ? [portrait] : [])]) {
+    for (const file of ['styles.css', 'home.js', 'recording.js', 'phone.svg', ...(hasPortrait ? [portrait] : [])]) {
       app.get('/welcome/' + file, (req, res) => res.sendFile(path.join(dir, file)));
     }
   }

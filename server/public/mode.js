@@ -1,4 +1,10 @@
 if (OpenBoiler.demo) {
+  // Keep the mobile preview from nesting the homepage or charts inside itself.
+  if (window.self !== window.top && new URLSearchParams(location.search).get('preview') === 'phone') {
+    const base = document.createElement('base');
+    base.target = '_top';
+    document.head.append(base);
+  }
   document.title = 'Demo · ' + document.title;
   const status = document.getElementById('status-text');
   if (status) {

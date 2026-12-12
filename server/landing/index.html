@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenBoiler · Boiler monitoring for DEFRO K1Pv4, PelTec and Onyx</title>
-<meta name="description" content="Monitor DEFRO K1Pv4, Centrometal PelTec 24 and Mareli Onyx Hydro. Explore the dashboard, bridge firmware, wiring diagrams and printable enclosures.">
+<meta name="description" content="Monitor DEFRO K1Pv4, Centrometal PelTec 24 and Mareli Onyx Hydro. Try the mobile web app and explore the firmware, wiring diagrams and printable enclosures.">
 <link rel="icon" href="{{base}}/icon-192.png">
 <link rel="stylesheet" href="/welcome/styles.css">
 <script type="module" src="/welcome/home.js"></script>
@@ -15,6 +15,7 @@
   <h1><img src="{{base}}/icon-192.png" alt="" width="44" height="44">OpenBoiler</h1>
   <a href="#software">Software</a>
   <a href="#hardware">Hardware</a>
+  <a href="#mobile">Mobile app</a>
   <a class="source" href="https://github.com/gregyedlik/openboiler">GitHub <span aria-hidden="true">↗</span></a>
 </nav></header>
 <main class="wrap">
@@ -82,6 +83,23 @@ docker compose up --build</code></pre>
  </div>
 </section>
 </div>
+<section id="mobile" aria-labelledby="mobile-heading">
+ <div class="mobile-copy">
+  <h2 id="mobile-heading">Mobile app</h2>
+  <p>Check temperatures, fuel and alarms from your phone. Swipe between boilers or tap the dots.</p>
+  <div class="try-phone">
+   <a class="primary" href="{{base}}/">Open demo <span aria-hidden="true">↗</span></a>
+   <div class="scan"><img src="/welcome/phone.svg" loading="lazy" alt="QR code for the public OpenBoiler demo" width="148" height="148"><span>Scan to try the demo on your phone</span></div>
+  </div>
+  <h3>Add it to your home screen</h3>
+  <p>Open your dashboard in Safari on iPhone or Chrome on Android. Add OpenBoiler from the browser menu.</p>
+  <p class="note">Your own installation can send boiler alarms to your phone. The public demo keeps notifications off.</p>
+  <a class="instructions" href="https://github.com/gregyedlik/openboiler/blob/main/docs/setup.md#mobile-web-app">Phone setup guide ↗</a>
+ </div>
+ <div class="device">
+  <iframe src="{{base}}/?preview=phone" loading="lazy" title="Interactive mobile dashboard with recorded temperatures"></iframe>
+ </div>
+</section>
 <section id="author" aria-labelledby="byline">
  {{portrait}}
  <div>

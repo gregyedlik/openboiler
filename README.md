@@ -2,7 +2,7 @@
 
 Self-hosted MQTT monitoring for pellet and biomass boilers. Track temperatures, fuel use and alarms on DEFRO K1Pv4, Centrometal PelTec 24 and Mareli Onyx Hydro. The public demo replays seven days of recorded boiler water and flue gas temperatures. Other readings and alarms are simulated.
 
-[Dashboard demo](https://openboiler.com/demo/) · [3D viewer](https://openboiler.com/demo/hardware/) · [Wiring and print files](docs/hardware.md#enclosures) · [Firmware](firmware/) · [Server setup](docs/setup.md)
+[Dashboard demo](https://openboiler.com/demo/) · [Mobile app](https://openboiler.com/#mobile) · [3D viewer](https://openboiler.com/demo/hardware/) · [Wiring and print files](docs/hardware.md#enclosures) · [Firmware](firmware/) · [Server setup](docs/setup.md)
 
 ![Five boilers with simulated temperatures, fuel levels, room readings and pump states](docs/dashboard.png)
 
@@ -16,7 +16,7 @@ cd openboiler
 docker compose up --build
 ```
 
-Open [the home page](http://127.0.0.1:3000/) for the hardware and software links, or go straight to [the dashboard](http://127.0.0.1:3000/boilers/). Pick a fuel tile to see the last twelve hours, or open [alarm history](http://127.0.0.1:3000/boilers/alarms.html) to find a simulated ignition failure. On a phone, swipe between boilers or tap the dots. [See the mobile view](docs/mobile.png).
+Open [the home page](http://127.0.0.1:3000/) for the hardware and software links, or go straight to [the dashboard](http://127.0.0.1:3000/boilers/). Pick a fuel tile to see the last twelve hours, or open [alarm history](http://127.0.0.1:3000/boilers/alarms.html) to find a simulated ignition failure. On a phone, swipe between boilers or tap the dots. [See the mobile view](docs/mobile.png) or [add the web app to your home screen](docs/setup.md#mobile-web-app).
 
 The [recording](server/landing/recording.js) contains seven days of temperature history sampled about every ten minutes. The demo replays it on a weekly loop starting Monday at 00:00 UTC. Dots on the homepage show the replay position. PelTec starts partway through the week, Onyx has a gap and Sigma has no flue temperature. Missing temperatures stay blank. The recording contains no original dates, addresses or device identifiers.
 

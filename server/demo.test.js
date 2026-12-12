@@ -41,6 +41,13 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
   assert.ok(ready,log);
   const home = await (await get('../')).text();
   assert.match(home,/Recorded temperatures/);
+  assert.ok(home.includes('href="#mobile"'));
+  assert.ok(home.includes('src="/boilers/?preview=phone"'));
+  const manifest = await (await get('manifest.json')).json();
+  assert.equal(manifest.display,'standalone');
+  assert.equal(manifest.start_url,'./');
+  for (const icon of manifest.icons) assert.ok((await get(icon.src)).ok);
+  assert.ok((await get('?preview=phone')).ok);
   assert.match(home, /Self-hosted monitoring for pellet and biomass boilers\.<\/p>/);
   assert.doesNotMatch(home,/{{portrait}}/);
   const portrait = await get('../welcome/greg-engineering.webp');
@@ -75,7 +82,7 @@ test('demo isolates hardware, credentials, notifications, rooms and history', {t
     assert.ok(home.includes('href="/boilers/'+tool+'.html"'));
     assert.equal((await get(tool+'.html')).status,200);
   }
-  for (const name of ['styles.css','home.js','recording.js'])
+  for (const name of ['styles.css','home.js','recording.js','phone.svg'])
     assert.equal((await get('../welcome/'+name)).status,200);
   assert.deepEqual(await (await get('api/push/config')).json(),{enabled:false});
   assert.equal((await (await get('api/thermostats')).json())[0].id,'room1');

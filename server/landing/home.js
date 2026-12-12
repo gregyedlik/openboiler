@@ -66,7 +66,7 @@ const bridges={
     'RS-485 on the CM WiFi-box port. The RJ45 power supply and enclosure fit are unverified.','esp32-c6','ESP32-C6 firmware'],
 };
 const getById=id=>document.getElementById(id);
-const model=document.querySelector('iframe');
+const model=document.querySelector('#hardware iframe');
 const options=document.querySelectorAll('.choices a');
 function selectBridge(option){
   const id=option.dataset.id;

@@ -29,6 +29,17 @@ The dashboard and telemetry reads have no login. MQTT publishers authenticate, b
 
 See the [hardware guide](hardware.md) for all wiring diagrams and ESP32-C6 build settings.
 
+## Mobile web app
+
+[Try the public demo](https://openboiler.com/demo/) on your phone. Swipe to another boiler or tap a dot. Tap the chart icon to review history. The demo replays a week of temperatures and sends no notifications.
+
+To monitor your own installation, open your dashboard over authenticated HTTPS on your phone. Use the dashboard URL (normally `/boilers/`) so the home screen icon opens your own server.
+
+- **iPhone.** In Safari, tap Share, choose Add to Home Screen, turn on Open as Web App and tap Add. [Apple’s instructions](https://support.apple.com/guide/iphone/iphea86e5236/ios)
+- **Android.** Open Chrome’s menu, select Install and create shortcut, then Install. Follow the prompts. [Chrome’s instructions](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en)
+
+For optional alarm notifications, configure `PUSH_SUBJECT` on your server and restart it. Open the installed app on a compatible device, allow notifications and use the test in Alarms & notifications. Readings need a network connection. The app does not cache telemetry for offline use.
+
 ## TECH RS reference bridge
 
 The reference setup uses a Raspberry Pi Pico 2 W, MicroPython, the `umqtt.simple` package and a MAX3232 interface. The [Mini 560 PRO supply](hardware.md#mini-560-pro-power-supply) feeds 5 V to VSYS. Disconnect it while using USB. Have a qualified installer verify electrical levels, isolation, wiring and power before connecting equipment. A connector shape alone cannot establish compatibility.
