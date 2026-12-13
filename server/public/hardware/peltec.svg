@@ -9,35 +9,37 @@
 <text x="520" y="117" text-anchor="middle" font-size="19" font-weight="700" fill="#202326">PRG232</text>
 <rect x="756" y="82" width="248" height="269" rx="14" fill="#f5f6f5" stroke="#d8dddb"/><path d="M756 137h248" stroke="#d8dddb"/>
 <text x="880" y="117" text-anchor="middle" font-size="19" font-weight="700" fill="#202326">ESP32-C6</text>
-<text x="57" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#166eb6">1   A+</text>
-<text x="416" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#166eb6">A+</text>
+<text x="57" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#253241">1 White-orange · A+</text>
+<text x="416" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#253241">A+</text>
 <text x="624" y="177" text-anchor="end" font-size="17" font-weight="550" fill="#166eb6">RXD</text>
 <text x="777" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#166eb6">GPIO 19 · RX</text>
-<path d="M284 171h112" stroke="#166eb6" stroke-width="2.8" />
-<circle cx="284" cy="171" r="5" fill="#166eb6"/>
-<circle cx="396" cy="171" r="5" fill="#166eb6"/>
+<path d="M284 171h112" stroke="#ed6f0a" stroke-width="6"/>
+<path d="M284 171h112" stroke="white" stroke-width="4.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
+<circle cx="284" cy="171" r="5" fill="#ed6f0a"/>
+<circle cx="396" cy="171" r="5" fill="#ed6f0a"/>
 <path d="M644 171h112" stroke="#166eb6" stroke-width="2.8" />
 <circle cx="644" cy="171" r="5" fill="#166eb6"/>
 <circle cx="756" cy="171" r="5" fill="#166eb6"/>
 <path d="M695 164l12 7 -12 7Z" fill="#166eb6"/>
-<text x="57" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#c36716">2   B−</text>
-<text x="416" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#c36716">B−</text>
+<text x="57" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#253241">2 Orange · B−</text>
+<text x="416" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#253241">B−</text>
 <text x="624" y="226" text-anchor="end" font-size="17" font-weight="550" fill="#c36716">TXD</text>
 <text x="777" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#c36716">GPIO 18 · TX</text>
-<path d="M284 220h112" stroke="#c36716" stroke-width="2.8" />
-<circle cx="284" cy="220" r="5" fill="#c36716"/>
-<circle cx="396" cy="220" r="5" fill="#c36716"/>
+<path d="M284 220h112" stroke="#ed6f0a" stroke-width="6"/>
+<circle cx="284" cy="220" r="5" fill="#ed6f0a"/>
+<circle cx="396" cy="220" r="5" fill="#ed6f0a"/>
 <path d="M644 220h112" stroke="#c36716" stroke-width="2.8"/>
 <circle cx="644" cy="220" r="5" fill="#c36716"/>
 <circle cx="756" cy="220" r="5" fill="#c36716"/>
 <path d="M705 213l-12 7 12 7Z" fill="#c36716"/>
-<text x="57" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#394451">3   Ground</text>
-<text x="416" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#394451">GND</text>
+<text x="57" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#253241">3 White-green · GND</text>
+<text x="416" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#253241">GND</text>
 <text x="624" y="275" text-anchor="end" font-size="17" font-weight="550" fill="#394451">GND</text>
 <text x="777" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#394451">GND</text>
-<path d="M284 269h112" stroke="#394451" stroke-width="2.8" />
-<circle cx="284" cy="269" r="5" fill="#394451"/>
-<circle cx="396" cy="269" r="5" fill="#394451"/>
+<path d="M284 269h112" stroke="#16833e" stroke-width="6"/>
+<path d="M284 269h112" stroke="white" stroke-width="4.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
+<circle cx="284" cy="269" r="5" fill="#16833e"/>
+<circle cx="396" cy="269" r="5" fill="#16833e"/>
 <path d="M644 269h112" stroke="#394451" stroke-width="2.8" />
 <circle cx="644" cy="269" r="5" fill="#394451"/>
 <circle cx="756" cy="269" r="5" fill="#394451"/>
@@ -47,36 +49,37 @@
 <path d="M644 318h112" stroke="#b71939" stroke-width="2.8" />
 <circle cx="644" cy="318" r="5" fill="#b71939"/>
 <circle cx="756" cy="318" r="5" fill="#b71939"/>
-<text x="36" y="392" text-anchor="start" font-size="19" font-weight="700" fill="#703889">Power · same UTP cable · proposed layout</text>
+<text x="36" y="392" text-anchor="start" font-size="19" font-weight="700" fill="#703889">Power · same UTP cable · example pins</text>
 <rect x="36" y="413" width="248" height="159" rx="14" fill="#f6f2f8" stroke="#ded5e3"/><path d="M36 463h248" stroke="#ded5e3"/>
 <text x="160" y="445" text-anchor="middle" font-size="19" font-weight="700" fill="#202326">Wi-Fi box · RJ45</text>
 <rect x="396" y="413" width="248" height="159" rx="14" fill="#f6f2f8" stroke="#ded5e3"/><path d="M396 463h248" stroke="#ded5e3"/>
 <text x="520" y="445" text-anchor="middle" font-size="19" font-weight="700" fill="#202326">Mini 560 PRO</text>
 <rect x="756" y="413" width="248" height="159" rx="14" fill="#f6f2f8" stroke="#ded5e3"/><path d="M756 463h248" stroke="#ded5e3"/>
 <text x="880" y="445" text-anchor="middle" font-size="19" font-weight="700" fill="#202326">ESP32-C6 board</text>
-<text x="57" y="500" text-anchor="start" font-size="17" font-weight="550" fill="#703889">4 or 5 · 12 V via fuse</text>
-<text x="416" y="500" text-anchor="start" font-size="17" font-weight="550" fill="#703889">IN+</text>
+<text x="57" y="500" text-anchor="start" font-size="17" font-weight="550" fill="#253241">4 Blue · 12 V via fuse</text>
+<text x="416" y="500" text-anchor="start" font-size="17" font-weight="550" fill="#253241">IN+</text>
 <text x="624" y="500" text-anchor="end" font-size="17" font-weight="550" fill="#703889">OUT+ · 5 V</text>
 <text x="777" y="500" text-anchor="start" font-size="17" font-weight="550" fill="#703889">5 V input</text>
-<path d="M284 494h112" stroke="#703889" stroke-width="2.6"/>
-<circle cx="284" cy="494" r="5" fill="#703889"/>
-<circle cx="396" cy="494" r="5" fill="#703889"/>
-<path d="M335 488l11 6 -11 6Z" fill="#703889"/>
+<path d="M284 494h112" stroke="#1567c7" stroke-width="6"/>
+<circle cx="284" cy="494" r="5" fill="#1567c7"/>
+<circle cx="396" cy="494" r="5" fill="#1567c7"/>
+<path d="M333 487l14 7 -14 7Z" fill="#26313b" stroke="white" stroke-width="1"/>
 <path d="M644 494h112" stroke="#703889" stroke-width="2.6"/>
 <circle cx="644" cy="494" r="5" fill="#703889"/>
 <circle cx="756" cy="494" r="5" fill="#703889"/>
 <path d="M695 488l11 6 -11 6Z" fill="#703889"/>
-<text x="57" y="545" text-anchor="start" font-size="17" font-weight="550" fill="#394451">3 · GND</text>
-<text x="416" y="545" text-anchor="start" font-size="17" font-weight="550" fill="#394451">IN−</text>
+<text x="57" y="545" text-anchor="start" font-size="17" font-weight="550" fill="#253241">3 White-green · GND</text>
+<text x="416" y="545" text-anchor="start" font-size="17" font-weight="550" fill="#253241">IN−</text>
 <text x="624" y="545" text-anchor="end" font-size="17" font-weight="550" fill="#394451">OUT−</text>
 <text x="777" y="545" text-anchor="start" font-size="17" font-weight="550" fill="#394451">GND</text>
-<path d="M284 539h112" stroke="#394451" stroke-width="2.6"/>
-<circle cx="284" cy="539" r="5" fill="#394451"/>
-<circle cx="396" cy="539" r="5" fill="#394451"/>
+<path d="M284 539h112" stroke="#16833e" stroke-width="6"/>
+<path d="M284 539h112" stroke="white" stroke-width="4.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
+<circle cx="284" cy="539" r="5" fill="#16833e"/>
+<circle cx="396" cy="539" r="5" fill="#16833e"/>
 <path d="M644 539h112" stroke="#394451" stroke-width="2.6"/>
 <circle cx="644" cy="539" r="5" fill="#394451"/>
 <circle cx="756" cy="539" r="5" fill="#394451"/>
-<text x="36" y="615" text-anchor="start" font-size="17" font-weight="600" fill="#343a40">The RS-485 pair is bidirectional.</text>
-<text x="36" y="648" text-anchor="start" font-size="16" font-weight="500" fill="#343a40">The signal test used USB. The RJ45 supply current limit is unknown. Verify pinout, load and board input first.</text>
+<text x="36" y="615" text-anchor="start" font-size="17" font-weight="600" fill="#343a40">T568B · Pins 4 and 5 measured 12 V.</text>
+<text x="36" y="648" text-anchor="start" font-size="16" font-weight="500" fill="#343a40">The Mini 560 PRO supplies 5 V to the ESP32-C6. Verify pinout, fuse and load on your controller revision.</text>
 <text x="36" y="681" text-anchor="start" font-size="16" font-weight="500" fill="#343a40">Use only one power source. Never feed 12 V directly to the board. This RJ45 port does not carry Ethernet.</text>
 </svg>

@@ -9,41 +9,43 @@
 <text x="520" y="117" text-anchor="middle" font-size="19" font-weight="700" fill="#202326">HW-044</text>
 <rect x="756" y="82" width="248" height="269" rx="14" fill="#f5f6f5" stroke="#d8dddb"/><path d="M756 137h248" stroke="#d8dddb"/>
 <text x="880" y="117" text-anchor="middle" font-size="19" font-weight="700" fill="#202326">ESP32-C6</text>
-<text x="57" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#166eb6">4   White-blue · TX</text>
-<text x="416" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#166eb6">DE-9  3</text>
+<text x="57" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#253241">4 White-blue · TX</text>
+<text x="416" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#253241">DE-9  3</text>
 <text x="624" y="177" text-anchor="end" font-size="17" font-weight="550" fill="#166eb6">RXD</text>
 <text x="777" y="177" text-anchor="start" font-size="17" font-weight="550" fill="#166eb6">GPIO 18 · RX</text>
-<path d="M284 171h112" stroke="#166eb6" stroke-width="2.8" />
-<circle cx="284" cy="171" r="5" fill="#166eb6"/>
-<circle cx="396" cy="171" r="5" fill="#166eb6"/>
-<path d="M335 164l12 7 -12 7Z" fill="#166eb6"/>
+<path d="M284 171h112" stroke="#1567c7" stroke-width="6"/>
+<path d="M284 171h112" stroke="white" stroke-width="4.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
+<circle cx="284" cy="171" r="5" fill="#1567c7"/>
+<circle cx="396" cy="171" r="5" fill="#1567c7"/>
+<path d="M333 164l14 7 -14 7Z" fill="#26313b" stroke="white" stroke-width="1"/>
 <path d="M644 171h112" stroke="#166eb6" stroke-width="2.8" />
 <circle cx="644" cy="171" r="5" fill="#166eb6"/>
 <circle cx="756" cy="171" r="5" fill="#166eb6"/>
 <path d="M695 164l12 7 -12 7Z" fill="#166eb6"/>
-<text x="57" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#c36716">3   Blue · RX</text>
-<text x="416" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#c36716">DE-9  2</text>
+<text x="57" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#253241">3 Blue · RX</text>
+<text x="416" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#253241">DE-9  2</text>
 <text x="624" y="226" text-anchor="end" font-size="17" font-weight="550" fill="#c36716">TXD</text>
 <text x="777" y="226" text-anchor="start" font-size="17" font-weight="550" fill="#c36716">GPIO 19 · TX</text>
-<path d="M284 220h112" stroke="#c36716" stroke-width="2.8" />
-<circle cx="284" cy="220" r="5" fill="#c36716"/>
-<circle cx="396" cy="220" r="5" fill="#c36716"/>
-<path d="M345 213l-12 7 12 7Z" fill="#c36716"/>
+<path d="M284 220h112" stroke="#1567c7" stroke-width="6"/>
+<circle cx="284" cy="220" r="5" fill="#1567c7"/>
+<circle cx="396" cy="220" r="5" fill="#1567c7"/>
+<path d="M347 213l-14 7 14 7Z" fill="#26313b" stroke="white" stroke-width="1"/>
 <path d="M644 220h112" stroke="#c36716" stroke-width="2.8" />
 <circle cx="644" cy="220" r="5" fill="#c36716"/>
 <circle cx="756" cy="220" r="5" fill="#c36716"/>
 <path d="M705 213l-12 7 12 7Z" fill="#c36716"/>
-<text x="57" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#394451">2   White-green</text>
-<text x="416" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#394451">DE-9  5</text>
+<text x="57" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#253241">2 White-green · GND</text>
+<text x="416" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#253241">DE-9  5</text>
 <text x="624" y="275" text-anchor="end" font-size="17" font-weight="550" fill="#394451">GND</text>
 <text x="777" y="275" text-anchor="start" font-size="17" font-weight="550" fill="#394451">GND</text>
-<path d="M284 269h112" stroke="#394451" stroke-width="2.8" />
-<circle cx="284" cy="269" r="5" fill="#394451"/>
-<circle cx="396" cy="269" r="5" fill="#394451"/>
+<path d="M284 269h112" stroke="#16833e" stroke-width="6"/>
+<path d="M284 269h112" stroke="white" stroke-width="4.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
+<circle cx="284" cy="269" r="5" fill="#16833e"/>
+<circle cx="396" cy="269" r="5" fill="#16833e"/>
 <path d="M644 269h112" stroke="#394451" stroke-width="2.8" />
 <circle cx="644" cy="269" r="5" fill="#394451"/>
 <circle cx="756" cy="269" r="5" fill="#394451"/>
-<text x="57" y="324" text-anchor="start" font-size="17" font-weight="550" fill="#64696b">5   +5 V · unused</text>
+<text x="57" y="324" text-anchor="start" font-size="17" font-weight="550" fill="#253241">5 Green · 5 V unused</text>
 <text x="416" y="324" text-anchor="start" font-size="17" font-weight="550" fill="#b71939"></text>
 <text x="624" y="324" text-anchor="end" font-size="17" font-weight="550" fill="#b71939">VCC</text>
 <text x="777" y="324" text-anchor="start" font-size="17" font-weight="550" fill="#b71939">3V3</text>

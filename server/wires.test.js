@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Box3,Triangle,Vector3} from 'three';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
-import {routes,assemblyOffsets,screwSeats,probes,pullUp} from './public/hardware/wires.js';
+import {routes,plugs,assemblyOffsets,screwSeats,probes,pullUp} from './public/hardware/wires.js';
 
 const bridges={
   onyx:['GPIO 18','GPIO 19'],
@@ -27,6 +27,23 @@ for(const [id,[rx,tx]] of Object.entries(bridges)){
     }
   });
 }
+
+test('reference UTP colours match the plug contacts and exposed leads',()=>{
+  const six=['White-orange','White-green','Blue','White-blue','Green','Orange'];
+  const eight=['White-orange','Orange','White-green','Blue','White-blue','Green','White-brown','Brown'];
+  for(const [id,pins] of Object.entries({onyx:[3,4,2],defro:[1,3,2,5,4],peltec:[1,2,3,4,3]})){
+    const order=id==='peltec'?eight:six;
+    assert.deepEqual(plugs[id].map(c=>c.name),order);
+    const leads=routes[id]().filter(w=>w.external);
+    assert.deepEqual(leads.map(w=>w.insulation.pin),pins);
+    for(const lead of leads){
+      const c=lead.insulation;
+      assert.equal(c.color,lead.color);
+      assert.equal(c.striped,c.name.startsWith('White-'));
+      assert.ok(lead.label.includes(order[c.pin-1]));
+    }
+  }
+});
 
 test('buffer probes share the data, supply and ground pads and clear the three cable exits',()=>{
   const harness=routes.buffer();

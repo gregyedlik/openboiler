@@ -6,18 +6,20 @@
 <rect x="10" y="75" width="350" height="170" rx="8" fill="#f3f5f4"/>
 <text x="20" y="101" text-anchor="start" font-size="14" font-weight="700" fill="#202326">MB250 · 6P6C</text>
 <text x="350" y="101" text-anchor="end" font-size="14" font-weight="700" fill="#202326">HW-044</text>
-<text x="20" y="127" text-anchor="start" font-size="13.5" font-weight="550" fill="#166eb6">4   White-blue · TX</text>
-<text x="350" y="127" text-anchor="end" font-size="13.5" font-weight="550" fill="#166eb6">DE-9  3</text>
-<path d="M170 122h70" stroke="#166eb6" stroke-width="2" />
-<path d="M200 117l10 5 -10 5Z" fill="#166eb6"/>
-<text x="20" y="159" text-anchor="start" font-size="13.5" font-weight="550" fill="#a74e0e">3   Blue · RX</text>
-<text x="350" y="159" text-anchor="end" font-size="13.5" font-weight="550" fill="#a74e0e">DE-9  2</text>
-<path d="M170 154h70" stroke="#a74e0e" stroke-width="2" />
-<path d="M210 149l-10 5 10 5Z" fill="#a74e0e"/>
-<text x="20" y="191" text-anchor="start" font-size="13.5" font-weight="550" fill="#394451">2   White-green</text>
-<text x="350" y="191" text-anchor="end" font-size="13.5" font-weight="550" fill="#394451">DE-9  5</text>
-<path d="M170 186h70" stroke="#394451" stroke-width="2" />
-<text x="20" y="223" text-anchor="start" font-size="13.5" font-weight="550" fill="#b71939">5   +5 V · unused</text>
+<text x="20" y="127" text-anchor="start" font-size="13.5" font-weight="550" fill="#253241">4 White-blue · TX</text>
+<text x="350" y="127" text-anchor="end" font-size="13.5" font-weight="550" fill="#253241">DE-9  3</text>
+<path d="M170 122h70" stroke="#1567c7" stroke-width="5"/>
+<path d="M170 122h70" stroke="white" stroke-width="3.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
+<path d="M199 116l12 6 -12 6Z" fill="#26313b" stroke="white" stroke-width="1"/>
+<text x="20" y="159" text-anchor="start" font-size="13.5" font-weight="550" fill="#253241">3 Blue · RX</text>
+<text x="350" y="159" text-anchor="end" font-size="13.5" font-weight="550" fill="#253241">DE-9  2</text>
+<path d="M170 154h70" stroke="#1567c7" stroke-width="5"/>
+<path d="M211 148l-12 6 12 6Z" fill="#26313b" stroke="white" stroke-width="1"/>
+<text x="20" y="191" text-anchor="start" font-size="13.5" font-weight="550" fill="#253241">2 White-green · GND</text>
+<text x="350" y="191" text-anchor="end" font-size="13.5" font-weight="550" fill="#253241">DE-9  5</text>
+<path d="M170 186h70" stroke="#16833e" stroke-width="5"/>
+<path d="M170 186h70" stroke="white" stroke-width="3.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
+<text x="20" y="223" text-anchor="start" font-size="13.5" font-weight="550" fill="#253241">5 Green · 5 V unused</text>
 <text x="350" y="223" text-anchor="end" font-size="13.5" font-weight="550" fill="#b71939"></text>
 <text x="350" y="223" text-anchor="end" font-size="13.5" font-weight="550" fill="#565f68">Isolate</text>
 <rect x="10" y="258" width="350" height="170" rx="8" fill="#f3f5f4"/>

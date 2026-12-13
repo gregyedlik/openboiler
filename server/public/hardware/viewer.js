@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {routes,assemblyOffsets,screwSeats,probes,lcdPads,pullUp} from './wires.js';
+import {routes,plugs,assemblyOffsets,screwSeats,probes,lcdPads,pullUp} from './wires.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {STLLoader} from '../vendor/STLLoader.js';
 
@@ -27,7 +27,7 @@ const models = {
     shell:'The skirt overlaps the tray. Its feet stand 5 mm below the tray and the raised lip surrounds the UTP cable.',
     title:'DEFRO bridge', sub:'TECH RS · K1Pv4', board:'Pico 2 W',converter:'MAX3232',
     description:'One UTP cable carries TECH RS data and power. Two ties hold its jacket on the tongue. The Mini 560 PRO supplies the Pico with 5 V.',
-    power:'The fixed 5 V Mini 560 PRO feeds VSYS on the Pico 2 W from the K1Pv4 supply. The Pico supplies 3.3 V to the MAX3232.',
+    power:'The Mini 560 PRO supplies 5 V to Pico VSYS. The example uses green for positive and white-blue for ground. See Controller plug for both rail contacts.',
     boardNote:'The Pico 2 W checks TECH RS frames and publishes raw command values over Wi-Fi.',
   },
   peltec: {
@@ -36,11 +36,11 @@ const models = {
     title:'PelTec bridge', sub:'Centrometal PelTec · 24 kW', board:'ESP32-C6',converter:'PRG232',
     description:'One UTP cable carries RS-485 data to the PRG232 and power to the Mini 560 PRO. The cover encloses USB-C with no opening in the front wall.',
     boardNote:'GPIO 19 receives data from the PRG232 RXD pad. GPIO 18 sends data to its TXD pad.',
-    power:'Proposed supply from the RJ45 socket via the 5 V Mini 560 PRO. The signal test used USB power. Check the socket current limit and board input first.',
-    note:'First fit · 84 × 87 × 34.2 mm with feet. Check the 5 mm cable opening. No dust rating. Wiring is illustrative and the RJ45 supply is unverified.',
+    power:'The same UTP cable carries RS-485 and 12 V. The Mini 560 PRO supplies 5 V to the ESP32-C6. The example shows blue for 12 V and white-green for ground.',
+    note:'One UTP cable carries data and power. Select Controller plug to see the T568B colours. Check your controller revision before connecting equipment.',
   },
 };
-const defaultNote = 'The tray and lid use the print geometry. Board pads, wire colours and routes are illustrative. See the diagram for connections.';
+const defaultNote = 'The UTP colours match the reference cable. Select Controller plug for pin numbers. Board positions and jumper routes are illustrative.';
 let renderer, camera, scene, controls, assembly, lid, pcbs, tray, shadow;
 let active='onyx', mode='open', focus='', version=0, motion=0;
 const loader=new STLLoader();
@@ -299,10 +299,41 @@ function bufferMonitor(group){
   }).catch(()=>{/* The offline enclosure remains usable without the recording. */});
 }
 
+// Both the pin fan-out and the stripped end use the same insulation pattern.
+// The tube's longitudinal UV is proportional to the distance along the wire.
+function insulation(mesh,contact,length){
+  if(!contact.striped)return;
+  const c=contact.color;
+  const stripe=new T.DataTexture(new Uint8Array([
+    c>>16,(c>>8)&255,c&255,255,255,255,255,255,
+  ]),2,1);
+  stripe.colorSpace=T.SRGBColorSpace;
+  stripe.wrapS=T.RepeatWrapping;
+  stripe.repeat.x=Math.max(2,Math.round(length/2.5));
+  stripe.needsUpdate=true;
+  mesh.material.color.setHex(0xffffff);
+  mesh.material.map=stripe;
+}
+function pinKey(id){
+  const key=$('pin-key');
+  key.replaceChildren();
+  if(id==='buffer')return;
+  for(const {pin,name,role,color,striped} of plugs[id]){
+    const row=document.createElement('li');
+    const swatch=document.createElement('i');
+    swatch.style.setProperty('--wire','#'+color.toString(16).padStart(6,'0'));
+    swatch.classList.toggle('striped',striped);
+    const signal=document.createElement('strong');
+    signal.textContent=role;
+    row.append(String(pin),swatch,name,signal);
+    key.append(row);
+  }
+}
+
 // The controller end is abbreviated with a double drafting break. The plug
 // is a visual reference, independent of the actual printable enclosures.
 function controllerEnd(cable,id){
-  const onyx=id==='onyx',count=id==='peltec'?8:6;
+  const onyx=id==='onyx',count=plugs[id].length;
   const x=onyx?19:0,y=onyx?-44:-40,z=onyx?6.3:8.8;
   const jacket=0x63707b, bend=onyx?27:22;
   const path=[];
@@ -345,10 +376,10 @@ function controllerEnd(cable,id){
     return item;
   }
   // Clear housing, retaining latch, wire guide and jacket crimp.
-  plastic(.3,0,0,18,w,6.6,.22);
+  plastic(.3,0,0,18,w,6.6,.13);
   plastic(-1,0,-3.5,14,w-.45,.55,.86);
   for(const side of [-1,1])plastic(.3,side*(w-.42)/2,0,18,.42,6.8,.78);
-  plastic(3.9,0,3.45,9.7,w-.8,.55,.69);
+  plastic(3.9,0,3.45,9.7,w-.8,.55,.16);
   plastic(-8.45,0,0,.68,w-.7,6.9,.78);
   plastic(5,0,2.52,2,w-2,1.45,.92);
   plastic(5,0,3.82,1.55,w-2.2,.36,.95);
@@ -360,15 +391,20 @@ function controllerEnd(cable,id){
   plastic(1.2,0,-5.8,14,3.8,.95,.95).rotation.y=.24;
   plastic(-1.4,0,-5.22,2.5,5.2,1.15,.9).rotation.y=.24;
   plastic(8.6,0,-7.55,2.2,3.6,.94,.94).rotation.y=.1;
-  // Cable enters the plug at its rear. Contact positions are shown without
-  // assigning insulation colours to a particular controller revision.
-  solid(plug,new T.CylinderGeometry(2.4,2.4,8,24),jacket,6.5,0,0).rotation.z=Math.PI/2;
+  // Cable enters at the rear. The controller-facing end points towards -X.
+  solid(plug,new T.CylinderGeometry(2.4,2.4,5.9,24),jacket,7.55,0,0).rotation.z=Math.PI/2;
   for(let i=0;i<count;i++){
     const across=(i-(count-1)/2)*1.016;
     block(plug,-4.6,across,2.82,6.9,.86,1.23,0x465969);
     block(plug,-5,across,3.5,5.8,.56,.7,0xf0b338,.38);
     block(plug,-7.88,across,2.28,.55,.56,2.6,0xcb8b26,.36);
-    block(plug,-1,across,1.6,8.8,.68,.78,0x506575);
+    const contact=plugs[id][i];
+    const channel=new T.CatmullRomCurve3([
+      new T.Vector3(-6,across,1.87),new T.Vector3(-1,across,1.87),
+      new T.Vector3(2,across*.9,1.7),new T.Vector3(5,across*.47,.55),
+    ]);
+    const core=solid(plug,new T.TubeGeometry(channel,40,.44,12,false),contact.color,0,0,0);
+    insulation(core,contact,channel.getLength());
     if(i)plastic(-4.76,across-.508,3.62,6.8,.3,.98,.9);
   }
 }
@@ -428,6 +464,7 @@ function connect(id){
     const root=wire.external?external:jumpers;
     const {radius}=wire;
     const lead=solid(root,new T.TubeGeometry(wire.path,72,radius,10,false),wire.color,0,0,0);
+    if(wire.insulation)insulation(lead,wire.insulation,wire.path.getLength());
     lead.material.roughness=.45;
     lead.userData={kind:wire.kind,key:String(index),group:wire.group};
     menu.append(new Option(wire.label,String(index)));
@@ -446,7 +483,7 @@ function showWires(){
   const single=!['all','signal','power','ground','off'].includes(value);
   selector.classList.toggle('single',single);
   selector.hidden=!!focus||mode!=='open'||!renderer;
-  stage.parentElement.classList.toggle('trace-detail',!selector.hidden&&active==='buffer'&&single);
+  stage.parentElement.classList.toggle('trace-detail',!selector.hidden&&single);
   const cable=assembly.getObjectByName('utp');
   const leads=assembly.getObjectByName('leads');
   const jumpers=pcbs.getObjectByName('jumpers');
@@ -474,9 +511,10 @@ function showWires(){
   if(!selector.hidden){
     const help={
       all:models[active].note||defaultNote,
-      signal:active==='peltec'?'Blue and orange show the bidirectional RS-485 pair and the separate RX and TX jumpers.':'Blue and orange trace the two signal lines. Follow the arrows in the wiring diagram for direction.',
-      power:active==='peltec'?'Proposed supply. Purple shows the fused feed and 5 V output. Red shows 3.3 V. The RJ45 current limit is unknown.':'Red carries 3.3 V. '+(active==='onyx'?'USB-C supplies the ESP32-C6.':'Purple shows the controller supply and the regulated 5 V output.'),
-      ground:'Black leads show the ground connections. The wire colours in this view are illustrative.',
+      signal:active==='peltec'?'White-orange is A+ and orange is B−. The pair carries RS-485 in both directions.':
+        active==='defro'?'Blue is controller TX and white-orange is controller RX.':'White-blue is controller TX and blue is controller RX.',
+      power:models[active].power||'USB-C powers the Onyx bridge. The green conductor is unused.',
+      ground:active==='defro'?'White-green is the signal ground. White-blue is the example power return. Black shows the board jumpers.':'White-green is the signal ground. Black shows the board jumpers.',
       off:'Wiring hidden. Choose All wires to restore the complete assembly.',
     };
     if(active==='buffer')Object.assign(help,{
@@ -488,19 +526,18 @@ function showWires(){
       'pull-up':'One 4.7 kΩ resistor connects GP28 (pin 34) to 3V3 OUT (pin 36) for all three probes.',
       display:'The display uses GP17–GP21, 3V3 OUT and GND. Check the breakout labels for pin order.',
     });
-    $('note').textContent=help[value]||selector.selectedOptions[0].textContent+' · Illustrative route. Check the wiring diagram for pin labels.';
+    $('note').textContent=help[value]||selector.selectedOptions[0].textContent+' · See the diagram for pin labels.';
   }
 }
 $('wires').onchange=()=>{
   showWires();
-  if(active==='buffer')reset();
-  else paint();
+  reset();
 };
 function paint(){renderer.render(scene,camera)}
 function scale(){
   const {clientWidth:w,clientHeight:h}=stage;
   let span=models[active].span;
-  if(focus==='plug')span=46;
+  if(focus==='plug')span=32;
   else if(active==='buffer'&&!focus)span=mode==='split'?218:189;
   else if(!focus)span=mode==='split'?222:active==='onyx'?166:196;
   else if(active==='buffer'&&w<480)span*=1.13;
@@ -513,8 +550,8 @@ function reset(){
   const center=smallBuffer?-8:embedded?4:(mode==='split'?38:9) - (stage.clientWidth < 480 ? 9 : 3);
   if(focus==='plug'){
     assembly.getObjectByName('plug').getWorldPosition(controls.target);
-    controls.target.x+=3;
-    camera.position.copy(controls.target).add(new T.Vector3(-65,105,165));
+    controls.target.x+=1.75;
+    camera.position.copy(controls.target).add(new T.Vector3(57,208,0));
     camera.zoom=1;camera.updateProjectionMatrix();controls.update();paint();
     return;
   }
@@ -526,6 +563,16 @@ function reset(){
     return;
   }
   const filter=$('wires').value;
+  if(active!=='buffer'&&!focus&&mode==='open'&&/^\d+$/.test(filter)){
+    const lead=assembly.getObjectByName('leads').children.find(m=>m.userData.key===filter);
+    if(lead){
+      lead.geometry.computeBoundingSphere();
+      controls.target.copy(lead.geometry.boundingSphere.center).applyAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
+      camera.position.copy(controls.target).add(new T.Vector3(42,255,86));
+      camera.zoom=3.45;camera.updateProjectionMatrix();controls.update();paint();
+      return;
+    }
+  }
   if(active==='buffer'&&!focus&&mode==='open'&&
     (['internal','display','pull-up'].includes(filter)||/^\d+$/.test(filter))){
     const resistor=filter==='pull-up';
@@ -566,11 +613,13 @@ function press(attribute, value){
 function selectView(next, part=''){
   if(!lid)return;
   mode=next;focus=part;
+  $('pin-key').hidden=part!=='plug';
+  stage.parentElement.classList.toggle('plug-detail',part==='plug');
   const model=models[active];
   press('part',part);press('view',mode);
   const notes={
     case:model.shell, power:model.power, c6:model.boardNote,
-    plug:(active==='peltec'?'8P8C (RJ45) · CM Wi-Fi box port. This port does not carry Ethernet.':active==='onyx'?'6P6C · Tiemme MB250 controller. USB-C supplies power separately.':'6P6C · K1Pv4 controller. One cable carries data and power.')+' The double slash marks a shortened cable run.',
+    plug:(active==='peltec'?'8P8C · T568B · PelTec Wi-Fi box port. No Ethernet.':active==='onyx'?'6P6C · Tiemme MB250 · Separate USB-C power.':'6P6C · K1Pv4 · Data and power.')+' Reference plug with contacts up and latch down. Pins run left to right with the cable towards you.',
     hw:active==='buffer'?'The ST7789 display sits behind the rectangular window. Its three rows follow the order of the tank probes.':active==='peltec'
       ?'The PRG232 switches RS-485 direction automatically. Its RXD pad feeds GPIO 19 on the ESP32-C6.'
       :'The '+model.converter+' converts RS-232 signals to the logic levels used by the '+model.board+'.',
@@ -608,6 +657,8 @@ function selectView(next, part=''){
 async function load(id){
   const n=++version;
   const model=models[id];
+  $('pin-key').hidden=true;
+  pinKey(id);
   press('model',id);
   document.documentElement.style.setProperty('--shell','#'+model.color.toString(16));
   $('model').textContent=model.title;

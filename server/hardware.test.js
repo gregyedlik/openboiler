@@ -58,9 +58,14 @@ test('the two Mini 560 PRO bridges retain distinct signal paths and power notes'
       assert.doesNotMatch(drawing,/stroke-dasharray="-|separately powered|Isolate/);
     }
     assert.match(defro,/MAX3232.*reference build.*VSYS/s);
-    assert.match(peltec,/RS-485.*PRG232.*same UTP cable.*proposed layout.*5 V input.*signal test used USB/s);
+    assert.match(peltec,/RS-485.*PRG232.*same UTP cable.*12 V.*5 V input/s);
+    assert.doesNotMatch(peltec,/proposed|test used USB/i);
+    assert.match(peltec,/1 White-orange · A\+.*2 Orange · B−.*3 White-green · GND/s);
+    for(const id of ['onyx','defro','peltec']){
+      assert.match(asset(id+suffix+'.svg').toString(),/stroke-dasharray="6 6"/);
+    }
     assert.match(peltec,/TXD.*GPIO 18 · TX/s);
-    assert.doesNotMatch(peltec,/MAX3232|VSYS|stroke-dasharray|TXD disconnected/i);
+    assert.doesNotMatch(peltec,/MAX3232|VSYS|TXD disconnected/i);
     assert.doesNotMatch(asset('onyx'+suffix+'.svg').toString(),/Mini 560 PRO/);
   }
 });

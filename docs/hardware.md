@@ -6,7 +6,20 @@ For a boiler bridge with **Inside** selected, use **All wires** to trace a singl
 
 Select **Controller plug** to inspect the latch and contacts. DEFRO and Onyx use 6P6C plugs. PelTec uses an 8P8C (RJ45) plug. The double slash represents a longer cable run. It gives no distance rating. See the wiring diagram for the controller pinout.
 
-The 3D wire paths, colours and pad locations are illustrative. Use the wiring diagrams below for signal names and check the markings on your own boards. Unused conductors are omitted.
+The 3D plug and exposed UTP leads use the reference cables’ insulation colours. White bands distinguish the striped conductors. Select a wire under **Inside** to see its colour and endpoints. The board jumpers, routes and pad locations are illustrative. Check the wiring diagram and your own controller revision.
+
+| Pin | DEFRO · 6P6C | Onyx · 6P6C | PelTec · 8P8C (T568B) |
+| --- | --- | --- | --- |
+| 1 | White-orange · RX | White-orange · unused | White-orange · A+ |
+| 2 | White-green · GND | White-green · GND | Orange · B− |
+| 3 | Blue · TX | Blue · RX | White-green · GND |
+| 4 | White-blue · GND | White-blue · TX | Blue · 12 V |
+| 5 | Green · ~12.5 V | Green · 5 V unused | White-blue · 12 V |
+| 6 | Orange · ~12.5 V | Orange · unused | Green · GND |
+| 7 | — | — | White-brown · GND |
+| 8 | — | — | Brown · GND |
+
+The table shows controller-side signals with contacts up, latch down and the cable towards you. Pin 1 is on the left. The Mini 560 PRO drawings illustrate one choice of supply and return contacts. Check the actual cable and controller revision before connecting equipment.
 
 The tray and lid meshes come from the original designs. The coloured circuit boards are illustrative. Connector placement, electronic parts and exploded spacing are for orientation only. Use the actual boards to check fit.
 
@@ -47,7 +60,7 @@ The closed bridge views show illustrative countersunk wood screws seated in the 
 
 **Check the jacket first.** The DEFRO cable throat is nominally 5 mm across. A 4.8 mm round gauge fits digitally, with little margin for print variation. Measure the actual cable before printing. Check that the cover seats without pinching the jacket.
 
-**First fit.** The 81 × 85.5 mm tray reaches 28 mm at the dividers. The hood measures 84 × 59.5 × 34.2 mm. Together they occupy 84 × 87 × 34.2 mm. Physical fit and the controller supply current limit remain unverified.
+**First fit.** The 81 × 85.5 mm tray reaches 28 mm at the dividers. The hood measures 84 × 59.5 × 34.2 mm. Together they occupy 84 × 87 × 34.2 mm. Check enclosure fit against your parts. The controller port’s current limit is unknown.
 
 Print one set in PETG at 100% scale with a 0.4 mm nozzle, 0.20 mm layers, two perimeters and 20% infill. Leave supports off. Place the tray on its back and the PELTEC lid lettering against the bed. The tie channels bridge across their short dimension. Check the preview after slicing.
 
@@ -77,7 +90,7 @@ The drawings show low-voltage connections for specific controller revisions. Col
 The [MINI560-PRO-5V](https://www.hestore.eu/en/prod_10049277.html) is a fixed 5 V, non-isolated buck converter. The 18 × 33 mm board sits in a recess on DEFRO and on a raised bed on PelTec. Both designs supply the serial module from the microcontroller board's 3.3 V output.
 
 - **DEFRO reference build.** The K1Pv4 cable measured about 12.5 V. The Mini 560 PRO feeds 5 V to [Pico VSYS](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf#page=18).
-- **PelTec proposed supply.** The signal and power sections of the drawing refer to the same UTP cable. The earlier RS-485 test used USB power. The reference RJ45 socket measured 12 V on contacts 4 and 5. Other revisions may differ. The socket's current limit is unknown. The drawing assumes a fused feed and an ESP32-C6 development board with a documented 5 V input. Check your board's power options against its own manual. [Espressif's DevKitM-1 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitm-1/user_guide.html#power-supply-options) is one example.
+- **PelTec reference build.** One UTP cable carries RS-485 and 12 V from the CM WiFi-box port. The Mini 560 PRO supplies 5 V to the ESP32-C6 board. The reference RJ45 socket measured 12 V on contacts 4 and 5. Other revisions may differ. The socket's current limit is unknown. The drawing assumes a fused feed and an ESP32-C6 development board with a documented 5 V input. Check your board's power options against its own manual. [Espressif's DevKitM-1 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitm-1/user_guide.html#power-supply-options) is one example.
 
 Never apply the controller rail directly to either board. Check the converter output before attaching the board. Disconnect the external supply before using USB with these layouts.
 

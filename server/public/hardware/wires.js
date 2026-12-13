@@ -24,12 +24,33 @@ function wire(kind,color,label,...points){
 }
 function input(...args){return {...wire(...args),external:true,radius:.4}}
 
+// Contact side facing up, latch underneath and cable pointing towards you.
+// These are the reference cables. Controller functions vary by revision.
+const pairs={orange:0xf47515,green:0x148440,blue:0x1265cf,brown:0x91512d};
+const six=['White-orange','White-green','Blue','White-blue','Green','Orange'];
+const eight=['White-orange','Orange','White-green','Blue','White-blue','Green','White-brown','Brown'];
+function contacts(order,roles){
+  return order.map((name,i)=>({
+    pin:i+1,name,role:roles[i],striped:name.startsWith('White-'),
+    color:pairs[name.toLowerCase().split('-').at(-1)],
+  }));
+}
+export const plugs={
+  onyx:contacts(six,['Unused','GND','RX','TX','5 V · unused','Unused']),
+  defro:contacts(six,['RX','GND','TX','GND','+12.5 V','+12.5 V']),
+  peltec:contacts(eight,['A+','B−','GND','+12 V','+12 V','GND','GND','GND']),
+};
+function conductor(id,pin,kind,route,...points){
+  const insulation=plugs[id][pin-1];
+  return {...input(kind,insulation.color,insulation.name+' · '+route,...points),insulation};
+}
+
 // Onyx has two separate jacketed cables. Its 6P6C supply is unused.
 function onyx(){
   const wires=[
-    input(signal,tx,'DE-9 2 → MB250 3',[18,-22.3,7.1],[15,-20,8],[9,-18,8],[7.8,-15,7.6],[7.8,-13.6,7.6]),
-    input(signal,rx,'MB250 4 → DE-9 3',[19,-22.3,5.95],[16,-19.5,6.3],[12,-17,6.7],[11,-15,7.6],[11,-13.6,7.6]),
-    input(gnd,ground,'MB250 2 → DE-9 5',[20.3,-22.3,6.3],[19.4,-19,8],[17.4,-16,8],[17.4,-13.6,7.6]),
+    conductor('onyx',3,signal,'DE-9 2 → MB250 3',[18,-22.3,7.1],[15,-20,8],[9,-18,8],[7.8,-15,7.6],[7.8,-13.6,7.6]),
+    conductor('onyx',4,signal,'MB250 4 → DE-9 3',[19,-22.3,5.95],[16,-19.5,6.3],[12,-17,6.7],[11,-15,7.6],[11,-13.6,7.6]),
+    conductor('onyx',2,gnd,'MB250 2 → DE-9 5',[20.3,-22.3,6.3],[19.4,-19,8],[17.4,-16,8],[17.4,-13.6,7.6]),
   ];
   // Turn over the rear end of the central divider.
   const pins=[
@@ -52,11 +73,11 @@ function onyx(){
 
 function defro(){
   const wires=[
-    input(signal,tx,'DE-9 2 → K1Pv4 1',[-16.9,-13.5,9.65],[-20,-12.95,12.2],[-25.95,-11.6,11.8],[-25.95,-9.6,11.8]),
-    input(signal,rx,'K1Pv4 3 → DE-9 3',[-16.35,-13.5,8.15],[-19.5,-12.8,9.1],[-22.75,-11.8,11.3],[-22.75,-9.6,11.8]),
-    input(gnd,ground,'K1Pv4 2 → DE-9 5',[-15.3,-13.5,8.8],[-15.7,-12.8,10.4],[-16.35,-11.2,11.8],[-16.35,-9.6,11.8]),
-    input(power,five,'K1Pv4 5 or 6 → IN+',[-14.3,-13.5,9.1],[-10,-11,11],[-3,-11,9],[-.58,-11.5,5],[-.58,-11.5,2.2]),
-    input(gnd,ground,'K1Pv4 2 or 4 → IN−',[-14,-13.5,8.1],[-9,-13.3,9],[4,-13,10],[9.58,-11.5,6],[9.58,-11.5,2.2]),
+    conductor('defro',1,signal,'DE-9 2 → K1Pv4 1',[-16.9,-13.5,9.65],[-20,-12.95,12.2],[-25.95,-11.6,11.8],[-25.95,-9.6,11.8]),
+    conductor('defro',3,signal,'K1Pv4 3 → DE-9 3',[-16.35,-13.5,8.15],[-19.5,-12.8,9.1],[-22.75,-11.8,11.3],[-22.75,-9.6,11.8]),
+    conductor('defro',2,gnd,'K1Pv4 2 → DE-9 5',[-15.3,-13.5,8.8],[-15.7,-12.8,10.4],[-16.35,-11.2,11.8],[-16.35,-9.6,11.8]),
+    conductor('defro',5,power,'K1Pv4 5 → IN+ (example)',[-14.3,-13.5,9.1],[-10,-11,11],[-3,-11,9],[-.58,-11.5,5],[-.58,-11.5,2.2]),
+    conductor('defro',4,gnd,'K1Pv4 4 → IN− (example)',[-14,-13.5,8.1],[-9,-13.3,9],[4,-13,10],[9.58,-11.5,6],[9.58,-11.5,2.2]),
     wire(power,five,'Mini 560 OUT+ → VSYS',[-.58,17.5,2.2],[-.58,17.5,7],[6,14,9],[11.5,6,10.5],[13.2,-7,11],[17.75,-9.84,10.5],[17.75,-9.84,8.02]),
     wire(gnd,ground,'Mini 560 OUT− → Pico GND',[9.58,17.5,2.2],[9.58,17.5,7.5],[12.5,12,10],[14.5,4,10.5],[15,-5,11],[17.75,-7.3,10],[17.75,-7.3,8.02]),
   ];
@@ -81,11 +102,11 @@ function defro(){
 
 function peltec(){
   const wires=[
-    input(signal,rx,'RJ45 1 ↔ PRG232 A+',[-16.9,-11.5,9.65],[-21,-8,11],[-28,-5,10],[-31.08,-3.6,8.5],[-31.08,-3.6,5.95]),
-    input(signal,tx,'RJ45 2 ↔ PRG232 B−',[-16.35,-11.5,8.15],[-20,-8,9],[-24,-6,9],[-26,-3.6,8],[-26,-3.6,5.95]),
-    input(gnd,ground,'RJ45 3 → PRG232 GND',[-15.4,-11.5,9.15],[-17,-8,10],[-20.92,-3.6,8.7],[-20.92,-3.6,5.95]),
-    input(power,five,'RJ45 4 or 5 via fuse → IN+',[-14.35,-11.5,9.3],[-11,-8,11],[-6,-8,10],[-5.08,-9,8],[-5.08,-9,5.95]),
-    input(gnd,ground,'RJ45 3 GND → IN−',[-14.1,-11.5,8.1],[-10,-10.7,9],[1,-10.7,9],[5.08,-9,8],[5.08,-9,5.95]),
+    conductor('peltec',1,signal,'RJ45 1 ↔ PRG232 A+',[-16.9,-11.5,9.65],[-21,-8,11],[-28,-5,10],[-31.08,-3.6,8.5],[-31.08,-3.6,5.95]),
+    conductor('peltec',2,signal,'RJ45 2 ↔ PRG232 B−',[-16.35,-11.5,8.15],[-20,-8,9],[-24,-6,9],[-26,-3.6,8],[-26,-3.6,5.95]),
+    conductor('peltec',3,gnd,'RJ45 3 → PRG232 GND',[-15.4,-11.5,9.15],[-17,-8,10],[-20.92,-3.6,8.7],[-20.92,-3.6,5.95]),
+    conductor('peltec',4,power,'RJ45 4 → IN+ (example)',[-14.35,-11.5,9.3],[-11,-8,11],[-6,-8,10],[-5.08,-9,8],[-5.08,-9,5.95]),
+    conductor('peltec',3,gnd,'RJ45 3 → IN− (example)',[-14.1,-11.5,8.1],[-10,-10.7,9],[1,-10.7,9],[5.08,-9,8],[5.08,-9,5.95]),
     wire(power,five,'Mini 560 OUT+ → C6 5 V',[-5.08,20,5.95],[-5.08,20,8],[1,21,10],[8,26,10],[12,28.5,10],[17,27.2,10],[19.5,22,10],[17.75,16.12,8.5],[17.75,16.12,6.07]),
     wire(gnd,ground,'Mini 560 OUT− → C6 GND',[5.08,20,5.95],[5.08,20,8],[7,22,9],[10.5,27,9],[14.5,27.4,9],[16.4,24,9],[16.6,16,10],[17.75,13.58,8.5],[17.75,13.58,6.07]),
   ];

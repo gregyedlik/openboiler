@@ -48,7 +48,7 @@ npm run demo
 
 ## What works today
 
-The three DEFRO profiles use a K1Pv4 controller over TECH RS. The PelTec bridge uses the RS-485 port for the CM WiFi-box. The Onyx bridge reads a Tiemme MB250 over the 4Heat serial interface. The server accepts device readings over MQTT, decodes them, stores them in SQLite and streams updates to the browser. The protocol notes distinguish checked readings from inferred labels.
+The three DEFRO profiles use a K1Pv4 controller over TECH RS. The PelTec bridge takes RS-485 data and 12 V power over one UTP cable from the CM WiFi-box port. The Onyx bridge reads a Tiemme MB250 over the 4Heat serial interface. The server accepts device readings over MQTT, decodes them, stores them in SQLite and streams updates to the browser. The protocol notes distinguish checked readings from inferred labels.
 
 | Boiler | Profile | Included in this preview |
 | --- | --- | --- |

@@ -6,15 +6,17 @@
 <rect x="10" y="75" width="350" height="138" rx="8" fill="#f3f5f4"/>
 <text x="20" y="101" text-anchor="start" font-size="14" font-weight="700" fill="#202326">Wi-Fi box · RJ45</text>
 <text x="350" y="101" text-anchor="end" font-size="14" font-weight="700" fill="#202326">PRG232</text>
-<text x="20" y="127" text-anchor="start" font-size="13.5" font-weight="550" fill="#166eb6">1   A+</text>
-<text x="350" y="127" text-anchor="end" font-size="13.5" font-weight="550" fill="#166eb6">A+</text>
-<path d="M170 122h70" stroke="#166eb6" stroke-width="2" />
-<text x="20" y="159" text-anchor="start" font-size="13.5" font-weight="550" fill="#a74e0e">2   B−</text>
-<text x="350" y="159" text-anchor="end" font-size="13.5" font-weight="550" fill="#a74e0e">B−</text>
-<path d="M170 154h70" stroke="#a74e0e" stroke-width="2" />
-<text x="20" y="191" text-anchor="start" font-size="13.5" font-weight="550" fill="#394451">3   Ground</text>
-<text x="350" y="191" text-anchor="end" font-size="13.5" font-weight="550" fill="#394451">GND</text>
-<path d="M170 186h70" stroke="#394451" stroke-width="2" />
+<text x="20" y="127" text-anchor="start" font-size="13.5" font-weight="550" fill="#253241">1 White-orange · A+</text>
+<text x="350" y="127" text-anchor="end" font-size="13.5" font-weight="550" fill="#253241">A+</text>
+<path d="M170 122h70" stroke="#ed6f0a" stroke-width="5"/>
+<path d="M170 122h70" stroke="white" stroke-width="3.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
+<text x="20" y="159" text-anchor="start" font-size="13.5" font-weight="550" fill="#253241">2 Orange · B−</text>
+<text x="350" y="159" text-anchor="end" font-size="13.5" font-weight="550" fill="#253241">B−</text>
+<path d="M170 154h70" stroke="#ed6f0a" stroke-width="5"/>
+<text x="20" y="191" text-anchor="start" font-size="13.5" font-weight="550" fill="#253241">3 White-green · GND</text>
+<text x="350" y="191" text-anchor="end" font-size="13.5" font-weight="550" fill="#253241">GND</text>
+<path d="M170 186h70" stroke="#16833e" stroke-width="5"/>
+<path d="M170 186h70" stroke="white" stroke-width="3.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
 <rect x="10" y="226" width="350" height="170" rx="8" fill="#f3f5f4"/>
 <text x="20" y="252" text-anchor="start" font-size="14" font-weight="700" fill="#202326">PRG232</text>
 <text x="350" y="252" text-anchor="end" font-size="14" font-weight="700" fill="#202326">ESP32-C6</text>
@@ -32,17 +34,18 @@
 <text x="20" y="374" text-anchor="start" font-size="13.5" font-weight="550" fill="#b71939">VCC</text>
 <text x="350" y="374" text-anchor="end" font-size="13.5" font-weight="550" fill="#b71939">3V3</text>
 <path d="M170 369h70" stroke="#b71939" stroke-width="2" />
-<text x="16" y="427" text-anchor="start" font-size="15" font-weight="700" fill="#703889">Power · same UTP cable · proposed layout</text>
+<text x="16" y="427" text-anchor="start" font-size="15" font-weight="700" fill="#703889">Power · same UTP cable · example pins</text>
 <rect x="10" y="440" width="350" height="114" rx="8" fill="#f6f2f8"/>
 <text x="20" y="466" text-anchor="start" font-size="14" font-weight="700" fill="#202326">Wi-Fi box · RJ45</text>
 <text x="350" y="466" text-anchor="end" font-size="14" font-weight="700" fill="#202326">Mini 560 PRO</text>
-<text x="20" y="497" text-anchor="start" font-size="13.5" font-weight="550" fill="#703889">4 or 5 · 12 V via fuse</text>
-<path d="M170 492h70" stroke="#703889" stroke-width="2.6"/>
-<path d="M200 486l11 6 -11 6Z" fill="#703889"/>
-<text x="350" y="497" text-anchor="end" font-size="13.5" font-weight="550" fill="#703889">IN+</text>
-<text x="20" y="529" text-anchor="start" font-size="13.5" font-weight="550" fill="#394451">3 · GND</text>
-<path d="M170 524h70" stroke="#394451" stroke-width="2.6"/>
-<text x="350" y="529" text-anchor="end" font-size="13.5" font-weight="550" fill="#394451">IN−</text>
+<text x="20" y="497" text-anchor="start" font-size="13.5" font-weight="550" fill="#253241">4 Blue · 12 V via fuse</text>
+<path d="M170 492h70" stroke="#1567c7" stroke-width="5"/>
+<path d="M199 486l12 6 -12 6Z" fill="#26313b" stroke="white" stroke-width="1"/>
+<text x="350" y="497" text-anchor="end" font-size="13.5" font-weight="550" fill="#253241">IN+</text>
+<text x="20" y="529" text-anchor="start" font-size="13.5" font-weight="550" fill="#253241">3 White-green · GND</text>
+<path d="M170 524h70" stroke="#16833e" stroke-width="5"/>
+<path d="M170 524h70" stroke="white" stroke-width="3.4" stroke-dasharray="6 6" stroke-dashoffset="-3"/>
+<text x="350" y="529" text-anchor="end" font-size="13.5" font-weight="550" fill="#253241">IN−</text>
 <rect x="10" y="566" width="350" height="114" rx="8" fill="#f6f2f8"/>
 <text x="20" y="592" text-anchor="start" font-size="14" font-weight="700" fill="#202326">Mini 560 PRO</text>
 <text x="350" y="592" text-anchor="end" font-size="14" font-weight="700" fill="#202326">ESP32-C6 board</text>
@@ -53,10 +56,10 @@
 <text x="20" y="655" text-anchor="start" font-size="13.5" font-weight="550" fill="#394451">OUT−</text>
 <path d="M170 650h70" stroke="#394451" stroke-width="2.6"/>
 <text x="350" y="655" text-anchor="end" font-size="13.5" font-weight="550" fill="#394451">GND</text>
-<text x="16" y="710" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">The RS-485 pair is bidirectional.</text>
-<text x="16" y="738" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">The signal test used USB. The RJ45 supply</text>
-<text x="16" y="757" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">current limit is unknown. Verify pinout, load</text>
-<text x="16" y="776" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">and board input first.</text>
+<text x="16" y="710" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">T568B · Pins 4 and 5 measured 12 V.</text>
+<text x="16" y="738" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">The Mini 560 PRO supplies 5 V to the ESP32-C6.</text>
+<text x="16" y="757" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Check pinout, fuse and available current on</text>
+<text x="16" y="776" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">your controller revision.</text>
 <text x="16" y="804" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Use only one power source. Never feed 12 V</text>
 <text x="16" y="823" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">directly to the board. This RJ45 port does not</text>
 <text x="16" y="842" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">carry Ethernet.</text>

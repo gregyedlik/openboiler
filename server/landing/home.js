@@ -129,7 +129,7 @@ const bridges={
   onyx:['Mareli Onyx Hydro 24 kW · Tiemme MB250','ESP32-C6 · HW-044',
     '4Heat over RS-232 with separate USB-C power.','esp32-c6','ESP32-C6 firmware'],
   peltec:['Centrometal PelTec 24','ESP32-C6 · PRG232 · Mini 560 PRO',
-    'RS-485 on the CM WiFi-box port. The RJ45 power supply and enclosure fit are unverified.','esp32-c6','ESP32-C6 firmware'],
+    'One UTP cable carries RS-485 data and 12 V power from the CM WiFi-box port. The Mini 560 PRO supplies 5 V to the ESP32-C6.','esp32-c6','ESP32-C6 firmware'],
 };
 const getById=id=>document.getElementById(id);
 const model=document.querySelector('#hardware iframe');
