@@ -60,6 +60,7 @@ test('the two Mini 560 PRO bridges retain distinct signal paths and power notes'
     assert.match(defro,/MAX3232.*reference build.*VSYS/s);
     assert.match(peltec,/RS-485.*PRG232.*same UTP cable.*12 V.*5 V input/s);
     assert.doesNotMatch(peltec,/proposed|test used USB/i);
+    assert.match(peltec,/Blue \(4\) and white-blue \(5\) both measured.*\+12 V relative to brown \(8\)/s);
     assert.match(peltec,/1 White-orange · A\+.*2 Orange · B−.*3 White-green · GND/s);
     for(const id of ['onyx','defro','peltec']){
       assert.match(asset(id+suffix+'.svg').toString(),/stroke-dasharray="6 6"/);

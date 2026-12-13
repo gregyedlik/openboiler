@@ -63,6 +63,7 @@
 <text x="16" y="748" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">USB.</text>
 <text x="16" y="776" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">6P6C plug, contacts up and latch down. Pins</text>
 <text x="16" y="795" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">1–6 run left to right on the reference cable.</text>
-<text x="16" y="823" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Confirm polarity and measure the 5 V output</text>
-<text x="16" y="842" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">before connecting the Pico.</text>
+<text x="16" y="823" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Green (5) and orange (6) are positive. Ground is</text>
+<text x="16" y="842" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">white-green (2), white-blue (4).</text>
+<text x="16" y="861" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Verify polarity and 5 V output before use.</text>
 </svg>

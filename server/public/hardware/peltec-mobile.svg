@@ -56,11 +56,12 @@
 <text x="20" y="655" text-anchor="start" font-size="13.5" font-weight="550" fill="#394451">OUT−</text>
 <path d="M170 650h70" stroke="#394451" stroke-width="2.6"/>
 <text x="350" y="655" text-anchor="end" font-size="13.5" font-weight="550" fill="#394451">GND</text>
-<text x="16" y="710" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">T568B · Pins 4 and 5 measured 12 V.</text>
-<text x="16" y="738" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">The Mini 560 PRO supplies 5 V to the ESP32-C6.</text>
-<text x="16" y="757" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Check pinout, fuse and available current on</text>
-<text x="16" y="776" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">your controller revision.</text>
-<text x="16" y="804" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Use only one power source. Never feed 12 V</text>
-<text x="16" y="823" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">directly to the board. This RJ45 port does not</text>
-<text x="16" y="842" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">carry Ethernet.</text>
+<text x="16" y="710" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Blue (4) and white-blue (5) both measured</text>
+<text x="16" y="729" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">+12 V relative to brown (8) on this T568B cable.</text>
+<text x="16" y="751" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">The Mini 560 PRO supplies 5 V to the ESP32-C6.</text>
+<text x="16" y="770" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Check pinout, fuse and available current on</text>
+<text x="16" y="789" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">your controller revision.</text>
+<text x="16" y="813" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">Use only one power source. Never feed 12 V</text>
+<text x="16" y="832" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">directly to the board. This RJ45 port does not</text>
+<text x="16" y="851" text-anchor="start" font-size="13.4" font-weight="500" fill="#343a40">carry Ethernet.</text>
 </svg>

@@ -83,5 +83,5 @@
 <circle cx="756" cy="539" r="5" fill="#394451"/>
 <text x="36" y="615" text-anchor="start" font-size="17" font-weight="600" fill="#343a40">Never feed the controller rail directly to the board. Disconnect external power before using USB.</text>
 <text x="36" y="648" text-anchor="start" font-size="16" font-weight="500" fill="#343a40">6P6C plug, contacts up and latch down. Pins 1–6 run left to right on the reference cable.</text>
-<text x="36" y="681" text-anchor="start" font-size="16" font-weight="500" fill="#343a40">Confirm polarity and measure the 5 V output before connecting the Pico.</text>
+<text x="36" y="681" text-anchor="start" font-size="16" font-weight="500" fill="#343a40">Green (5) and orange (6) are positive. White-green (2) and white-blue (4) are ground. Verify polarity and 5 V output.</text>
 </svg>

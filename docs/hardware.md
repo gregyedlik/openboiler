@@ -19,7 +19,7 @@ The 3D plug and exposed UTP leads use the reference cables’ insulation colours
 | 7 | — | — | White-brown · GND |
 | 8 | — | — | Brown · GND |
 
-The table shows controller-side signals with contacts up, latch down and the cable towards you. Pin 1 is on the left. The Mini 560 PRO drawings illustrate one choice of supply and return contacts. Check the actual cable and controller revision before connecting equipment.
+The table shows controller-side signals with contacts up, latch down and the cable towards you. Pin 1 is on the left. The Mini 560 PRO drawings illustrate one choice of supply and return contacts. They do not establish which conductors were joined in the finished harnesses. Check the actual cable and controller revision before connecting equipment.
 
 The tray and lid meshes come from the original designs. The coloured circuit boards are illustrative. Connector placement, electronic parts and exploded spacing are for orientation only. Use the actual boards to check fit.
 
@@ -89,8 +89,8 @@ The drawings show low-voltage connections for specific controller revisions. Col
 
 The [MINI560-PRO-5V](https://www.hestore.eu/en/prod_10049277.html) is a fixed 5 V, non-isolated buck converter. The 18 × 33 mm board sits in a recess on DEFRO and on a raised bed on PelTec. Both designs supply the serial module from the microcontroller board's 3.3 V output.
 
-- **DEFRO reference build.** The K1Pv4 cable measured about 12.5 V. The Mini 560 PRO feeds 5 V to [Pico VSYS](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf#page=18).
-- **PelTec reference build.** One UTP cable carries RS-485 and 12 V from the CM WiFi-box port. The Mini 560 PRO supplies 5 V to the ESP32-C6 board. The reference RJ45 socket measured 12 V on contacts 4 and 5. Other revisions may differ. The socket's current limit is unknown. The drawing assumes a fused feed and an ESP32-C6 development board with a documented 5 V input. Check your board's power options against its own manual. [Espressif's DevKitM-1 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitm-1/user_guide.html#power-supply-options) is one example.
+- **DEFRO reference build.** On the K1Pv4 cable, green and orange are on the positive rail (about 12.5 V). White-green and white-blue are ground. The Mini 560 PRO feeds 5 V to [Pico VSYS](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf#page=18).
+- **PelTec reference build.** One UTP cable carries RS-485 and 12 V from the CM WiFi-box port. The Mini 560 PRO supplies 5 V to the ESP32-C6 board. With brown (pin 8) as the reference, blue (4) and white-blue (5) both measured +12 V. Neither is the negative lead. White-green (3), green (6) and white-brown (7) measured 0 V. The installed power return conductor has not been traced. Other revisions may differ. The socket's current limit is unknown. The drawing assumes a fused feed and an ESP32-C6 development board with a documented 5 V input. Check your board's power options against its own manual. [Espressif's DevKitM-1 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitm-1/user_guide.html#power-supply-options) is one example.
 
 Never apply the controller rail directly to either board. Check the converter output before attaching the board. Disconnect the external supply before using USB with these layouts.
 

@@ -79,7 +79,7 @@
 <path d="M644 539h112" stroke="#394451" stroke-width="2.6"/>
 <circle cx="644" cy="539" r="5" fill="#394451"/>
 <circle cx="756" cy="539" r="5" fill="#394451"/>
-<text x="36" y="615" text-anchor="start" font-size="17" font-weight="600" fill="#343a40">T568B · Pins 4 and 5 measured 12 V.</text>
+<text x="36" y="615" text-anchor="start" font-size="17" font-weight="600" fill="#343a40">T568B · Blue (4) and white-blue (5) both measured +12 V relative to brown (8).</text>
 <text x="36" y="648" text-anchor="start" font-size="16" font-weight="500" fill="#343a40">The Mini 560 PRO supplies 5 V to the ESP32-C6. Verify pinout, fuse and load on your controller revision.</text>
 <text x="36" y="681" text-anchor="start" font-size="16" font-weight="500" fill="#343a40">Use only one power source. Never feed 12 V directly to the board. This RJ45 port does not carry Ethernet.</text>
 </svg>

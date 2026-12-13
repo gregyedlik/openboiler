@@ -27,7 +27,7 @@ const models = {
     shell:'The skirt overlaps the tray. Its feet stand 5 mm below the tray and the raised lip surrounds the UTP cable.',
     title:'DEFRO bridge', sub:'TECH RS · K1Pv4', board:'Pico 2 W',converter:'MAX3232',
     description:'One UTP cable carries TECH RS data and power. Two ties hold its jacket on the tongue. The Mini 560 PRO supplies the Pico with 5 V.',
-    power:'The Mini 560 PRO supplies 5 V to Pico VSYS. The example uses green for positive and white-blue for ground. See Controller plug for both rail contacts.',
+    power:'The Mini 560 PRO supplies 5 V to Pico VSYS. Green and orange are positive. White-green and white-blue are ground. The drawing shows one example from each pair.',
     boardNote:'The Pico 2 W checks TECH RS frames and publishes raw command values over Wi-Fi.',
   },
   peltec: {
@@ -36,7 +36,7 @@ const models = {
     title:'PelTec bridge', sub:'Centrometal PelTec · 24 kW', board:'ESP32-C6',converter:'PRG232',
     description:'One UTP cable carries RS-485 data to the PRG232 and power to the Mini 560 PRO. The cover encloses USB-C with no opening in the front wall.',
     boardNote:'GPIO 19 receives data from the PRG232 RXD pad. GPIO 18 sends data to its TXD pad.',
-    power:'The same UTP cable carries RS-485 and 12 V. The Mini 560 PRO supplies 5 V to the ESP32-C6. The example shows blue for 12 V and white-green for ground.',
+    power:'The same UTP cable carries RS-485 and 12 V. The Mini 560 PRO supplies 5 V to the ESP32-C6. Blue and white-blue both measured +12 V relative to brown. The return shown is illustrative.',
     note:'One UTP cable carries data and power. Select Controller plug to see the T568B colours. Check your controller revision before connecting equipment.',
   },
 };
